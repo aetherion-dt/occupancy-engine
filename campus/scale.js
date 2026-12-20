@@ -62,7 +62,7 @@ const campus=(()=>{
      f.upper+=value??z.capacity
      if(value===null)f.unknown++
      else if(issues.length)f.partial++
-     f.zones.push({label:z.label,value,issues})
+     f.zones.push({label:z.label,capacity:z.capacity,value,issues})
    }
    return {floors:[...floors.values()].sort((a,b)=>b.unknown-a.unknown||b.partial-a.partial||b.known-a.known),duplicates,late,rejected}
  }

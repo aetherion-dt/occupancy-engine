@@ -115,6 +115,41 @@ function refresh(){
 function filter(){
  selected=null;limit=6;render()
 }
+const fieldCounts=new Map()
+function fieldCheck(f,key){
+ const unknown=f.zones.filter(z=>z.value===null)
+ if(owner||!unknown.length)return
+ const form=document.createElement('details')
+ form.id='reconcile'
+ form.innerHTML='<summary style="padding:12px 0;cursor:pointer;font-weight:700">현장 인원으로 범위 좁히기 · '+unknown.length+'곳</summary><p>모의 입력입니다. 미확인은 비워 두세요. 센서 원본은 유지됩니다.</p><div id="adjusted" role="status" style="background:#e0f5ee;color:#00564e;padding:10px;font-weight:700"></div><div id="entries" style="max-height:32vh;overflow:auto;padding:0 6px"></div><button id="clearCounts">입력 초기화</button>'
+ el('mark').before(form)
+ const saved=fieldCounts.get(key)||new Map()
+ fieldCounts.set(key,saved)
+ function update(){
+  let low=f.known,high=f.upper
+  for(const z of unknown){
+   if(!saved.has(z.label))continue
+   low+=saved.get(z.label)
+   high+=saved.get(z.label)-z.capacity
+  }
+  el('adjusted').textContent='입력 반영 '+low+'–'+high+'명 · 미확인 '+(unknown.length-saved.size)+'곳'
+ }
+ for(const z of unknown){
+  const row=document.createElement('label')
+  row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0'
+  row.textContent=z.label+' · 최대 '+z.capacity+'명'
+  const select=document.createElement('select')
+  select.style.cssText='width:auto;min-height:44px'
+  select.add(new Option('미확인',''))
+  for(let n=0;n<=z.capacity;n++)select.add(new Option(n+'명',n))
+  select.value=saved.get(z.label)??''
+  select.onchange=()=>{if(select.value==='')saved.delete(z.label);else saved.set(z.label,+select.value);update()}
+  row.append(select)
+  el('entries').append(row)
+ }
+ el('clearCounts').onclick=()=>{saved.clear();form.querySelectorAll('select').forEach(s=>s.value='');update()}
+ update()
+}
 function render(){
  const q=el('search').value.trim().toUpperCase()
  const rows=snapshot.floors.filter(f=>(!el('building').value||f.building===el('building').value)&&
@@ -148,6 +183,7 @@ function render(){
  el('bleMode').value=bleMode
  el('bleMode').onchange=e=>{bleMode=e.target.value;compareBLE(f)}
  compareBLE(f)
+ fieldCheck(f,key)
  if(el('mark')){
    const mark=el('mark')
    mark.setAttribute('aria-pressed',String(marks.has(key)))
