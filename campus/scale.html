@@ -66,7 +66,23 @@ nav,#detail small{display:none}
 #reset{padding-inline:6px}
 }
 #bleRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:5px}#bleRows div{padding:8px;background:#ecf5f5}#bleRows small{display:block}#blePanel summary{cursor:pointer;padding:8px 0;color:#075e54;font-weight:600}</style>
-<nav><b>AETHERION　/　합성 100층</b><a href="index.html">5층 데모</a></nav>
+<style>
+#detail h2{font-size:16px;font-weight:600;color:#526478;margin:14px 0 6px}
+#detail .decision{font-size:clamp(23px,3vw,32px);font-weight:750;line-height:1.3;letter-spacing:-.04em;color:#152f43;margin:6px 0 12px}
+#detail .decision em{font-style:normal;color:#a24511}
+#detail .bar{height:8px}
+#detail #mark{background:#eff3f6;color:#344e60;border:0;min-height:44px}
+#detail #mark[aria-pressed=true]{color:#006d60;background:#e7f6f0}
+#detail #reconcile{border:none;margin:16px 0 8px}
+#reconcile summary{background:#126253;color:white;border-radius:12px;text-align:center;min-height:48px}
+#detail #reconcile[open] summary{background:#e5f3ef;color:#075849}
+#stats{color:#546679}
+#stats strong{color:#294455;font-size:18px}
+#pager button,#reset{background:none;color:#526679;border:none;font-weight:550}
+#pager{font-size:14px;color:#586a80}
+#floorPaths a{color:#3f5c72;font-size:14px}
+@media(max-width:750px){#stats strong{font-size:14px}#stats{font-size:12px}#detail{padding:0}#title{font-size:21px}}
+</style><nav><b>AETHERION　/　합성 100층</b><a href="index.html">5층 데모</a></nav>
 <h1 id="title"></h1>
 <small id="context">모의 운영 · 실제 접근 권한이나 장치와 연결되지 않습니다.</small>
 <div id="stats" aria-live="polite"></div>
@@ -94,7 +110,7 @@ const el=id=>document.getElementById(id)
 const role=new URLSearchParams(location.search).get('role')
 const owner=role==='owner'
 document.body.className=role==='field'?'field':''
-el('title').textContent=owner?'건물별 재실 요약 · 읽기 전용':role==='field'?'현장 점검 · 우선 확인 층':'관리실 · 이상층 먼저 보기'
+el('title').textContent=owner?'건물별 재실 요약 · 읽기 전용':role==='field'?'현장 점검 · 우선 확인 층':'재실 현황'
 el('slot').innerHTML=Array.from({length:48},(_,i)=>`<option value="${i}" ${i===17?'selected':''}>${String(8+Math.floor(i/4)).padStart(2,'0')}:${String(i%4*15).padStart(2,'0')}</option>`).join('')
 let bleMode='normal'
 function compareBLE(f){
@@ -121,7 +137,7 @@ function fieldCheck(f,key){
  if(owner||!unknown.length)return
  const form=document.createElement('details')
  form.id='reconcile'
- form.innerHTML='<summary style="padding:12px 0;cursor:pointer;font-weight:700">현장 인원으로 범위 좁히기 · '+unknown.length+'곳</summary><p>모의 입력입니다. 미확인은 비워 두세요. 센서 원본은 유지됩니다.</p><div id="adjusted" role="status" style="background:#e0f5ee;color:#00564e;padding:10px;font-weight:700"></div><div id="entries" style="max-height:32vh;overflow:auto;padding:0 6px"></div><button id="clearCounts">입력 초기화</button>'
+ form.innerHTML='<summary style="padding:12px 0;cursor:pointer;font-weight:700">현장 인원 입력 · '+unknown.length+'곳</summary><p>모의 입력입니다. 미확인은 비워 두세요. 센서 원본은 유지됩니다.</p><div id="adjusted" role="status" style="background:#e0f5ee;color:#00564e;padding:10px;font-weight:700"></div><div id="entries" style="max-height:32vh;overflow:auto;padding:0 6px"></div><button id="clearCounts">입력 초기화</button>'
  el('mark').before(form)
  const saved=fieldCounts.get(key)||new Map()
  fieldCounts.set(key,saved)
@@ -132,6 +148,9 @@ function fieldCheck(f,key){
    low+=saved.get(z.label)
    high+=saved.get(z.label)-z.capacity
   }
+  const left=unknown.length-saved.size
+  form.querySelector('summary').textContent=left?'현장 인원 입력 · 남은 '+left+'곳':'입력한 인원 검토'
+  el('detail').querySelector('.decision').innerHTML=left?'<em>'+left+'곳</em>의 인원을 확인해 주세요':'현장 입력 반영 · '+low+'명'
   el('adjusted').textContent='입력 반영 '+low+'–'+high+'명 · 미확인 '+(unknown.length-saved.size)+'곳'
  }
  for(const z of unknown){
@@ -170,11 +189,12 @@ function render(){
  if(!f){el('detail').innerHTML='<p>일치하는 층이 없습니다. C48처럼 입력하거나 초기화하세요.</p>';return}
  const key=f.key+'/'+el('slot').value
  const status=f.unknown?'낮음':f.partial?'제한적':'양호'
- el('detail').innerHTML=`<h2>${f.building}동 ${f.floor}층 · 추정 ${f.known}–${f.upper}명</h2>
- <b>신뢰도 ${status}</b> · 미상 ${f.unknown}곳 · 일부 누락 ${f.partial}곳
+ el('detail').innerHTML=`<h2>${f.building}동 ${f.floor}층 · ${el('slot').selectedOptions[0].text} 모의 추정</h2>
+ <div class="decision">${owner&&f.unknown?f.known+'–'+f.upper+'명으로 추정돼요':f.unknown?'<em>'+f.unknown+'곳</em>의 인원을 확인해 주세요':f.known+'명으로 추정돼요'}</div>
+ ${f.unknown?'센서 추정 '+f.known+'–'+f.upper+'명 · ':''}신뢰도 ${status} · 일부 누락 ${f.partial}곳
  <div class="bar"><i style="width:${100*f.known/168}%"></i><b style="width:${100*(f.upper-f.known)/168}%"></b></div>
  <small>파랑은 추정 합계, 사선은 미상에 따른 추가 가능 인원입니다.</small>
- <p>${f.unknown?'미상 구역부터 출입·인원 센서의 시각과 현장 인원을 대조하세요.':f.partial?'누락된 신호의 수신 상태를 확인하세요.':'관측 이상 없음 · 좌석은 현장에서 확인하세요.'}</p>
+ <p>${owner?'현장 입력 전 센서 기준입니다.':f.unknown?'미상 구역부터 출입·인원 센서의 시각과 현장 인원을 대조하세요.':f.partial?'누락된 신호의 수신 상태를 확인하세요.':'관측 이상 없음 · 좌석은 현장에서 확인하세요.'}</p>
  ${owner||!(f.unknown||f.partial)?'':'<button id="mark">'+(marks.has(key)?'점검 표시 취소':'점검 확인 표시')+'</button>'}
  <details id="blePanel"><summary>BLE 조명 수신망 · 18구역 대조</summary>
  <label>모의 관측 <select id="bleMode"><option value="normal">인원 신호와 일치</option><option value="left">기기 방치</option><option value="stale">일부 지연</option><option value="offline">수신 단절</option></select></label>
