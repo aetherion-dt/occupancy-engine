@@ -1,0 +1,66 @@
+'use strict'
+const report=(()=>{
+  const time=t=>String(8+Math.floor(t/4)).padStart(2,'0')+':'+String(t%4*15).padStart(2,'0')
+  function validate(w){
+    if(!w || Object.keys(w).length!==6 || w.schema!=='occupancy-window-v1' ||
+      w.source!=='synthetic' || typeof w.zone!=='string' || !/^F[1-5]$/.test(w.zone) ||
+      typeof w.start!=='string' || !/^(?:[01]\d|2[0-3]):(?:00|15|30|45)$/.test(w.start) ||
+      w.stepMinutes!==15 || !Array.isArray(w.counts) || w.counts.length!==4 ||
+      !Array.from(w.counts).every(n=>n===null || (Number.isInteger(n)&&n>=0&&n<=40)))
+      throw Error('occupancy-window-v1 형식과 값 범위를 확인하세요.')
+    return w
+  }
+  function windowAt(data,f,t){
+    if(!Number.isInteger(t)||t<3||t>=data.length) return null
+    return validate({schema:'occupancy-window-v1',source:'synthetic',zone:'F'+(f+1),
+      start:time(t-3),stepMinutes:15,counts:data.slice(t-3,t+1).map(rows=>rows[f].value)})
+  }
+  function summarize(data,f){
+    const changes={up:[],down:[],flat:[],unknown:[]}
+    let used=0,hours=0,unknown=0,peak=null,peakAt=null
+    const gaps=[]
+    data.forEach((rows,t)=>{
+      const {value,reason}=rows[f]
+      if(t>0){
+        const previous=data[t-1][f].value
+        const delta=previous===null || value===null ? null : value-previous
+        const kind=delta===null?'unknown':delta>0?'up':delta<0?'down':'flat'
+        changes[kind].push({t,previous,value,delta})
+      }
+      if(value===null){
+        unknown++
+        const last=gaps[gaps.length-1]
+        if(last && last.end===t && last.reason===reason) last.end++
+        else gaps.push({start:t,end:t+1,reason})
+        return
+      }
+      if(value>0) used+=0.25
+      hours+=value/4
+      if(peak===null || value>peak){peak=value;peakAt=time(t)}
+    })
+    for(const gap of gaps) gap.width=(gap.end-gap.start)*40/4
+    return {changes,zone:'F'+(f+1),used,maxUsed:used+unknown/4,hours,maxHours:hours+unknown*10,
+      peak,peakAt,unknown,complete:((1-unknown/data.length)*100).toFixed(1),gaps}
+  }
+  function review(rows){
+    const widths=rows.map(r=>r.maxHours-r.hours)
+    const total=widths.reduce((a,b)=>a+b,0)
+    const largest=Math.max(0,...widths)
+    const priority=[]
+    rows.forEach((row,f)=>{
+      if(!largest || widths[f]!==largest) return
+      const gap=row.gaps.reduce((best,g)=>g.end-g.start>best.end-best.start?g:best)
+      priority.push({f,start:gap.start})
+    })
+    return {total,largest,priority}
+  }
+  function csv(rows,mode,ttl,hold){
+    const fields=['source','scenario','ttl_minutes','hold_missing','zone','use_hours_min','use_hours_max',
+      'person_hours_min','person_hours_max','known_peak','first_peak_time','unknown_slots','complete_pct','unknown_intervals']
+    return [fields,...rows.map(r=>['synthetic',mode,ttl,hold,r.zone,r.used,r.maxUsed,r.hours,r.maxHours,
+      r.peak??'',r.peakAt??'',r.unknown,r.complete,r.gaps.map(g=>time(g.start)+'–'+time(g.end)+' '+g.reason).join(' | ')])]
+      .map(row=>row.map(s=>'"'+String(s).replaceAll('"','""')+'"').join(',')).join('\r\n')
+  }
+  return {time,validate,windowAt,summarize,review,csv}
+})()
+if(typeof module!=='undefined') module.exports=report

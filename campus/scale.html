@@ -1,0 +1,169 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aetherion · 복합 건물 운영 현황</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1240px;padding:24px 4vw;color:#18334a;background:#fcfcfa;font:16px/1.55 system-ui;word-break:keep-all;font-variant-numeric:tabular-nums}
+nav,.row,form{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}a{color:#164d82;padding:10px 0}nav{border-bottom:3px solid #183955}h1{font-size:clamp(26px,3vw,40px);margin:18px 0 0}h2{font-size:20px;margin:12px 0}
+p,small{color:#496074}small{font-size:14px}button,input,select{font:inherit;color:inherit;border:1px solid #9aaebe;background:white;min-height:48px;padding:8px 12px;border-radius:5px;max-width:100%}button{cursor:pointer}button:hover{background:#edf4ff}:focus-visible{outline:3px solid #1458a1;outline-offset:2px}
+form{justify-content:flex-start;border-block:1px solid #a9bbc9;padding:14px 0}input{width:180px}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:18px 0}strong{display:block;font-size:clamp(21px,2.3vw,32px);color:#124e86}
+main{display:grid;grid-template-columns:38% 1fr;gap:4%;border-top:2px solid #264461}main>*{min-width:0}
+#list button{width:100%;border:none;border-bottom:1px solid #ccd5de;text-align:left;min-height:65px;border-radius:0}
+#list [aria-pressed=true]{background:#e5eef9;box-shadow:inset 4px 0 #154b88}
+.bad{color:#924107}.bar{display:flex;height:14px;background:#c8d7e5;margin:6px 0}.bar i{background:#23649e}.bar b{background:repeating-linear-gradient(120deg,#a65411 0 2px,#ffebc9 2px 6px)}
+#zones{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}
+#zones div{padding:10px;background:#edf3f8;min-width:0}#zones .bad{background:#fff0da}#zones small{display:block;color:inherit;overflow-wrap:anywhere}
+#mark{background:#154b88;color:white;min-height:54px}.field #mark{width:100%}
+main{grid-template-columns:minmax(290px,34%) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 4%;grid-template-areas:"filters result" "priority result"}
+#filters{grid-area:filters;display:block;border:0;padding:14px 0 0}
+#priority{grid-area:priority}
+#result{grid-area:result;padding-top:14px;min-width:0}
+#quick,#pager,#settings{display:flex;align-items:center;gap:8px}
+#search{min-width:0;flex:1;width:100%}
+#pager{justify-content:space-between;border-bottom:1px solid #c1ced7;padding-bottom:10px}
+#pager button{min-width:76px}
+button:disabled{opacity:.48;cursor:default}
+summary{padding:12px 0;cursor:pointer;color:#154b88;min-height:48px}
+#settings{flex-wrap:wrap;padding-bottom:10px}
+#mark{width:100%}
+#detail p{margin:8px 0}
+#stats{padding:12px 0}
+#detail h2{font-size:clamp(19px,2vw,26px);margin:10px 0 4px}
+#zones{grid-template-columns:repeat(auto-fit,minmax(136px,1fr))}
+#detail details{margin-top:6px;border-top:1px solid #c6d3db}
+#title{margin:6px 0 0}
+#context{display:block}
+@media(max-width:750px){
+body{padding:10px 14px}
+main{display:flex;flex-direction:column}
+#title{font-size:22px}
+#stats{font-size:13px;gap:5px;grid-template-columns:1fr 1fr;padding:8px 0}
+#stats div{display:flex;align-items:baseline;justify-content:space-between;gap:2px;padding-right:5px}
+#stats strong{font-size:16px}
+#filters{padding:10px 0 0}
+#filters summary{padding:10px 0}
+#result{padding:0}
+#pager{padding-bottom:6px}
+#detail small{font-size:13px}
+#priority{order:3}
+#zones{grid-template-columns:1fr 1fr}
+}
+@media(max-width:750px) and (max-height:650px){
+#title,#context,#detail p{display:none}
+#stats{order:4}
+body{display:flex;flex-direction:column;padding:4px 10px}
+nav{font-size:14px}
+#detail h2{margin:3px 0}
+#detail small{display:block}
+#detail .bar{margin:4px 0}
+#filters{padding-top:5px}
+#quality{order:5}
+body>details{order:6}
+}
+@media(max-width:750px) and (max-height:420px){
+nav,#detail small{display:none}
+#filters:not(:has(details[open])){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+#filters summary{font-size:13px}
+#reset{padding-inline:6px}
+}
+</style>
+<nav><b>AETHERION　/　합성 100층</b><a href="index.html">5층 데모</a></nav>
+<h1 id="title"></h1>
+<small id="context">모의 운영 · 실제 접근 권한이나 장치와 연결되지 않습니다.</small>
+<div id="stats" aria-live="polite"></div>
+<main><form id="filters" role="search">
+<div id="quick"><input id="search" type="search" enterkeyhint="search" placeholder="층 검색 · C48" aria-label="층 검색"><button id="reset" type="reset">초기화</button></div>
+<details id="advanced"><summary id="filterLabel">건물·시각 설정</summary><div id="settings">
+<select id="building" aria-label="건물"><option value="">전체 건물</option><option>A</option><option>B</option><option>C</option></select>
+<button type="button" onclick="el('advanced').open=false;el('filterLabel').focus()">닫기</button>
+<label>합성 시각 <select id="slot"></select></label>
+</div></details></form>
+<section id="result" aria-label="선택한 층">
+<div id="pager"><button id="prev" aria-label="이전 순위 층">← 이전</button><b id="rank"></b><button id="next" aria-label="다음 순위 층">다음 →</button></div>
+<div id="detail" tabindex="-1" aria-live="polite"></div></section>
+<aside id="priority" tabindex="-1"><h2>확인 우선순위</h2><small>미상 수 → 일부 누락 수 → 추정 인원순</small>
+<div id="list"></div><button id="more">다음 6개 층 보기</button></aside>
+</main>
+<p id="quality"></p>
+<details><summary>집계 기준과 한계</summary>
+<p>층마다 업무 12구역에 10석씩, 회의실 6곳에 각 8명으로 가정했습니다. 회의실을 포함한 168명은 합성 계산 상한입니다. 좌석 가용성이나 법정 수용 인원이 아닙니다.</p>
+<p>추정 범위는 알려진 값에 미상 구역의 0~최대 인원을 더합니다. 추정 오차는 포함하지 않습니다. 신뢰도는 관측 품질 등급으로, 미상이 있으면 낮음, 일부 센서 누락만 있으면 제한적, 그 외에는 양호입니다. 두 센서가 함께 틀릴 가능성은 남습니다.</p>
+<p>15분 이상 지연된 값은 제외하고 센서별 최신 시각만 사용합니다. 같은 시각의 동일값은 한 번만 사용하고 상충값은 미상 처리합니다. 확인 표시는 이 창과 시각에만 유지됩니다.</p></details>
+<script src="engine.js"></script><script src="scale.js"></script>
+<script>
+const el=id=>document.getElementById(id)
+const role=new URLSearchParams(location.search).get('role')
+const owner=role==='owner'
+document.body.className=role==='field'?'field':''
+el('title').textContent=owner?'건물별 재실 요약 · 읽기 전용':role==='field'?'현장 점검 · 우선 확인 층':'관리실 · 이상층 먼저 보기'
+el('slot').innerHTML=Array.from({length:48},(_,i)=>`<option value="${i}" ${i===17?'selected':''}>${String(8+Math.floor(i/4)).padStart(2,'0')}:${String(i%4*15).padStart(2,'0')}</option>`).join('')
+let snapshot,selected,limit=6,visible=[],position=0
+const marks=new Set()
+function refresh(){
+ const t=+el('slot').value
+ snapshot=campus.aggregate(campus.generate(t),t)
+ el('quality').textContent=`전체 1,800구역 · 지연 제외 ${snapshot.late}건 · 동일 중복 제거 ${snapshot.duplicates}건 · 형식 오류 ${snapshot.rejected}건`
+ filter()
+}
+function filter(){
+ selected=null;limit=6;render()
+}
+function render(){
+ const q=el('search').value.trim().toUpperCase()
+ const rows=snapshot.floors.filter(f=>(!el('building').value||f.building===el('building').value)&&
+ (!q||f.key===q||String(f.floor)===q||f.building===q))
+ const sum=k=>rows.reduce((n,r)=>n+r[k],0)
+ visible=rows
+ position=Math.max(0,rows.findIndex(r=>r.key===selected))
+ const n=rows.length
+ el('filterLabel').textContent=(el('building').value||'전체')+' · '+el('slot').selectedOptions[0].textContent+' 설정'
+ el('prev').disabled=position===0
+ el('next').disabled=position>=n-1
+ el('rank').textContent=n?'순위 '+(position+1)+' / '+n:'결과 없음'
+ limit=Math.max(limit,position+1)
+ el('stats').innerHTML=n?`<div>조회 층<strong>${n}층</strong></div><div>추정 범위 · 명<strong>${sum('known')}–${sum('upper')}</strong></div><div>미상 구역<strong class="bad">${sum('unknown')} / ${n*18}</strong></div><div>일부 누락 구역<strong>${sum('partial')}</strong></div>`:'검색 결과가 없습니다. 건물과 층 번호를 확인하거나 초기화하세요.'
+ el('more').hidden=limit>=n
+ const f=rows.find(x=>x.key===selected)||rows[0]
+ el('list').innerHTML=rows.slice(0,limit).map(r=>`<button class="row" aria-pressed="${r===f}" onclick="selectFloor('${r.key}')"><b>${r.building}동 ${r.floor}층</b><span class="bad">미상 ${r.unknown}</span><small>일부 누락 ${r.partial}</small></button>`).join('')
+ if(!f){el('detail').innerHTML='<p>일치하는 층이 없습니다. C48처럼 입력하거나 초기화하세요.</p>';return}
+ const key=f.key+'/'+el('slot').value
+ const status=f.unknown?'낮음':f.partial?'제한적':'양호'
+ el('detail').innerHTML=`<h2>${f.building}동 ${f.floor}층 · 추정 ${f.known}–${f.upper}명</h2>
+ <b>신뢰도 ${status}</b> · 미상 ${f.unknown}곳 · 일부 누락 ${f.partial}곳
+ <div class="bar"><i style="width:${100*f.known/168}%"></i><b style="width:${100*(f.upper-f.known)/168}%"></b></div>
+ <small>파랑은 추정 합계, 사선은 미상에 따른 추가 가능 인원입니다.</small>
+ <p>${f.unknown?'미상 구역부터 출입·인원 센서의 시각과 현장 인원을 대조하세요.':f.partial?'누락된 신호의 수신 상태를 확인하세요.':'관측 이상 없음 · 좌석은 현장에서 확인하세요.'}</p>
+ ${owner||!(f.unknown||f.partial)?'':'<button id="mark">'+(marks.has(key)?'점검 표시 취소':'점검 확인 표시')+'</button>'}
+ <details id="observations" ${innerWidth>=1000?"open":""}><summary>구역별 관측 18곳</summary><div id="zones">${f.zones.map(z=>`<div class="${z.value===null?'bad':''}"><b>${z.label} · ${z.value===null?'미상':z.value+'명'}</b><small>${z.issues.join(' · ')||'정상 수신'}</small></div>`).join('')}</div></details>`
+ if(el('mark')){
+   const mark=el('mark')
+   mark.setAttribute('aria-pressed',String(marks.has(key)))
+   mark.onclick=()=>{
+     if(marks.has(key))marks.delete(key);else marks.add(key)
+     mark.textContent=marks.has(key)?'점검 표시 취소':'점검 확인 표시'
+     mark.setAttribute('aria-pressed',String(marks.has(key)))
+   }
+ }
+}
+function focusResult(){
+ el('detail').focus({preventScroll:true})
+ const box=el('result').getBoundingClientRect()
+ if(box.top<0||(el('mark')||el('detail').querySelector('h2')||el('detail')).getBoundingClientRect().bottom>innerHeight)el('result').scrollIntoView({block:'start'})
+}
+function selectFloor(key){selected=key;render();focusResult()}
+function step(delta){
+ const row=visible[position+delta]
+ if(!row)return
+ selected=row.key
+ render()
+ if(el(delta>0?'next':'prev').disabled)el(delta>0?'prev':'next').focus({preventScroll:true})
+}
+el('prev').onclick=()=>step(-1)
+el('next').onclick=()=>step(1)
+el('more').onclick=()=>{const i=limit;limit+=6;render();el('list').children[i]?.focus()}
+el('search').oninput=filter
+el('filters').onsubmit=e=>{e.preventDefault();el('advanced').open=false;focusResult()}
+el('filters').onreset=()=>{el('advanced').open=false;setTimeout(refresh,0)}
+el('building').onchange=filter
+el('slot').onchange=refresh
+refresh()
+</script></html>
