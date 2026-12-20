@@ -183,6 +183,13 @@ function render(){
  el('bleMode').value=bleMode
  el('bleMode').onchange=e=>{bleMode=e.target.value;compareBLE(f)}
  compareBLE(f)
+ if(role==='desk'||!role){
+  const level=f.building+'-'+String(f.floor).padStart(2,'0')
+  const paths=document.createElement('div')
+  paths.id='floorPaths'
+  paths.innerHTML='<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;min-height:46px">'+'<a href="https://labs.atrn.ai/demo/building-gym/campus/fleet.html?level='+level+'" target="_blank" rel="noopener">조명 전력 ↗</a>'+'<a href="https://labs.atrn.ai/demo/room-intelligence/campus/campus.html?role=desk&amp;level='+level+'" target="_blank" rel="noopener">회의실 예약 ↗</a>'+'</div><div style="font-size:13px">같은 층 열기 · 시각과 모의 데이터는 별도입니다.</div>'
+  el('observations').before(paths)
+ }
  fieldCheck(f,key)
  if(el('mark')){
    const mark=el('mark')
@@ -215,5 +222,8 @@ el('filters').onsubmit=e=>{e.preventDefault();el('advanced').open=false;focusRes
 el('filters').onreset=()=>{el('advanced').open=false;setTimeout(refresh,0)}
 el('building').onchange=filter
 el('slot').onchange=refresh
+const requestedLevel=new URLSearchParams(location.search).get('level')||''
+const validLevel=/^[ABC]-[0-9]{2}$/.test(requestedLevel)&&+requestedLevel.slice(2)>0&&+requestedLevel.slice(2)<=({A:20,B:32,C:48})[requestedLevel[0]]
+if(validLevel)el('search').value=requestedLevel[0]+Number(requestedLevel.slice(2))
 refresh()
 </script></html>
