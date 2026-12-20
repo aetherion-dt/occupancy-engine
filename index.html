@@ -1,58 +1,265 @@
 <!doctype html>
 <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aetherion · 재실 관측실</title>
+<link rel="stylesheet" href="stories.css"><title>Aetherion · 재실 관측실</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:1100px;padding:4vw;background:#0a121c;color:#eff6fa;font:15px/1.6 system-ui;font-variant-numeric:tabular-nums}
-header,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header{letter-spacing:3px;color:#66ead1;font-weight:800}small,p,label{color:#a4b9cc;letter-spacing:0}h1{font-size:clamp(30px,5vw,48px);margin:32px 0 0;letter-spacing:-2px}p{margin:5px 0 20px}h2{font-size:18px;margin:0 0 15px}
-section,article{border:1px solid #27394a;border-radius:18px;padding:20px;background:#111e2c}
-main,aside,.stats{display:grid;gap:14px}main{grid-template-columns:1.35fr 1fr;margin:14px 0}aside{align-content:start}
-button,select{background:#203448;color:white;border:0;padding:12px;border-radius:10px;font:inherit;cursor:pointer}
-button:hover,button[aria-pressed=true]{outline:2px solid #63e5cd}
-#play{background:#67ecd1;color:#062925;font-weight:bold;min-width:78px}
-input{width:100%;accent-color:#64e6ce;margin:18px 0 0}time,strong{font-size:26px}
-.floor{display:grid;grid-template-columns:36px 1fr 76px;align-items:center;text-align:left;width:100%;margin:10px 0;gap:8px}
-.floor b{text-align:right}i{display:block;height:32px;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 3px),#203448 calc(5% - 3px) 5%),linear-gradient(90deg,#60e5cb var(--w),#35495d var(--w))}
-.warn{color:#ffbf74}.warn i{background:repeating-linear-gradient(120deg,#574332 0 4px,#342e2a 4px 9px)}
-.stats{grid-template-columns:repeat(3,1fr)}strong{display:block;color:#69e3d0}svg{width:100%;background:#0b1724;border-radius:10px;margin-top:12px;cursor:crosshair}
-@media(max-width:740px){main{grid-template-columns:1fr}section,article{padding:15px}body{font-size:14px}.stats{gap:5px}}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1180px;padding:30px 4vw 80px;color:#192f46;background:#fcfcfa;font:16px/1.6 system-ui;font-variant-numeric:tabular-nums;word-break:keep-all}
+header,.line,nav,.controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{border-bottom:3px solid #183955;padding-bottom:12px;font-weight:800;letter-spacing:3px;color:#16467b}
+small,p,label{letter-spacing:0;color:#485c70;font-weight:400}
+small{font-size:14px}p{margin:6px 0 16px}h1{font-size:clamp(32px,4vw,46px);margin:18px 0 0;letter-spacing:-2px}h2{margin:0 0 12px;font-size:20px;letter-spacing:-.6px}
+section{padding:24px 0;border-top:2px solid #264461}
+.controls{border-top:1px solid #c1ccd5;padding:14px 0;gap:8px 20px}
+.controls nav{flex:1;gap:12px}.controls>div:first-of-type{gap:20px}
+button,select{color:#17324e;background:white;border:1px solid #9aaec0;border-radius:4px;font:inherit;min-height:44px;padding:6px 10px;cursor:pointer}
+button:hover,select:hover{background:#eef4fa}
+:focus-visible{outline:3px solid #155fae;outline-offset:2px}
+#play{background:#174d87;color:white;min-width:92px;border:none}
+time,strong{font-size:26px;font-weight:700}
+input{width:100%;accent-color:#165da6;cursor:pointer;margin:0;min-height:30px}
+#hold{width:19px!important;height:19px;vertical-align:middle}
+.controls>div:last-child{width:100%;margin-top:-12px}
+main{display:grid;grid-template-columns:36% 1fr;gap:3%;border-top:2px solid #264461;padding:20px 0}
+main section{border:none;padding:0}main>*{min-width:0}
+.floor{width:100%;display:grid;grid-template-columns:32px 1fr 70px;align-items:center;gap:8px;text-align:left;background:none;border:0;border-bottom:1px solid #d1dbe3;border-radius:0;min-height:54px}
+.floor b:last-child{text-align:right}
+.floor[aria-pressed=true]{box-shadow:inset 4px 0 #155ca5;background:#e7f0fa}
+#floors{margin-bottom:12px}i{display:block;height:14px;background:linear-gradient(90deg,#2666aa var(--w),#e2e8ed var(--w))}
+.warn{color:#854406}.warn i,.key{background:repeating-linear-gradient(125deg,#ffeccd 0 4px,#b96917 4px 6px)}
+p.warn{border-left:3px solid #bc6916;background:#fff3df;padding:6px 10px;font-size:14px;margin:0 0 10px}
+#detail .line{justify-content:flex-start;gap:4px 16px;font-size:14px}
+svg{width:100%;display:block;cursor:crosshair;margin:12px 0 0}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px;font-weight:600}
+.key{display:inline-block;width:16px;height:12px;margin-right:5px}
+#queue{border-top:1px solid #bccad6;padding-top:12px;margin-top:16px}
+#queue h2{display:inline;font-size:16px;margin-right:15px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0;gap:6px;color:#45586c}
+strong{display:block;color:#174e87}#scores div:nth-child(2) strong{color:#904605}
+#note{white-space:pre-line;line-height:1.9;font-size:14px}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+th,td{text-align:right;border-bottom:1px solid #d3dce4;padding:12px 8px}
+th:first-child,td:first-child{text-align:left}
+thead{background:#e6edf3;color:#263f57;border-top:1px solid #9aadbf}
+tbody tr:first-child{font-weight:700;color:#12487e}
+td:nth-child(4),th:nth-child(4){background:#fff1d9;color:#804202}
+tbody tr:hover{background:#edf4fb}
+summary{cursor:pointer;color:#174e87;font-weight:700;padding:14px 0}
+@media(max-width:850px){
+body{padding:16px 4vw 48px;font-size:15px}
+main{display:block}aside{margin-top:22px}
+.floor{min-height:45px}.controls>div:first-of-type{gap:6px 12px;width:100%}
+.controls nav{flex-basis:100%}#play{min-width:78px}
+table{font-size:14px}td,th{padding:10px 3px}
+}
+@media(max-width:460px){
+body{padding-inline:12px}h2{font-size:18px}
+.controls nav{gap:4px}.controls .line{gap:6px}
+select,button{padding-inline:6px}time,strong{font-size:21px}
+.stats{font-size:13px}.legend{gap:5px 10px;font-size:13px}
+svg text{font-size:14px}table{font-size:clamp(12px,3.5vw,14px)}td,th{padding:10px 1px}
+#mode{max-width:46%}#note{line-height:1.65}
+}
+#exportWindow{background:#174d87;color:white}#exportWindow:disabled{background:#637282;cursor:not-allowed}
+#file{width:100%;max-width:300px}#file::file-selector-button{min-height:44px}
+#preview,#loaded{display:block;overflow-wrap:anywhere;margin:10px 0}
+#priority button,#gapList button{margin:4px 4px 4px 0;font-size:14px}
+#daily td:nth-child(4),#daily th:nth-child(4){background:none;color:inherit}
+#daily td:last-child,#daily th:last-child{background:#fff1d9;color:#804202}
+@media(max-width:600px){
+#daily thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+#daily tr{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #8499ac}
+#daily th{grid-column:1/-1;text-align:left}
+#daily td{text-align:left;font-size:14px;padding:6px}
+#daily td:before{content:attr(data-title);display:block;font-size:12px;color:#45586c}
+}
+#trends td,#trends th{text-align:center;padding:5px 0;background:transparent;color:inherit}
+#trends td:last-child,#trends th:last-child{background:#fff1d9;color:#804202}
+#trends button{min-width:44px;border:none;background:transparent;text-decoration:underline;color:inherit}
+#trends button[aria-pressed=true]{background:#174d87;color:white}
+#changeList button{font-size:14px;margin:3px 4px 3px 0}
 </style>
 <header>AETHERION <small>합성 데이터 · 5개 층</small></header>
-<h1>재실 관측실</h1><p>한 층을 선택해 센서 기록과 실제 설정 인원을 비교하세요.</p>
-<section><nav><div class="line"><button id="play">재생</button><time id="clock"></time></div>
-<select aria-label="관측 시나리오" id="mode"><option value="mixed">누락과 충돌</option><option value="clean">기본 잡음</option><option value="loss">전체 계수 중단</option><option value="bias">3층 동시 오계수</option></select></nav>
+<h1>재실 관측실</h1><p>층별 재실 추정 보고서 · 층과 시각을 선택해 합성 정답과 비교하세요.</p>
+<div lang="ko" id="story" data-topic="people"></div><section class="controls"><nav><div class="line"><button id="play">재생</button><time id="clock"></time></div>
+<select aria-label="관측 시나리오" id="mode"><option value="stress">복합 장애</option><option value="mixed">누락과 충돌</option><option value="clean">기본 잡음</option><option value="loss">전체 계수 중단</option><option value="bias">3층 동시 오계수</option></select></nav>
+<div class="line" style="margin-top:14px"><label>감지 유효시간 <select id="ttl"><option value="0">현재만</option><option value="15">15분</option><option value="30">30분</option></select></label><label><input style="width:auto;margin:0" type="checkbox" id="hold"> 움직임 결측 시 0명 보류</label></div>
 <input type="range" id="tick" min="0" max="47" value="17" aria-label="관측 시각">
 <div class="line"><small>08:00</small><small>15분 간격</small><small>19:45</small></div></section>
-<main><section><h2>층별 추정 · 최대 40명</h2><div id="floors"></div><small>사선은 미상입니다. 빈 층으로 계산하지 않습니다.</small></section>
+<main><section><h2>층별 추정 · 최대 40명</h2><div id="floors"></div><small>사선은 미상입니다. 미상과 0명 추정 모두 공실을 확정할 수 없습니다.</small></section>
 <aside><article id="detail"></article><article id="queue"></article></aside></main>
+<section><div class="line"><h2>공기질 연동 · 최근 4구간</h2><button id="exportWindow">JSON 내려받기</button></div>
+<output id="preview"></output><small>선택 시각을 포함한 15분 간격 추정값입니다. 미상은 null로 저장합니다.</small>
+<details><summary>로컬 JSON 읽기</summary><label>합성 관측 파일 <input id="file" type="file" accept=".json,application/json"></label><output id="loaded" aria-live="polite">파일은 미리보기로만 열립니다.</output></details></section>
+<section><div class="line"><h2>층별 운영 보고서 · 08–20시</h2><button id="exportCSV">운영 보고서 CSV</button></div>
+<table id="daily"><thead><tr><th>층</th><th>이용 시간</th><th>사람·시간</th><th>피크 / 최초 시각</th><th>완전성 / 미상</th></tr></thead><tbody id="dailyRows"></tbody></table>
+<small>각 층의 하루 48구간 중 추정 가능한 비율을 완전성으로 표시합니다. 미상은 0~40명으로 가정해 이용 시간과 사람·시간의 범위를 구합니다. 피크는 추정 가능 구간 기준입니다.</small>
+<h3>층별 재실 변화 · 인접 시각 47쌍</h3>
+<p>두 시각의 추정값이 모두 있을 때만 방향을 표시합니다. 한쪽이라도 미상이면 판정을 보류합니다. 수치를 누르면 비교한 시각과 인원을 볼 수 있습니다.</p>
+<table id="trends"><thead><tr><th>층</th><th>증가</th><th>감소</th><th>동일</th><th>판정 보류</th></tr></thead><tbody id="changeRows"></tbody></table>
+<div id="changeList" aria-live="polite"></div>
+<h3>우선 확인 층</h3><div id="priority"></div>
+<small>하루 미상 구간이 사람·시간 범위를 가장 많이 넓힌 층을 모두 표시합니다. 버튼을 누르면 해당 층에서 가장 긴 미상 구간의 시작으로 이동합니다. 길이가 같으면 이른 구간을 선택합니다.</small>
+<h3 id="gapTitle"></h3><div id="gapList"></div></section>
 <section><h2>하루 평가 · 240개 관측 구간</h2><div class="stats" id="scores"></div><p id="note"></p>
 <small>청소 실험은 현재 인원을 고정하고 저인원 층부터 방문합니다. 미상 층은 확인 전까지 보류합니다. 점수는 각 층 인원 × 남은 방문 수의 합이며 낮을수록 좋습니다.</small></section>
+<section id="lab"><div class="line"><h2>빈 층 오탐 분석</h2><label>실험 대상 <select id="limit"><option value="1">1명</option><option value="2">1~2명</option></select></label></div>
+<p id="causes"></p>
+<table><thead><tr><th>처리 방식</th><th>오탐</th><th>미탐</th><th>미상</th><th>미상률</th></tr></thead><tbody id="trials"></tbody></table>
+<p>오탐은 빈 층을 재실로, 미탐은 재실 층을 0명으로 판정한 건수입니다. 미상은 별도로 집계합니다.</p>
+<small>감지 시 유지는 현재 움직임이 감지된 경우에만 대상 추정값을 유지하고 나머지는 보류합니다. 비교 결과는 재생과 청소 순서에 반영하지 않습니다.</small></section>
+<section id="firstDecision">
+<small>독립 합성 실험 · 8사례 × 120분</small>
+<h2>첫 판정을 기다리면 오판이 줄어들까?</h2>
+<p>각 정책에 같은 빈 층 4건과 정지 재실 4건을 입력합니다. 위의 하루 재생 설정과 무관합니다.</p>
+<table aria-label="첫 판정 오류와 평균 대기시간 비교">
+<thead><tr><th scope="col">일치<br>조건</th><th scope="col">오탐<br>빈 층</th><th scope="col">미탐<br>재실</th><th scope="col">미상<br>전체</th><th scope="col">평균 대기<br>전체(분)</th><th scope="col">평균 대기<br>완료(분)</th></tr></thead>
+<tbody id="waitRows"></tbody></table>
+<p>오탐은 빈 층을 재실로, 미탐은 재실 층을 0명으로 판정한 경우입니다. 미상은 두 오류의 분자에서 제외하고 각 집단의 분모에는 포함합니다.</p>
+<small id="waitNote"></small>
+<details><summary>판정 규칙과 남은 오류 보기</summary>
+<p>기본은 첫 유효 추정값을 채택합니다. 1~3회는 두 계수기가 같은 인원을 보고하고 기존 판정을 통과한 횟수입니다. 15분마다 관측하며 같은 값이 연속으로 필요합니다. 결측과 충돌은 연속 기록을 끊습니다.</p>
+<p>3회 조건에서도 두 계수기가 계속 0이고 움직임이 없는 재실 사례는 30분 뒤 0명으로 오판합니다. 계수기가 계속 불일치한 빈 층 1건과 재실 1건은 끝까지 미상입니다.</p></details></section>
+<section><h2>움직임 결측 시 첫 판정 비교</h2>
+<p>별도 합성 112건 · 빈 층 14건, 재실 98건. 같은 입력에서 연속 3회 일치를 요구합니다. 보류 대안은 움직임 값이 빠지면 일치 기록을 초기화합니다.</p>
+<label>움직임 복구 <select id="restore"><option value="45">45분 후</option><option value="0">결측 없음</option><option value="Infinity">복구 없음</option></select></label>
+<table><thead><tr><th>정책</th><th>오탐</th><th>미탐</th><th>미상 보류율</th><th>평균 대기</th></tr></thead><tbody id="policyRows"></tbody></table>
+<small>미상은 오판에서 제외하고 전체 112건의 평균 대기에 120분으로 반영합니다. 모든 판정을 보류하면 오판도 0건입니다.</small></section>
 <script src="engine.js"></script>
+<script src="stillness.js"></script>
+<script src="validation.js"></script>
+<script src="report.js"></script>
 <script>
 const el=id=>document.getElementById(id)
-let floor=2,timer,data
+function renderWaitComparison(){
+ const total=stillness.cases.length
+ const occupied=stillness.cases.filter(c=>c.truth>0).length
+ const completed=[]
+ el('waitRows').innerHTML=[0,1,2,3].map(n=>{
+   const m=stillness.evaluate(n)
+   completed.push(total-m.unknown)
+   const cells=[m.falseOccupied+'/'+(total-occupied),m.misses+'/'+occupied,
+     m.unknown+'/'+total,m.meanWait,m.resolvedWait??'—']
+   return `<tr><th scope="row">${n?n+'회':'기본'}</th>${cells.map(v=>`<td>${v}</td>`).join('')}</tr>`
+ }).join('')
+ el('waitNote').textContent=`전체 평균은 미상에 120분을 적용한 8건의 평균입니다. 완료 평균은 첫 판정이 나온 사례만 포함하며 표 순서대로 ${completed.join(' / ')}건입니다. 오판도 완료에 포함합니다.`
+}
+renderWaitComparison()
+let floor=2,timer,data,daily,lastFloor
+function download(name,type,content){
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([content],{type}))
+ link.download=name
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+}
+function describe(w){
+ return w.zone+' · '+w.start+' 시작 · '+w.counts.map(v=>v===null?'미상':v+'명').join(' → ')
+}
+el('exportWindow').onclick=()=>{
+ const w=report.windowAt(data,floor,+el('tick').value)
+ if(w) download(w.zone+'-'+w.start.replace(':','')+'.json','application/json',JSON.stringify(w))
+}
+el('file').onchange=async e=>{
+ const f=e.target.files[0]
+ if(!f)return
+ try{
+   if(f.size>65536) throw Error()
+   el('loaded').textContent=describe(report.validate(JSON.parse(await f.text())))
+ }catch{el('loaded').textContent='읽기 실패 · occupancy-window-v1 합성 JSON의 형식과 범위를 확인하세요.'}
+}
+el('exportCSV').onclick=()=>download('occupancy.csv','text/csv;charset=utf-8','\uFEFF'+report.csv(daily,el('mode').value,el('ttl').value,el('hold').checked))
+function showPolicies(){
+ el('policyRows').innerHTML=validation.motionTrials(validation.cohort,Number(el('restore').value)).map(m=>
+ `<tr><th>${m.hold?'결측 보류':'기존'}</th><td>${m.falseOccupied}</td><td>${m.misses}</td><td>${(100*m.unknown/112).toFixed(1)}%</td><td>${m.meanWait.toFixed(2)}분</td></tr>`).join('')
+}
+el('restore').onchange=showPolicies
+showPolicies()
+function jump(i,t){
+ if(timer) el('play').onclick()
+ floor=i
+ el('tick').value=t
+ draw()
+ el('tick').scrollIntoView({block:'start'})
+}
+const directions={up:'증가',down:'감소',flat:'동일',unknown:'판정 보류'}
+function showChanges(f,key){
+ el('changeRows').innerHTML=daily.map((row,i)=>`<tr><th scope="row">${row.zone}</th>`+
+   Object.keys(directions).map(k=>`<td><button aria-label="${row.zone} ${directions[k]} ${row.changes[k].length}건" aria-pressed="${i===f&&key===k}" onclick="showChanges(${i},'${k}')">${row.changes[k].length}</button></td>`).join('')+'</tr>').join('')
+ const entries=daily[f].changes[key]
+ const count=n=>n===null?'미상':n+'명'
+ el('changeList').innerHTML=`<b>F${f+1} · ${directions[key]} ${entries.length}건</b><br>`+
+ entries.map(({t,previous,value,delta})=>`<button onclick="jump(${f},${t})">${report.time(t-1)} → ${report.time(t)} · ${count(previous)} → ${count(value)}${delta===null?'':' ('+(delta>0?'+':'')+delta+'명)'}</button>`).join('')
+}
+function renderDaily(){
+ daily=data[0].map((_,i)=>report.summarize(data,i))
+ showChanges(floor,'unknown')
+ const review=report.review(daily)
+ el('priority').innerHTML=review.total?
+   `<p>전체 불확실성 폭 ${review.total}사람·시간 중 우선 확인 층별 ${review.largest}사람·시간(${(100*review.largest/review.total).toFixed(1)}%)</p>`+
+   review.priority.map(({f,start})=>`<button onclick="jump(${f},${start})">F${f+1} · ${report.time(start)} 확인</button>`).join(''):
+   '미상 구간이 없어 우선 확인 층이 없습니다.'
+ lastFloor=null
+ el('dailyRows').innerHTML=daily.map((r,i)=>`<tr><th><button onclick="jump(${i},+el('tick').value)">${r.zone}</button></th>
+ <td data-title="이용 시간">${r.used}–${r.maxUsed}시간</td><td data-title="사람·시간">${r.hours}–${r.maxHours}</td>
+ <td data-title="피크 / 최초 시각">${r.peak===null?'미상':r.peak+'명 / '+r.peakAt}</td>
+ <td data-title="완전성 / 미상">${r.complete}% / ${r.unknown}구간</td></tr>`).join('')
+}
+function renderWindow(t){
+ const w=report.windowAt(data,floor,t)
+ el('exportWindow').disabled=!w
+ el('preview').textContent=w?describe(w):'08:45부터 네 구간을 내려받을 수 있습니다.'
+ if(lastFloor===floor)return
+ lastFloor=floor
+ el('gapTitle').textContent='F'+(floor+1)+' · 미상 구간별 불확실성 폭'
+ el('gapList').innerHTML=daily[floor].gaps.map(g=>`<button onclick="jump(${floor},${g.start})">${report.time(g.start)}–${report.time(g.end)} · ${g.reason} · ${g.width}사람·시간</button>`).join('')||'미상 구간 없음'
+}
+function compare(){
+ const result=compareLowCounts(data,Number(el('limit').value)||1)
+ const c=result.causes
+ el('causes').textContent=`선택 정책 오탐 ${result.baseline.falseOccupied}건 중 출입만 양수 ${c.gateOnly}건 · CCTV만 양수 ${c.cameraOnly}건 · 모두 양수 ${c.both}건 · 한쪽 결측 ${c.missing}건. 결측은 별도로 분류합니다.`
+ el('trials').innerHTML=[['선택 정책',result.baseline],['0명 처리',result.zero],['미상 보류',result.hold],['감지 시 유지',result.guarded]].map(([name,m])=>
+   `<tr><td>${name}</td><td>${m.falseOccupied}</td><td>${m.misses}</td><td>${m.unknown}</td><td>${(m.unknown/240*100).toFixed(1)}%</td></tr>`).join('')
+}
+el('limit').onchange=compare
 function refresh(){
- data=simulate(el('mode').value)
+ data=simulate(el('mode').value,true,+el('ttl').value,el('hold').checked)
  const m=metrics(data)
  el('scores').innerHTML='<div>평균 절대오차<strong>'+m.mae.toFixed(2)+'명</strong></div><div>미상 비율<strong>'+(100*m.unknown/240).toFixed(1)+'%</strong></div><div>잘못된 0명<strong>'+m.misses+'건</strong></div>'
- el('note').textContent='오차는 추정 가능 구간만 집계합니다. '+(el('mode').value==='bias'?'11시부터 16시 전까지 3층 두 계수기가 함께 0을 보고해 빈 층으로 오판할 수 있습니다.':'잘못된 0명은 사람이 있는데 0명으로 추정한 경우입니다.')
+ const base=metrics(simulate(el('mode').value))
+ const old=metrics(simulate(el('mode').value,false))
+ el('note').textContent=[['움직임 미사용',old],['현재만',base],['선택 정책',m]].map(([label,x])=>
+   `${label} · 잘못된 0명 ${x.misses}건 / 빈 층 재실 오탐 ${x.falseOccupied}건 / 미상 ${(100*x.unknown/240).toFixed(1)}% / 빈 층 보류 ${x.emptyHolds}건`
+ ).join('\n')+'\n오차는 추정 가능 구간만 집계합니다. 보류는 두 계수기가 모두 0일 때 적용합니다.'
+ renderDaily()
+ compare()
  draw()
 }
 function draw(){
  const t=+el('tick').value,rows=data[t],r=rows[floor]
- el('clock').textContent=String(8+Math.floor(t/4)).padStart(2,'0')+':'+String(t%4*15).padStart(2,'0')
- el('floors').innerHTML=rows.map(({value:v},i)=>`<button class="floor ${v===null?'warn':''}" aria-pressed="${floor===i}" onclick="floor=${i};draw()"><b>${i+1}F</b><i style="--w:${v*2.5}%"></i><b>${v===null?'미상':v+'명'}</b></button>`).reverse().join('')
+ renderWindow(t)
+ el('clock').textContent=report.time(t);globalThis.refreshStory?.()
+ el('floors').innerHTML=rows.map(({value:v},i)=>`<button class="floor ${v===null?'warn':''}" aria-pressed="${floor===i}" onclick="floor=${i};draw()"><b>${i+1}F</b><i style="--w:${v*2.5}%"></i><b>${v===null?'미상':v===0?'0명 추정':v+'명'}</b></button>`).reverse().join('')
  const plot=data.map((a,j)=>{
- const {truth,value}=a[floor],x=5+j*8
- return `<rect x="${x-2}" y="${90-truth*3}" width="5" height="${truth*3}" fill="#476383"/><circle cx="${x}" cy="${value===null?97:90-value*3}" r="2.6" fill="${value===null?'#ffbf74':'#69e3d0'}"/>`
+ const {truth,value}=a[floor],x=4+j*8
+ const band=value===null?`<rect x="${x-4}" y="5" width="8" height="109" fill="url(#hatch)"/>`:''
+ const point=value===null?'':`<circle cx="${x}" cy="${110-value*3.3}" r="2.8" fill="#0753a2" stroke="white" stroke-width=".6"/>`
+ return `${band}<rect x="${x-2}" y="${110-truth*3.3}" width="4" height="${truth*3.3}" fill="#8598ac"/>${point}`
  }).join('')
- el('detail').innerHTML=`<h2>${floor+1}F · ${r.reason}</h2><div class="line"><span>출입 잔여 ${r.gate??'—'}</span><span>CCTV ${r.camera??'—'}</span><span>CO₂ ${r.ppm??'—'} ppm</span></div>
- <svg viewBox="0 0 386 104" onclick="el('tick').value=Math.round((event.clientX-this.getBoundingClientRect().left)/this.clientWidth*48-.5);draw()">${plot}<path d="M${5+t*8} 0v104" stroke="white"/></svg>
- <small>막대 정답 ${r.truth}명 · 민트 점 추정 · 주황 점 미상</small>`
+ const caution=r.value===null
+   ? '미상 · 재실 여부를 확인할 수 없어 청소 순서에서 보류합니다.'
+   : r.value===0 ? '0명 추정 · 움직임이 없는 사람과 빈 층을 구분할 수 없습니다. 현장 확인이 필요합니다.' : ''
+ el('detail').innerHTML=`<h2>${floor+1}F · ${r.reason}</h2>${caution?`<p class="warn">${caution}</p>`:''}<div class="line"><span>출입 잔여 ${r.gate??'—'}</span><span>CCTV ${r.camera??'—'}</span><span>CO₂ ${r.ppm??'—'} ppm</span><span>움직임 ${r.motion===null?'—':r.motion?'감지':'없음'}</span><span>최근 감지 ${r.age===null?'기록 없음':r.age===0?'현재':r.age+'분 전'}</span></div>
+ <svg viewBox="-21 0 405 134" role="img" aria-label="${floor+1}층 하루 재실 추정. 사선은 미상, 파란 점은 추정 인원, 회색 막대는 합성 정답" onclick="el('tick').value=Math.max(0,Math.min(47,Math.floor(((event.clientX-this.getBoundingClientRect().left)/this.clientWidth*405-21)/8)));draw()">
+ <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff1d9"/><path d="M0 6L6 0" stroke="#ca8339" stroke-width="1.2"/></pattern></defs>
+ ${[0,10,20,30].map(n=>`<path d="M0 ${110-n*3.3}h384" stroke="#cbd5df"/>`).join('')}
+ ${plot}<path d="M${4+t*8} 2v113" stroke="#162f48" stroke-dasharray="3 2"/>
+ <g font-size="11" fill="#354d63">${[0,10,20,30].map(n=>`<text x="-4" text-anchor="end" y="${113-n*3.3}" stroke="#fcfcfa" stroke-width="3" paint-order="stroke">${n}</text>`).join('')}
+ <text y="128">08:00</text><text x="128" y="128" text-anchor="middle">12:00</text><text x="256" y="128" text-anchor="middle">16:00</text><text x="384" y="128" text-anchor="end">19:45</text></g></svg>
+ <div class="legend"><span style="color:#445c74">▮ 합성 정답 ${r.truth}명</span><span style="color:#0753a2">● ${r.value===null?'추정 보류':'추정 '+r.value+'명'}</span><span class="warn"><span class="key"></span>미상 구간</span></div>`
  const q=schedule(rows)
- el('queue').innerHTML='<h2>청소 순서 실험</h2><b>'+(q.order.map(i=>i+1+'F').join(' → ')||'전 층 보류')+'</b><br><small>층 번호순 '+q.before+'점 → 추천순 '+q.after+'점 · 보류 '+(5-q.order.length)+'개 층</small>'
+ el('queue').innerHTML='<h2>청소 순서 실험</h2><b>'+(q.order.map(i=>i+1+'F'+(rows[i].value===0?'(0명 추정)':'')).join(' → ')||'전 층 보류')+'</b><br><small>층 번호순 '+q.before+'점 → 추천순 '+q.after+'점 · 보류 '+(5-q.order.length)+'개 층</small>'+(q.order.some(i=>rows[i].value===0)?'<br><small class="warn">0명 추정 층은 방문 전 재실 여부를 확인하세요.</small>':'')
 }
-el('mode').onchange=refresh
+el('mode').onchange=el('ttl').onchange=el('hold').onchange=refresh
 el('tick').oninput=draw
 el('play').onclick=()=>{
  if(timer){clearInterval(timer);timer=null}
@@ -60,4 +267,4 @@ el('play').onclick=()=>{
  el('play').textContent=timer?'일시정지':'재생'
 }
 refresh()
-</script></html>
+</script><script src="story.js"></script></html>

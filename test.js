@@ -8,7 +8,13 @@ assert.equal(metrics([[{value:null,truth:9}]]).mae,null)
 for(const mode of ['clean','mixed','loss','bias']){
   const data=simulate(mode)
   assert.equal(data.flat().length,240)
-  console.log(mode,metrics(data))
+  const before=metrics(simulate(mode,false)), after=metrics(data)
+  console.log(mode,{before,after})
+  const expected={clean:[0,6,3,1,38,4],mixed:[47,50,1,0,33,2],
+    loss:[129,132,1,0,33,2],bias:[48,62,17,5,33,2]}
+  assert.deepEqual([before.unknown,after.unknown,before.misses,after.misses,
+    after.falseOccupied,after.falseAlerts],expected[mode])
+  assert.equal(before.falseOccupied,after.falseOccupied)
   for(const rows of data){
     const q=schedule(rows)
     assert(q.after<=q.before)
@@ -16,7 +22,16 @@ for(const mode of ['clean','mixed','loss','bias']){
   }
 }
 assert(simulate('loss').slice(12,32).flat().every(r=>r.value===null))
-assert(simulate('bias')[17][2].value===0)
+const bias=simulate('bias')
+assert.equal(bias[17][2].reason,'움직임과 0명 충돌')
+assert(!schedule(bias[17]).order.includes(2))
+for(const t of [12,16]){
+  const r=bias[t][2]
+  assert(r.truth>0 && r.value===0)
+  assert.equal(r.motion,t===12?null:false)
+}
+assert.equal(estimate({gate:0,camera:0,motion:true})[0],null)
+assert.equal(estimate({gate:7,camera:7,motion:true})[0],7)
 // Exercise the page controller with minimal DOM stand-ins.
 const fs=require('node:fs'), vm=require('node:vm')
 const nodes={tick:{value:17},mode:{value:'mixed'}}
@@ -25,7 +40,7 @@ const context=vm.createContext({
   document:{getElementById:id=>nodes[id]??={}},
   setInterval:fn=>{advance=fn;return 1},clearInterval:()=>{advance=null}
 })
-vm.runInContext(fs.readFileSync('engine.js','utf8')+'\n'+fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0],context)
+vm.runInContext(fs.readFileSync('engine.js','utf8')+'\n'+fs.readFileSync('stillness.js','utf8')+'\n'+fs.readFileSync('validation.js','utf8')+'\n'+fs.readFileSync('report.js','utf8')+'\n'+fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0],context)
 assert.match(nodes.clock.textContent,/12:15/)
 nodes.play.onclick()
 advance()
@@ -40,3 +55,280 @@ assert.match(nodes.detail.innerHTML,/5F/)
 nodes.tick.value=47
 nodes.tick.oninput()
 assert.equal(nodes.clock.textContent,'19:45')
+
+const {applyPolicy}=require('./engine')
+const zero={gate:0,camera:0,motion:false}
+assert.equal(applyPolicy(zero,30,30,false)[0],null)
+assert.equal(applyPolicy(zero,31,30,true)[0],0)
+assert.equal(applyPolicy({...zero,motion:null},null,30,true)[0],null)
+assert.equal(applyPolicy({...zero,motion:null},null,30,false)[0],0)
+assert.equal(applyPolicy({...zero,gate:3,camera:3,motion:null},15,30,true)[0],3)
+const current=simulate('stress')
+for(const [ttl,hold,misses,unknown,empty] of [
+  [0,false,7,60,18],[0,true,5,64,20],[15,false,4,70,25],
+  [15,true,3,72,26],[30,false,2,74,27],[30,true,2,75,28]
+]){
+  const d=simulate('stress',true,ttl,hold), m=metrics(d)
+  console.log({ttl,hold,misses:m.misses,unknown:m.unknown,empty:m.emptyHolds,falseOccupied:m.falseOccupied})
+  assert.deepEqual([m.misses,m.unknown,m.emptyHolds,m.falseOccupied],[misses,unknown,empty,32])
+  d.forEach((rows,t)=>rows.forEach(({value,reason,...inputs},i)=>{
+    const {value:prior,reason:priorReason,...original}=current[t][i]
+    assert.deepEqual(inputs,original)
+    if(value!==prior) assert(prior===0 && value===null && !schedule(rows).order.includes(i))
+  }))
+}
+const extended=simulate('stress',true,30,true)
+assert.equal(extended[0][1].age,null)
+assert.equal(extended[2][0].age,30)
+assert.equal(extended[21][2].age,60)
+assert.equal(extended[21][2].value,0)
+nodes.mode.value='stress'
+nodes.ttl.value='30'
+nodes.hold.checked=true
+nodes.hold.onchange()
+assert.match(nodes.note.textContent,/선택 정책 · 잘못된 0명 2건 .*31.3%/)
+
+const {compareLowCounts}=require('./engine')
+const snapshot=structuredClone(current)
+for(const [limit,expected] of [
+  [1,[[32,7,60],[6,9,60],[6,7,88],[8,7,84]]],
+  [2,[[32,7,60],[0,19,60],[0,7,104],[3,7,91]]]
+]){
+  const result=compareLowCounts(current,limit)
+  assert.deepEqual(result.causes,{gateOnly:11,cameraOnly:8,both:9,missing:4})
+  const counts=['baseline','zero','hold','guarded'].map(key=>{
+    const m=result[key]
+    return [m.falseOccupied,m.misses,m.unknown]
+  })
+  assert.deepEqual(counts,expected)
+  console.log({limit,causes:result.causes,counts})
+  assert.deepEqual(current,snapshot)
+}
+for(const name of ['clean','mixed','loss','bias','stress']){
+  const result=compareLowCounts(simulate(name,true,30,true))
+  assert.equal(Object.values(result.causes).reduce((a,b)=>a+b,0),result.baseline.falseOccupied)
+}
+nodes.ttl.value='0'
+nodes.hold.checked=false
+nodes.mode.onchange()
+const queueBefore=nodes.queue.innerHTML
+nodes.limit.value='2'
+nodes.limit.onchange()
+assert.match(nodes.causes.textContent,/오탐 32건/)
+assert.match(nodes.trials.innerHTML,/43.3%/)
+assert.equal(nodes.queue.innerHTML,queueBefore)
+
+const {cases,decide,evaluate}=require('./stillness')
+assert.equal(cases.length,8)
+for(const truth of [0,1]) assert.equal(cases.filter(c=>c.truth===truth).length,4)
+assert(cases.every(c=>c.observations.length===9))
+for(const [n,fp,fn,unknown,mean,resolved] of [
+  [0,3,3,0,0,0],[1,1,3,2,35.625,7.5],
+  [2,1,2,2,52.5,30],[3,0,1,2,71.25,55]
+]){
+  const m=evaluate(n)
+  assert.deepEqual([m.falseOccupied,m.misses,m.unknown,m.meanWait,m.resolvedWait],
+    [fp,fn,unknown,mean,resolved])
+  assert.deepEqual(cases[4].observations,cases[5].observations)
+  assert.deepEqual(decide(cases[4].observations,n),decide(cases[5].observations,n))
+  for(const [i,r] of m.results.entries()){
+    if(r.value===null) assert.equal(r.wait,120)
+    else assert.deepEqual(decide(cases[i].observations.slice(0,r.wait/15+1),n),
+      {value:r.value,wait:r.wait})
+  }
+}
+const [emptyReading,,one]=cases[0].observations
+const missing=cases[2].observations[1]
+assert.deepEqual(decide([emptyReading,missing,emptyReading,emptyReading],2),{value:0,wait:45})
+assert.deepEqual(decide([emptyReading,one,one],2),{value:1,wait:30})
+assert.deepEqual(decide([emptyReading,emptyReading,one],2),{value:0,wait:15})
+assert.deepEqual(decide([missing,missing],2),{value:null,wait:15})
+
+// Same observations must produce the same caution, regardless of synthetic truth.
+for(const index of [4,5]){
+  const sample=cases[index]
+  const reading=sample.observations[0]
+  const [value,reason]=estimate(reading)
+  context.fixture={...reading,truth:sample.truth,age:null,value,reason}
+  vm.runInContext('floor=2;data[47][2]=fixture;draw()',context)
+  assert.match(nodes.detail.innerHTML,/움직임이 없는 사람과 빈 층을 구분할 수 없습니다/)
+  assert.match(nodes.floors.innerHTML,/3F<\/b><i[^>]*><\/i><b>0명 추정/)
+  assert.match(nodes.queue.innerHTML,/3F\(0명 추정\)/)
+  assert.match(nodes.queue.innerHTML,/방문 전 재실 여부/)
+}
+nodes.tick.value=17
+nodes.mode.onchange()
+assert.match(nodes.detail.innerHTML,/미상 · 재실 여부/)
+assert.doesNotMatch(nodes.queue.innerHTML,/3F/)
+nodes.tick.value=18
+nodes.tick.oninput()
+assert.match(nodes.detail.innerHTML,/0명 추정 · 움직임/)
+nodes.ttl.value='15'
+nodes.ttl.onchange()
+assert.match(nodes.detail.innerHTML,/미상 · 재실 여부/)
+assert.doesNotMatch(nodes.queue.innerHTML,/3F/)
+vm.runInContext('floor=0;draw()',context)
+assert.doesNotMatch(nodes.detail.innerHTML,/미상 · 재실 여부|0명 추정 · 움직임/)
+
+// The browser must show the independent experiment, even after replay changes.
+const displayed=[...nodes.waitRows.innerHTML.matchAll(/<td>([^<]+)<\/td>/g)].map(m=>m[1])
+assert.deepEqual(displayed,[0,1,2,3].flatMap(n=>{
+  const m=evaluate(n)
+  return [m.falseOccupied+'/4',m.misses+'/4',m.unknown+'/8',String(m.meanWait),String(m.resolvedWait)]
+}))
+assert.match(nodes.waitNote.textContent,/8 \/ 6 \/ 6 \/ 6건/)
+
+const grid=require('./validation')
+assert.deepEqual(grid.times,[0,15,30,45,90,120,Infinity])
+assert.equal(new Set(grid.cohort.map(c=>c.name)).size,112)
+for(const fault of ['both','gate']){
+  for(const recovery of grid.times){
+    const group=grid.cohort.filter(c=>c.fault===fault && c.recovery===recovery)
+    assert.equal(group.filter(c=>!c.truth).length,1)
+    const occupied=group.filter(c=>c.truth)
+    assert.deepEqual(occupied.map(c=>c.still),grid.times)
+    for(const c of occupied){
+      assert.equal(c.observations.length,9)
+      c.observations.forEach((r,i)=>{
+        assert.equal(r.motion,i*15>=c.still)
+        assert.equal(r.gate,Number(i*15>=recovery))
+        assert.equal(r.camera,fault==='both'?r.gate:1)
+      })
+    }
+  }
+}
+const summary=grid.compare(grid.cohort)
+assert.deepEqual(summary.map(m=>[m.falseOccupied,m.misses,m.unknown,m.meanWait*112,
+  Math.round(m.resolvedWait*(112-m.unknown))]),[
+  [12,36,1,420,300],[6,36,9,3780,2700],[5,25,20,5670,3270],[4,16,22,7545,4905]
+])
+for(const [time,expected] of [[30,[0,0]],[45,[1,4]]]){
+  const m=grid.compare(grid.cohort.filter(c=>c.recovery===time))[3]
+  assert.deepEqual([m.falseOccupied,m.misses],expected)
+}
+assert.deepEqual(evaluate(3),evaluate(3,cases))
+
+// Matched motion outages must neither alter the source grid nor use truth at decision time.
+const originalGrid=structuredClone(grid.cohort)
+const prolonged=grid.cohort.filter(c=>c.fault==='both' && c.recovery>=45)
+assert.equal(prolonged.length,32)
+assert.equal(prolonged.filter(c=>!c.truth).length,4)
+for(const [group,expectedRows] of [
+  [grid.cohort,[[4,28,16,6600],[3,9,24,10020]]],
+  [prolonged,[[4,28,0,960],[3,9,8,2940]]]
+]){
+  const [normal,guard]=grid.motionTrials(group,0)
+  assert.deepEqual({...guard,hold:false},normal)
+  assert.deepEqual(grid.motionTrials(group,45).map(m=>
+    [m.falseOccupied,m.misses,m.unknown,Math.round(m.meanWait*group.length)]),expectedRows)
+  const blocked=grid.motionTrials(group,Infinity)[1]
+  assert.equal(blocked.unknown,group.length)
+  assert.equal(blocked.meanWait,120)
+  assert.equal(blocked.resolvedWait,null)
+}
+for(const recovery of [45,90,120,Infinity]){
+  const rows=prolonged.filter(c=>c.recovery===recovery)
+  assert.equal(grid.motionTrials(rows,45)[1].falseOccupied,recovery===45?0:1)
+}
+const quiet={gate:1,camera:1,motion:false,ppm:470}
+assert.deepEqual(decide([quiet,quiet,{...quiet,motion:null},quiet,quiet,quiet],3,true),
+  {value:1,wait:75})
+assert.deepEqual(grid.cohort,originalGrid)
+
+// Every interval has either an estimate point or an unknown band, never both.
+nodes.mode.value='stress'
+nodes.ttl.value='0'
+nodes.hold.checked=false
+nodes.tick.value=17
+nodes.mode.onchange()
+vm.runInContext('floor=2;draw()',context)
+const unknownSlots=simulate('stress').filter(rows=>rows[2].value===null).length
+assert.equal((nodes.detail.innerHTML.match(/fill="url\(#hatch\)"/g)||[]).length,unknownSlots)
+assert.equal((nodes.detail.innerHTML.match(/<circle /g)||[]).length,48-unknownSlots)
+assert.match(nodes.detail.innerHTML,/추정 보류/)
+nodes.tick.value=18
+nodes.tick.oninput()
+assert.match(nodes.detail.innerHTML,/● 추정 0명/)
+
+// The deadline is inclusive. Timeouts remain unknown and are never forced to zero.
+for(const group of [grid.cohort,prolonged]){
+  for(const restore of [15,30,45,60,90,Infinity]){
+    const trials=grid.deadlines(group,restore)
+    assert.deepEqual(trials.map(m=>m.limit),[30,60,90,120])
+    const {hold,...baseline}=grid.motionTrials(group,restore)[1]
+    assert.deepEqual(trials[3],{...baseline,limit:120})
+    for(const m of trials){
+      const completed=group.length-m.unknown
+      assert.equal(m.unknownWait,m.limit)
+      assert.equal(m.resolvedWait===null,completed===0)
+      assert.equal(Math.round(m.meanWait*group.length),
+        Math.round(m.unknown*m.limit+completed*(m.resolvedWait??0)))
+      if(m.limit<restore+30) assert.deepEqual([completed,m.falseOccupied,m.misses],[0,0,0])
+    }
+  }
+}
+assert.deepEqual(grid.deadlines(prolonged,45).map(m=>[m.falseOccupied,m.misses,m.unknown,m.meanWait,m.resolvedWait]),
+  [[0,0,32,30,null],[0,0,32,60,null],[3,9,12,80.625,75],[3,9,8,91.875,82.5]])
+assert.equal(grid.deadlines(grid.cohort,30)[1].unknown,52)
+assert.equal(grid.deadlines(grid.cohort,45)[2].unknown,36)
+assert.deepEqual(grid.cohort,originalGrid)
+
+const report=require('./report')
+const sampleWindow={schema:'occupancy-window-v1',source:'synthetic',zone:'F3',start:'12:15',stepMinutes:15,counts:[null,0,3,4]}
+assert.deepEqual(report.validate(sampleWindow),sampleWindow)
+for(const bad of [{schema:'v2'},{source:'live'},{zone:'F6'},{zone:['F1']},{start:'24:00'},
+  {start:'07:01'},{start:'7:15'},{stepMinutes:30},{truth:1},{counts:[1,2,3]},
+  ...[41,-1,0.5,'0',false].map(x=>({counts:[null,0,40,x]}))]){
+  assert.throws(()=>report.validate({...sampleWindow,...bad}))
+}
+assert.deepEqual(report.windowAt(current,2,17),{...sampleWindow,start:'11:30',counts:[null,null,0,null]})
+for(let f=0;f<5;f++)for(let t=0;t<48;t++){
+  const w=report.windowAt(current,f,t)
+  if(t<3) assert.equal(w,null)
+  else {
+    assert.equal(w.zone,'F'+(f+1))
+    assert.equal(w.start,report.time(t-3))
+    assert.deepEqual(w.counts,current.slice(t-3,t+1).map(row=>row[f].value))
+    assert.deepEqual(Object.keys(w),Object.keys(sampleWindow))
+  }
+}
+const agg=report.summarize(current,2)
+assert.deepEqual([agg.used,agg.maxUsed,agg.hours,agg.maxHours,agg.peak,agg.peakAt,agg.unknown,agg.complete],
+  [4.25,9.5,24.5,234.5,17,'16:00',21,'56.3'])
+assert.equal(agg.gaps.reduce((sum,g)=>sum+g.end-g.start,0),21)
+const emptyDay=report.summarize(Array.from({length:48},()=>[{value:null,reason:'결측'}]),0)
+assert.deepEqual([emptyDay.peak,emptyDay.complete,emptyDay.maxHours,emptyDay.maxUsed,emptyDay.gaps.length],
+  [null,'0.0',480,12,1])
+assert.equal(report.time(emptyDay.gaps[0].end),'20:00')
+const csv=report.csv(current[0].map((_,f)=>report.summarize(current,f)),'stress',0,false)
+assert.equal(csv.split('\r\n').length,6)
+assert.doesNotMatch(csv,/truth|정답/)
+nodes.restore.value='45'
+nodes.restore.onchange()
+assert.match(nodes.policyRows.innerHTML,/14.3%.*58.93분.*21.4%.*89.46분/)
+
+const reports=current[0].map((_,i)=>report.summarize(current,i))
+assert.deepEqual(report.review(reports),{total:600,largest:210,priority:[{f:2,start:13}]})
+for(const row of reports) assert.equal(row.gaps.reduce((sum,g)=>sum+g.width,0),row.maxHours-row.hours)
+assert.deepEqual(report.review([emptyDay,emptyDay]).priority,[{f:0,start:0},{f:1,start:0}])
+assert.deepEqual(report.review([report.summarize([[{value:0}]],0)]),{total:0,largest:0,priority:[]})
+nodes.mode.value='stress'
+nodes.ttl.value='0'
+nodes.hold.checked=false
+nodes.mode.onchange()
+assert.match(nodes.priority.innerHTML,/F3 · 11:15 확인/)
+assert.match(nodes.gapList.innerHTML,/11:15–12:00 .*30사람·시간/)
+
+// Compare adjacent estimates only. Never bridge a missing interval.
+const transitions=report.summarize([0,3,3,null,null,1,0].map(value=>[{value}]),0).changes
+assert.deepEqual(transitions.up.map(c=>c.delta),[3])
+assert.deepEqual(transitions.down.map(c=>c.delta),[-1])
+assert.deepEqual(transitions.flat.map(c=>c.delta),[0])
+assert.deepEqual(transitions.unknown.map(c=>[c.t,c.delta]),[[3,null],[4,null],[5,null]])
+assert.equal(emptyDay.changes.unknown.length,47)
+for(const row of reports) assert.equal(Object.values(row.changes).flat().length,47)
+assert.deepEqual(Object.values(agg.changes).map(list=>list.length),[5,5,5,32])
+vm.runInContext("showChanges(2,'unknown')",context)
+assert.match(nodes.changeList.innerHTML,/F3 · 판정 보류 32건/)
+assert.doesNotMatch(nodes.changeList.innerHTML,/\([+-]/)
+assert.doesNotMatch(csv,/changes|delta/)
