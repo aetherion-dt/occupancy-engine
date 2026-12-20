@@ -16,6 +16,12 @@ The external library link opens a separate public source. No library measurement
 
 **화면 읽기** · 3층의 합성 정답은 13명이다. 두 계수기가 모두 0을 보고했지만 움직임이 감지돼 판정을 보류했다. 주황색 사선으로 표시한 2층과 3층은 청소 순서에서 빠진다. 차트의 막대는 합성 정답, 파란 점은 추정값, 주황색 사선은 미상 구간이다. 0명 추정은 0선의 파란 점으로 표시한다.
 
+## [BLE lighting receivers](https://labs.atrn.ai/demo/occupancy-engine/campus/scale.html?role=desk)
+
+Expand the BLE panel for the selected floor. Compare 18 zones with three simulated receivers per zone. A conflicting signal flags the zone for review without changing the measured headcount range.
+
+The [shared adapter](https://github.com/aetherion-dt/building-gym/blob/main/lighting/ble.js) runs offline. This demo does not scan phones, connect to live equipment or send commands. Receiver observations are independent of person counts. Run `node campus/ble-test.js` to check reporting gaps, duplicate records and conflicting observations.
+
 ## [Occupancy and missing signals](https://labs.atrn.ai/demo/occupancy-engine/campus/scale.html?role=desk)
 
 Advance the clock in 15-minute steps. Check which floors have incomplete signals before interpreting the estimated headcount.
