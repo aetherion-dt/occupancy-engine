@@ -38,6 +38,10 @@ Open [room.html](room.html) locally and choose the two-person row to inspect the
 
 12월 22일 1,462건에서 인원별 조도 평균을 구하고 다음 날 2,779건을 비교했다. 빈 방은 1,997건 중 1건, 재실은 782건 중 192건에서 인원수가 달랐다. 기록 인원 2명인 398건 중 192건이 오차를 보였다. 한 방의 하루 평가이며 개별 출입 횟수나 다른 건물의 정확도를 뜻하지 않는다.
 
+재생 전에 날짜별 행 수, 시각 순서, 센서값과 인원 범위를 확인한다. 브라우저가 SHA-256을 지원하면 4,241행의 값 전체를 배포 기준값과 대조한다. 불일치 시 재생과 평가를 중단하며 지원하지 않는 환경은 형식만 확인했다고 표시한다. 이 검사는 저장본 변경을 확인하는 용도이며 센서 정확도를 보증하지 않는다.
+
+오판 비용 비교에서는 즉시·연속 2회·연속 3회 확인을 같은 기록에 적용한다. 오탐과 미탐의 표본당 가중치는 각각 조절할 수 있다. 인원수 자체의 오차와 별도로 빈 방 여부만 평가하며 점수는 실제 금액이 아니다.
+
 **Data attribution.** Singh, A. & Chaudhari, S. (2018). [Room Occupancy Estimation](https://doi.org/10.24432/C5P605). UCI Machine Learning Repository. The data in `room-data.js` remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected December 22–23, 2017, retained timestamps, four light channels, CO₂ and room counts, normalized dates and converted CSV to JavaScript. The MIT license covers the code.
 
 ## 빠른 실행

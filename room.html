@@ -37,6 +37,11 @@ summary{cursor:pointer;padding:12px 0;color:#14518a}
 #eventList .explain{color:#783c05}
 #eventList details{scroll-margin-top:8px}
 @media(max-width:500px){#eventList summary{font-size:14px}#eventList p{font-size:14px}}
+#cost{border-top:2px solid #16334c;margin-top:18px}
+#cost table{width:100%;text-align:right;border-collapse:collapse;margin:12px 0;font-size:15px}
+#cost th,#cost td{padding:10px 1px;border-bottom:1px solid #cbd6df}
+#cost th:first-child{text-align:left}
+#cost td:last-child{font-weight:bold;color:#095a9e}
 </style>
 <header>AETHERION <a href="index.html">합성 데모로 돌아가기</a></header>
 <h1>한 방의 재실 인원은 어떻게 바뀌었을까?</h1>
@@ -71,6 +76,14 @@ summary{cursor:pointer;padding:12px 0;color:#14518a}
 <p id="eventNote" role="status"></p>
 <label>상세 보기 <select id="confirm"><option value="1">즉시</option><option value="2">연속 2회</option><option value="3">연속 3회</option></select></label>
 <div id="eventList"></div><small>행을 펼쳐 직전 표본부터 판정 구간까지 확인하세요. 기록 간격이 60초를 넘으면 공백으로 표시합니다. 간격만으로 센서 장애를 확정하지 않습니다. 위 재생 그래프는 원래의 즉시 추정값을 유지합니다.</small></section>
+<section id="cost"><h2>확인을 기다리는 동안의 오판 비용</h2>
+<p>빈 방을 재실로 본 오탐과 사람이 있는데 빈 방으로 본 미탐에 각각 표본당 가중치를 적용합니다.</p>
+<div class="line"><label>오탐 <select id="fpCost"><option value="1">1점</option><option value="5">5점</option><option value="10">10점</option></select></label>
+<label>미탐 <select id="fnCost"><option value="1">1점</option><option value="5">5점</option><option value="10">10점</option></select></label>
+<button id="resetCost">동일 가중치</button></div>
+<table><thead><tr><th>확인 방식</th><th>오탐</th><th>미탐</th><th>제외</th><th>합계</th></tr></thead><tbody id="costRows"></tbody></table>
+<p id="costNote" role="status"></p>
+<small>연속 확인 중에는 직전 상태를 유지합니다. 재실 여부만 비교하며 인원수 차이와 전환 시각의 허용 범위는 반영하지 않습니다. 미상은 제외합니다. 실제 금액이나 시간당 비용이 아닌 표본별 모의 점수입니다.</small></section>
 </main>
 <footer><b>공개 기록과 계산 방법</b>
 <p>12월 22일의 1,462건에서 재실 인원별로 조도 센서 4개의 평균을 구했습니다. 23일의 각 조도 벡터와 거리가 가장 가까운 평균의 인원을 추정값으로 사용합니다. 기록 인원은 평가에만 쓰며 CO₂는 참고용입니다.</p>
@@ -79,8 +92,15 @@ summary{cursor:pointer;padding:12px 0;color:#14518a}
 <script src="room-data.js"></script><script src="room.js"></script>
 <script>
 const $=id=>document.getElementById(id)
+async function startReplay(){
 try{
- const data=roomReplay(globalThis.roomRecords)
+ const rows=globalThis.roomRecords
+ const data=roomReplay(rows)
+ const verified=await roomReplay.matchesSnapshot(rows,globalThis.crypto?.subtle)
+ if(verified===false){
+   $('status').textContent='기록 불일치 · 기준 저장본과 값이 달라 재생과 평가를 중단했습니다. 원본 room-data.js를 복원하세요.'
+   return
+ }
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const seek=$('seek'),canvas=$('plot')
  let timer=null,i=data.findIndex(r=>r.observed>0)-3
@@ -193,6 +213,15 @@ try{
  }
  $('lead').onchange=$('confirm').onchange=showEvents
  showEvents()
+ function showCosts(){
+   const fp=+$('fpCost').value,fn=+$('fnCost').value
+   const rows=roomReplay.costs(data,fp,fn)
+   $('costRows').innerHTML=rows.map(r=>`<tr><th>${r.n===1?'즉시':r.n+'회 연속'}</th><td>${r.falseOccupied}</td><td>${r.falseEmpty}</td><td>${r.unknown}</td><td>${r.score}점</td></tr>`).join('')
+   $('costNote').textContent=`하루 ${data.length}건 중 2회 연속 확인의 합계는 오탐 ${rows[1].falseOccupied}건 × ${fp}점 + 미탐 ${rows[1].falseEmpty}건 × ${fn}점 = ${rows[1].score}점입니다.`
+ }
+ $('fpCost').onchange=$('fnCost').onchange=showCosts
+ $('resetCost').onclick=()=>{$('fpCost').value=$('fnCost').value='1';showCosts()}
+ showCosts()
  function stop(){clearInterval(timer);timer=null;$('play').textContent='재생'}
  function next(){if(i<data.length-1)i++;draw();if(i===data.length-1)stop()}
  function play(){if(timer)return stop();if(i===data.length-1){i=0;draw()}
@@ -206,10 +235,12 @@ try{
  function reduce(){stop();if(reduced.matches)$('speed').value='1'}
  reduced.onchange=reduce;reduce()
  $('viewer').hidden=false
- $('status').textContent='실측 저장본 · 오프라인 재생 · 실시간 아님'
+ $('status').textContent='실측 저장본 · 실시간 아님 · '+(verified?'4,241건 기준값 일치':'형식만 확인 · 이 환경에서 기준값 대조 불가')
  draw();window.addEventListener('resize',draw)
 }catch{
  $('viewer').hidden=true
  $('status').textContent='저장본 연결 실패 · 파일 누락 또는 형식 오류입니다. room-data.js와 room.js를 확인한 뒤 새로고침하세요. 합성값으로 대체하지 않습니다.'
 }
+}
+startReplay()
 </script></html>

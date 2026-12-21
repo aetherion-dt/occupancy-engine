@@ -1,7 +1,13 @@
 'use strict'
 function roomReplay(rows){
- if(!Array.isArray(rows)||rows.length!==4241||rows.some((r,i)=>r.length!==7||
-  (i&&rows[i-1][0]>=r[0])||!r.slice(1).every(Number.isFinite))) throw Error('기록 형식 오류')
+ if(!Array.isArray(rows)||rows.length!==4241)throw Error('기록 수 오류')
+ for(const [i,r] of rows.entries()){
+   const day=i<1462?'2017-12-22 ':'2017-12-23 '
+   if(!Array.isArray(r)||r.length!==7||typeof r[0]!=='string'||!r[0].startsWith(day)||
+      !/^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(r[0].slice(11))||
+      (i>0&&rows[i-1][0]>=r[0])||!Array.from(r.slice(1)).every(n=>Number.isSafeInteger(n)&&n>=0)||
+      r[5]===0||r[6]>3)throw Error('기록 형식 오류')
+ }
  const train=rows.filter(r=>r[0].startsWith('2017-12-22'))
  const means=[0,1,2,3].map(n=>{
    const group=train.filter(r=>r[6]===n)
@@ -48,16 +54,12 @@ roomReplay.transitions=function(data,required=1,lead=0){
  const seconds=time=>time.split(':').reduce((n,v)=>60*n+Number(v),0)
  function events(field,n){
    const out=[]
-   let state=null,run=0
-   data.forEach((r,index)=>{
-     if(!Number.isFinite(r[field])){run=0;return}
-     const next=r[field]>0
-     if(state===null){state=next;return}
-     run=next===state?0:run+1
-     if(run<n)return
+   let state=null
+   roomReplay.states(data,field,n).forEach((next,index)=>{
+     if(next===null)return
+     const {time}=data[index]
+     if(state!==null && state!==next)out.push({index,time,at:seconds(time),entry:next})
      state=next
-     run=0
-     out.push({index,time:r.time,at:seconds(r.time),entry:next})
    })
    return out
  }
@@ -108,4 +110,39 @@ roomReplay.byCount=function(data){
    }
  })
  return groups.map(g=>({...g,mae:g.count?g.absolute/g.count:null}))
+}
+
+roomReplay.states=function(data,field,n){
+ let state=null,run=0
+ return data.map(r=>{
+   if(!Number.isFinite(r[field])){run=0;return null}
+   const next=r[field]>0
+   if(state===null)state=next
+   run=next===state?0:run+1
+   if(run>=n){state=next;run=0}
+   return state
+ })
+}
+roomReplay.costs=function(data,falseOccupiedWeight,falseEmptyWeight){
+ return [1,2,3].map(n=>{
+   let falseOccupied=0,falseEmpty=0,unknown=0
+   const states=roomReplay.states(data,'predicted',n)
+   states.forEach((occupied,i)=>{
+     const truth=data[i].observed
+     if(occupied===null||!Number.isFinite(truth)){unknown++;return}
+     if(occupied && truth===0)falseOccupied++
+     if(!occupied && truth>0)falseEmpty++
+   })
+   return {n,falseOccupied,falseEmpty,unknown,
+     score:falseOccupied*falseOccupiedWeight+falseEmpty*falseEmptyWeight}
+ })
+}
+
+// Compare the decoded sample values, independent of file formatting.
+roomReplay.matchesSnapshot=async function(rows,subtle){
+ if(!subtle)return null
+ const bytes=new TextEncoder().encode(JSON.stringify(rows))
+ const digest=await subtle.digest('SHA-256',bytes)
+ return Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')===
+   '1b7d321a9c82ff9594e8fc3942c0566d34540a173705fc970946dc648d938705'
 }

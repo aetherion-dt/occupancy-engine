@@ -57,3 +57,26 @@ assert.equal(days[groups[2].error].time,'12:49:00')
 assert.equal(groups[2].mae,192/398)
 assert.equal(replay.byCount([])[0].mae,null)
 assert.equal(replay.byCount([{observed:0,predicted:3}])[0].mae,3)
+assert.deepEqual(replay.costs(days,1,1).map(m=>[m.falseOccupied,m.falseEmpty,m.unknown,m.score]),
+ [[1,0,0,1],[2,1,0,3],[4,3,0,7]])
+assert.deepEqual(replay.costs(days,1,5).map(m=>m.score),[1,7,19])
+assert.deepEqual(replay.costs(days,5,1).map(m=>m.score),[5,11,23])
+const incomplete=replay.costs([{predicted:null,observed:1},{predicted:1,observed:3}],1,5)
+assert(incomplete.every(m=>m.unknown===1&&m.score===0))
+
+for(const [column,value] of [[0,'2017-12-22 24:00:00'],[0,roomRecords[1][0]],[1,-1],[5,0],[6,4],[6,1.5]]){
+ const changed=roomRecords.slice()
+ changed[0]=changed[0].slice()
+ changed[0][column]=value
+ assert.throws(()=>replay(changed))
+}
+async function verifySnapshot(){
+ const {subtle}=require('node:crypto').webcrypto
+ const changed=roomRecords.slice()
+ changed[0]=changed[0].slice()
+ changed[0][1]++
+ assert.equal(await replay.matchesSnapshot(roomRecords,subtle),true)
+ assert.equal(await replay.matchesSnapshot(changed,subtle),false)
+ assert.equal(await replay.matchesSnapshot(roomRecords,null),null)
+}
+verifySnapshot().catch(error=>{console.error(error);process.exitCode=1})
