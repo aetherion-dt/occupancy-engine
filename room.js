@@ -119,14 +119,21 @@ roomReplay.byCount=function(data){
 }
 
 roomReplay.states=function(data,field,n){
- let state=null,run=0
+ let state=null,run=0,stale=false,previous=null
  return data.map(r=>{
-   if(!Number.isFinite(r[field])){run=0;return null}
+   const now=r.time==null?null:roomReplay.seconds(r.time)
+   if(previous!==null && now!==null && (now-previous>60 || now<=previous)){
+     run=0
+     stale=true
+   }
+   previous=now
+   if(!Number.isFinite(r[field])){run=0;stale=true;return null}
    const next=r[field]>0
    if(state===null)state=next
    run=next===state?0:run+1
    if(run>=n){state=next;run=0}
-   return state
+   if(next===state)stale=false
+   return stale?null:state
  })
 }
 roomReplay.costs=function(data,falseOccupiedWeight,falseEmptyWeight){

@@ -56,6 +56,8 @@ Open [room.html](room.html) locally and choose the two-person row to inspect the
 
 **기록 공백과 점검 배정.** 전체 방향·5분·하루 2회를 선택하면 60초 기준과 90초 가정을 나란히 비교할 수 있다. 같은 방향의 오류를 90초까지 이어 보면 8개 구간이 5개가 되고 두 번째 배정이 13:43:07에서 18:47:26으로 이동한다. 한도 초과 표본은 116건에서 0건으로 바뀌어도 실제 관측 오류는 193건 그대로다. 공백에 값을 채우지 않으며 두 시각 사이의 연속성은 확인할 수 없다.
 
+**입퇴실 연속 확인과 결측.** 관측값이 없거나 표본 간격이 60초를 넘으면 연속 확인 횟수를 초기화한다. 복구된 관측이 직전 확정 상태와 다르면 필요한 횟수를 다시 채울 때까지 미상으로 처리하고 비용 계산에서 제외한다. 정확히 60초인 간격은 허용한다. 점검 배정 비교의 90초 가정은 이 규칙을 변경하지 않는다.
+
 **Data attribution.** Singh, A. & Chaudhari, S. (2018). [Room Occupancy Estimation](https://doi.org/10.24432/C5P605). UCI Machine Learning Repository. The data in `room-data.js` remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected December 22–23, 2017, retained timestamps, four light channels, CO₂ and room counts, normalized dates and converted CSV to JavaScript. The MIT license covers the code.
 
 ## 빠른 실행

@@ -164,3 +164,17 @@ for(const gap of [60,90])for(const sign of [0,1,-1]){
 const pair=['10:00:00','10:01:30'].map(time=>({time,observed:1,predicted:0}))
 assert.equal(replay.errorRuns(pair,90).length,1)
 assert.equal(replay.errorRuns(pair,89).length,2)
+
+// A pending change cannot use confirmations from before a recording gap.
+const sparse=['10:00:00','10:00:30','10:01:31','10:02:01'].map((time,i)=>({
+ time,observed:i?1:0,predicted:i?1:0
+}))
+assert.deepEqual(replay.states(sparse,'predicted',2),[false,false,null,true])
+assert.equal(replay.transitions(sparse,2).matches[0].delay,91)
+assert.equal(replay.costs(sparse,1,1)[1].unknown,1)
+assert.deepEqual(replay.states(sparse.map((r,i)=>i===2?{...r,time:'10:01:30'}:r),'predicted',2),
+ [false,false,true,true])
+assert.deepEqual(replay.states(sparse.map(r=>({...r,predicted:1-r.predicted})),'predicted',2),
+ [true,true,null,false])
+assert.deepEqual(replay.states([0,1,null,1,0].map(predicted=>({predicted})),'predicted',2),
+ [false,false,null,null,false])
