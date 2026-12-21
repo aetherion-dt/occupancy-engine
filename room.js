@@ -53,9 +53,11 @@ roomReplay.profile=function(data){
  return {hours,peaks}
 }
 
+roomReplay.seconds=time=>time.split(':').reduce((n,v)=>60*n+Number(v),0)
+
 // Binary room occupancy, not individual crossings. Confirm at the last sample.
 roomReplay.transitions=function(data,required=1,lead=0){
- const seconds=time=>time.split(':').reduce((n,v)=>60*n+Number(v),0)
+ const seconds=roomReplay.seconds
  function events(field,n){
    const out=[]
    let state=null
@@ -167,4 +169,23 @@ roomReplay.sensitivity=function(data,hour=null){
    })
    return {corrected,introduced,overToUnder,underToOver,count,errors,afterErrors:errors-corrected.length+introduced.length}
  })
+}
+
+// Report observed spans only. Never extend the final reading to the next sample.
+roomReplay.errorRuns=function(data){
+ const runs=[]
+ let run=null
+ data.forEach(({time,observed,predicted},i)=>{
+   const sign=Math.sign(predicted-observed)
+   if(!Number.isFinite(observed)||!Number.isFinite(predicted)||!sign){run=null;return}
+   const at=roomReplay.seconds(time)
+   if(!run||sign!==run.sign||at-run.lastAt>60||at<=run.lastAt){
+     run={sign,first:i,last:i,lastAt:at,span:0}
+     runs.push(run)
+   }
+   run.last=i
+   run.lastAt=at
+   run.span=at-roomReplay.seconds(data[run.first].time)
+ })
+ return runs.sort((a,b)=>b.span-a.span||a.first-b.first)
 }

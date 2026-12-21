@@ -46,6 +46,8 @@ summary{cursor:pointer;padding:12px 0;color:#14518a}
 #probe summary{cursor:pointer;min-height:44px;color:#15558a;font-weight:bold;padding:10px 0}
 #probe button:disabled{opacity:.6;cursor:default}
 #probeResult{font-weight:600}
+#runs button{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;width:100%;margin:6px 0;text-align:left}
+#runs button span{font-variant-numeric:tabular-nums}
 </style>
 <header>AETHERION <a href="index.html">합성 데모로 돌아가기</a></header>
 <h1>한 방의 재실 인원은 어떻게 바뀌었을까?</h1>
@@ -78,6 +80,11 @@ summary{cursor:pointer;padding:12px 0;color:#14518a}
 <section id="analysis"><h2>오류가 몰린 15분</h2>
 <p id="totals"></p><small>오류 건수가 많은 상위 3개 구간입니다. 시작 시각부터 15분씩 집계하며 동률은 이른 순입니다.</small>
 <div id="peaks"></div>
+<h2>같은 방향의 오판이 이어진 구간</h2>
+<p>기본 추정의 첫 오류부터 마지막 오류까지 관측된 길이가 긴 순서입니다. 정상 판정, 방향 전환, 결측 또는 60초 초과 공백에서 끊습니다. 한 건만 있으면 지속 시간은 알 수 없습니다.</p>
+<label>오판 방향 <select id="runFilter"><option value="0">전체</option><option value="-1">과소 추정</option><option value="1">과대 추정</option></select></label>
+<small>구간을 누르면 마지막 표본에서 직전 기록을 볼 수 있습니다.</small>
+<div id="runs"></div>
 <h2>시간대별 추정 오차</h2>
 <small>막대는 각 구간 표본 대비 <span class="amber">과대(주황)</span>와 <span class="blue">과소(파란 사선)</span> 비율입니다. 마지막 열은 평균 절대오차(명)입니다. 행을 누르면 첫 오류로 이동합니다. 오류가 없으면 첫 기록으로 이동합니다.</small>
 <div id="hours"></div><details><summary>오류가 없는 시간대 보기</summary><div id="quiet"></div></details></section>
@@ -194,6 +201,23 @@ try{
    stop();i=g.error??g.first;draw();seek.focus({preventScroll:true})
    $('metrics').scrollIntoView({block:'start',behavior:'instant'})
  }
+ const runs=roomReplay.errorRuns(data)
+ function showRuns(){
+   const sign=Number($('runFilter').value)
+   const list=$('runs')
+   list.replaceChildren()
+   for(const g of runs){
+     if(sign && sign!==g.sign)continue
+     const b=document.createElement('button')
+     const duration=g.span?Math.floor(g.span/60)+'분 '+g.span%60+'초':'단일 표본'
+     b.innerHTML=`<span>${data[g.first].time}–${data[g.last].time}</span><b class="${g.sign<0?'blue':'amber'}">${g.sign<0?'과소':'과대'} · ${g.last-g.first+1}건 · ${duration}</b>`
+     b.onclick=()=>jumpTo({first:g.last})
+     list.append(b)
+   }
+   if(!list.childElementCount)list.textContent='해당 방향의 오류가 없습니다.'
+ }
+ $('runFilter').onchange=showRuns
+ showRuns()
  for(const g of counts){
    const button=document.createElement('button')
    button.className='bucket'

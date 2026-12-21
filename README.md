@@ -48,6 +48,8 @@ Open [room.html](room.html) locally and choose the two-person row to inspect the
 
 **오판 방향 전환.** 조도 2를 제외한 하루 비교에서 과대 추정이 과소 추정으로 바뀐 표본은 55건, 반대는 94건이다. 두 결과 모두 오판이므로 개선·악화 건수에 포함하지 않는다. 방향별 버튼으로 선택 시간대의 사례를 순회한다. 예를 들어 12:59:13의 기록은 2명이고 추정은 3명에서 1명으로 바뀐다.
 
+**연속 오판 탐색.** 오판 방향을 선택하면 같은 방향의 오류가 이어진 구간을 긴 순서로 확인할 수 있다. 일치, 방향 전환, 결측 또는 60초 초과 간격에서 구간을 나눈다. 평가일의 오류 193건은 8개 구간으로 묶인다. 최장 과소 추정 구간을 누르면 19:09:23부터 19:51:46까지 84건이 그래프에 보인다. 42분 23초는 첫 표본과 마지막 표본의 시각 차이이며 관측 사이의 실제 상태를 보증하지 않는다.
+
 **Data attribution.** Singh, A. & Chaudhari, S. (2018). [Room Occupancy Estimation](https://doi.org/10.24432/C5P605). UCI Machine Learning Repository. The data in `room-data.js` remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected December 22–23, 2017, retained timestamps, four light channels, CO₂ and room counts, normalized dates and converted CSV to JavaScript. The MIT license covers the code.
 
 ## 빠른 실행

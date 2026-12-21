@@ -113,3 +113,16 @@ for(const key of ['overToUnder','underToOver']){
    assert(!sensitivity[1].corrected.includes(i)&&!sensitivity[1].introduced.includes(i))
  }
 }
+
+const runs=replay.errorRuns(days)
+assert.equal(runs.length,8)
+assert.equal(runs.reduce((s,g)=>s+g.last-g.first+1,0),193)
+assert.deepEqual([days[runs[0].first].time,days[runs[0].last].time,runs[0].span,runs[0].sign],
+ ['19:09:23','19:51:46',2543,-1])
+const sequence=[1,1,1,-1,0,-1,null,-1].map((d,i)=>({
+ time:['00:00:00','00:01:00','00:02:01','00:02:20','00:02:30','00:02:40','00:02:50','00:03:00'][i],
+ observed:1,predicted:d===null?null:1+d
+}))
+assert.deepEqual(replay.errorRuns(sequence).map(g=>[g.first,g.last,g.span]),
+ [[0,1,60],[2,2,0],[3,3,0],[5,5,0],[7,7,0]])
+assert.deepEqual(replay.errorRuns([]),[])
