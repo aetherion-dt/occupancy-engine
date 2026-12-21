@@ -62,6 +62,8 @@ summary{cursor:pointer;padding:12px 0;color:#14518a}
 <p id="score"></p>
 <details id="probe"><summary>조도 센서 하나를 빼면 판정이 달라질까?</summary>
 <label>계산에서 제외할 센서 <select id="channel"><option value="0">조도 1</option><option value="1">조도 2</option><option value="2">조도 3</option><option value="3">조도 4</option></select></label>
+<label style="display:block;margin-top:8px">비교 시간대 <select id="probeHour"><option value="">하루 전체</option></select></label>
+<small>원본 시각 기준입니다. 시간대 선택은 아래 비교와 사례 이동에만 적용됩니다.</small>
 <p id="probeResult"></p><p id="impact" role="status"></p>
 <div class="line"><button id="fixedCase">다음 개선 사례</button><button id="newCase">다음 악화 사례</button></div>
 <small>나머지 세 조도값으로 같은 기준과의 거리를 다시 계산합니다. 개선은 오판이 정답으로, 악화는 정답이 오판으로 바뀐 경우입니다. 이 비교만으로 센서 고장을 판단할 수 없습니다. 위 그래프는 네 센서를 모두 사용합니다.</small></details>
@@ -114,21 +116,34 @@ try{
  const seek=$('seek'),canvas=$('plot')
  let timer=null,i=data.findIndex(r=>r.observed>0)-3
  seek.max=data.length-1
- const sensitivity=roomReplay.sensitivity(data)
+ const hourPicker=$('probeHour')
+ for(let h=0;h<24;h++){
+   const hh=String(h).padStart(2,'0')
+   hourPicker.add(new Option(hh+':00–'+hh+':59',String(h)))
+ }
  function probeResult(){
    const r=data[i]
    $('probeResult').textContent=`${r.time} · 기록 ${r.observed}명 · 기존 ${r.predicted}명 → 제외 후 ${r.without[+$('channel').value]}명`
  }
  function probe(){
-   const j=+$('channel').value,s=sensitivity[j]
+   const j=+$('channel').value,h=hourPicker.value===''?null:Number(hourPicker.value)
+   const s=roomReplay.sensitivity(data,h)[j]
    probeResult()
-   $('impact').textContent=`하루 ${data.length}건 중 개선 ${s.corrected.length}건 · 악화 ${s.introduced.length}건`
+   $('impact').textContent=`${h===null?'하루':h+'시대'} ${s.count}건 · 인원 오판 ${s.errors}건 → 제외 후 ${s.afterErrors}건 · 개선 ${s.corrected.length}건 · 악화 ${s.introduced.length}건`
    for(const [id,indices] of [['fixedCase',s.corrected],['newCase',s.introduced]]){
      $(id).disabled=!indices.length
      $(id).onclick=()=>{stop();i=indices.find(index=>index>i)??indices[0];draw()}
    }
  }
  $('probe').ontoggle=()=>{if($('probe').open){stop();probe()}}
+ hourPicker.onchange=()=>{
+   stop()
+   if(hourPicker.value!==''){
+     const first=data.findIndex(r=>Number(r.time.slice(0,2))===Number(hourPicker.value))
+     if(first>=0)i=first
+   }
+   probe();draw()
+ }
  $('channel').onchange=()=>{stop();probe()}
  function draw(){
    if($('probe').open)probeResult()

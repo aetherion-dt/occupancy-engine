@@ -44,6 +44,8 @@ Open [room.html](room.html) locally and choose the two-person row to inspect the
 
 **조도 센서 민감도.** 재생 화면에서 ‘조도 센서 하나를 빼면 판정이 달라질까?’를 펼친다. 한 채널을 제외한 세 조도값으로 거리를 다시 계산하고 기존 결과와 비교한다. 조도 2를 제외하면 2,779건 중 오판 42건이 정답으로, 정답 206건이 오판으로 바뀐다. ‘다음 개선 사례’와 ‘다음 악화 사례’에서 각각 확인할 수 있다. 이 비교만으로 센서 고장이나 제거 필요성을 판단할 수 없다.
 
+**시간대별 비교.** 조도 2를 선택하고 비교 시간대를 13시와 19시로 바꾸면, 각 117건에서 센서 제외 전후의 오판 건수가 각각 54→117건과 101→76건으로 달라진다. 개선·악화 버튼은 선택한 시간대의 사례만 순회한다. 하루 전체로 돌아가면 필터가 해제된다. 단일 날짜의 결과만으로 시간대별 센서 운영 방침을 정할 수 없다.
+
 **Data attribution.** Singh, A. & Chaudhari, S. (2018). [Room Occupancy Estimation](https://doi.org/10.24432/C5P605). UCI Machine Learning Repository. The data in `room-data.js` remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected December 22–23, 2017, retained timestamps, four light channels, CO₂ and room counts, normalized dates and converted CSV to JavaScript. The MIT license covers the code.
 
 ## 빠른 실행

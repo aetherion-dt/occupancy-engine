@@ -87,3 +87,17 @@ assert.deepEqual(days[sensitivity[0].corrected[0]].without,[2,1,3,3])
 const featureMasked=roomRecords.map(r=>r.map((v,j)=>j===1?0:v))
 assert.deepEqual(replay(featureMasked).map(r=>r.predicted),days.map(r=>r.without[0]))
 assert.deepEqual(replay(masked).map(r=>r.without),days.map(r=>r.without))
+
+const hourly=Array.from({length:24},(_,h)=>replay.sensitivity(days,h))
+for(const [j,all] of sensitivity.entries()){
+ for(const key of ['count','errors','afterErrors'])
+   assert.equal(hourly.reduce((s,row)=>s+row[j][key],0),all[key])
+ for(const key of ['corrected','introduced'])
+   assert.deepEqual(hourly.flatMap(row=>row[j][key]),all[key])
+}
+for(const [h,before,after] of [[13,54,117],[19,101,76]]){
+ const s=hourly[h][1]
+ assert.deepEqual([s.count,s.errors,s.afterErrors],[117,before,after])
+}
+assert.equal(hourly[0][1].count>0,true)
+assert.equal(hourly[0][1].introduced.length,0)
