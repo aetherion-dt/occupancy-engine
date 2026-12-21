@@ -254,3 +254,13 @@ const risk=replay.rankWaste([{time:'10:00:00',observed:0},{time:'10:00:30',obser
  {time:'10:01:00',observed:1}],{held:[],actions:[true,true]},{held:[],actions:[false,false]})
 assert.equal(risk[0].extraDark,30)
 assert.deepEqual(replay.rankWaste(gapAcrossHour,gapPlan,{held:[],actions:[false,false]}),[])
+
+const paired=replay.compareLighting(days,rankBase,rankTrial)
+assert.deepEqual([paired.before,paired.after].map(x=>[x.vacantLit,x.occupiedDark,x.personSeconds,x.assessed,x.excluded]),
+ [[735,92,92,83949,2411],[30,0,0,83949,2411]])
+const partial=replay.compareLighting(['00','10','20','30'].map(time=>({time:'10:00:'+time,observed:3})),
+ {actions:[true,null,false]},{actions:[false,true,null]})
+assert.equal(partial.before.assessed,10)
+assert.equal(partial.after.excluded,20)
+assert.equal(partial.after.personSeconds,30)
+assert.equal(partial.before.personSeconds,0)

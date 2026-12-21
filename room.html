@@ -109,6 +109,9 @@ summary{cursor:pointer;padding:12px 0;color:#14518a}
 <h3>시간대별 개선 우선순위</h3>
 <div class="line"><label>비교 기준 <select id="reference"><option value="3">3회 연속</option><option value="2">2회 연속</option><option value="1">즉시</option></select></label>
 <label>기준 유예 <select id="referenceDelay"><option>0</option><option>1</option><option selected>5</option><option>10</option></select>분</label></div>
+<h4>전체 기록 · 조명 정책 전후 비교</h4>
+<table><thead><tr><th>지표</th><th>기준</th><th>대안</th><th>증감</th></tr></thead><tbody id="pairedImpact"></tbody></table>
+<small id="pairedNote"></small>
 <p id="rankNote" role="status"></p>
 <div id="rankLinks"></div>
 <small>24개 시간대 중 부재 점등이 순감소한 구간을 예상 감소량 순으로 표시합니다. 동률은 이른 순입니다. 두 조건 모두 평가 가능한 시간만 사용하며 재실 중 새로 소등되는 시간이 있으면 순위에서 제외합니다. 오판과 유예는 원인별 순감소 시간이며 음수는 증가입니다. 버튼을 누르면 처음 차이가 난 절감 표본을 재생합니다. 실제 절감 실적은 아닙니다.</small>
@@ -273,6 +276,18 @@ try{
  })
  function rankImpact(){
    const base=roomReplay.lighting(data,+$('reference').value,+$('referenceDelay').value)
+   const {before,after}=roomReplay.compareLighting(data,base,lamp)
+   const watts=+$('watts').value
+   const row=(label,key,factor=1,digits=0)=>{
+     const a=before[key],b=after[key]
+     const format=n=>(n*factor).toFixed(digits)
+     return `<tr><th>${label}</th><td>${format(a)}</td><td>${format(b)}</td><td>${b>a?'+':''}${format(b-a)}</td></tr>`
+   }
+   $('pairedImpact').innerHTML=before.assessed?
+     row('부재 점등 초','vacantLit')+row('낭비 Wh','vacantLit',watts/3600,2)+
+     row('재실 소등 초','occupiedDark')+row('불편 인·분','personSeconds',1/60,2):
+     '<tr><td colspan="4">공통 평가 구간 없음</td></tr>'
+   $('pairedNote').textContent=`공통 평가 ${before.assessed}초 · 제외 ${before.excluded}초 · ${watts} W 가정. 증감은 대안에서 기준을 뺀 값입니다. 증가한 시간대도 포함합니다.`
    const ranked=roomReplay.rankWaste(data,base,lamp)
    const eligible=ranked.filter(h=>!h.extraDark)
    const blocked=ranked.filter(h=>h.extraDark)

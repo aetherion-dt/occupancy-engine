@@ -365,3 +365,11 @@ roomReplay.rankWaste=function(data,base,trial){
  }
  return hours.filter(h=>h.saved>0).sort((a,b)=>b.saved-a.saved||a.hour-b.hour)
 }
+
+roomReplay.compareLighting=function(data,base,trial){
+ const paired=plan=>roomReplay.lightImpact(data,{
+   held:plan.held,
+   actions:data.map((_,i)=>typeof base.actions[i]==='boolean'&&typeof trial.actions[i]==='boolean'?plan.actions[i]:null)
+ })
+ return {before:paired(base),after:paired(trial)}
+}
