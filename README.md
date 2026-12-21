@@ -42,6 +42,8 @@ Open [room.html](room.html) locally and choose the two-person row to inspect the
 
 오판 비용 비교에서는 즉시·연속 2회·연속 3회 확인을 같은 기록에 적용한다. 오탐과 미탐의 표본당 가중치는 각각 조절할 수 있다. 인원수 자체의 오차와 별도로 빈 방 여부만 평가하며 점수는 실제 금액이 아니다.
 
+**조도 센서 민감도.** 재생 화면에서 ‘조도 센서 하나를 빼면 판정이 달라질까?’를 펼친다. 한 채널을 제외한 세 조도값으로 거리를 다시 계산하고 기존 결과와 비교한다. 조도 2를 제외하면 2,779건 중 오판 42건이 정답으로, 정답 206건이 오판으로 바뀐다. ‘다음 개선 사례’와 ‘다음 악화 사례’에서 각각 확인할 수 있다. 이 비교만으로 센서 고장이나 제거 필요성을 판단할 수 없다.
+
 **Data attribution.** Singh, A. & Chaudhari, S. (2018). [Room Occupancy Estimation](https://doi.org/10.24432/C5P605). UCI Machine Learning Repository. The data in `room-data.js` remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected December 22–23, 2017, retained timestamps, four light channels, CO₂ and room counts, normalized dates and converted CSV to JavaScript. The MIT license covers the code.
 
 ## 빠른 실행

@@ -16,10 +16,14 @@ function roomReplay(rows){
  })
  let sum=0
  return rows.filter(r=>r[0].startsWith('2017-12-23')).map(r=>{
-   const distances=means.map(m=>m.reduce((s,v,j)=>s+(v-r[j+1])**2,0))
-   const predicted=distances.indexOf(Math.min(...distances))
+   const predictWithout=skip=>{
+     const distances=means.map(m=>m.reduce((s,v,j)=>j===skip?s:s+(v-r[j+1])**2,0))
+     return distances.indexOf(Math.min(...distances))
+   }
+   const predicted=predictWithout(-1)
+   const without=[0,1,2,3].map(predictWithout)
    sum+=Math.abs(predicted-r[6])
-   return {time:r[0].slice(11),lights:r.slice(1,5),ppm:r[5],observed:r[6],predicted,sum}
+   return {time:r[0].slice(11),lights:r.slice(1,5),ppm:r[5],observed:r[6],predicted,without,sum}
  })
 }
 if(typeof module!=='undefined')module.exports=roomReplay
@@ -145,4 +149,16 @@ roomReplay.matchesSnapshot=async function(rows,subtle){
  const digest=await subtle.digest('SHA-256',bytes)
  return Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')===
    '1b7d321a9c82ff9594e8fc3942c0566d34540a173705fc970946dc648d938705'
+}
+
+// Compare one omitted channel at a time without changing the baseline replay.
+roomReplay.sensitivity=function(data){
+ return [0,1,2,3].map(j=>{
+   const corrected=[],introduced=[]
+   data.forEach((r,index)=>{
+     const before=r.predicted===r.observed,after=r.without[j]===r.observed
+     if(before!==after)(after?corrected:introduced).push(index)
+   })
+   return {corrected,introduced}
+ })
 }

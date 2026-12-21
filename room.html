@@ -42,6 +42,10 @@ summary{cursor:pointer;padding:12px 0;color:#14518a}
 #cost th,#cost td{padding:10px 1px;border-bottom:1px solid #cbd6df}
 #cost th:first-child{text-align:left}
 #cost td:last-child{font-weight:bold;color:#095a9e}
+#probe{margin:12px 0;border-block:1px solid #c1cdd7;padding:10px 0}
+#probe summary{cursor:pointer;min-height:44px;color:#15558a;font-weight:bold;padding:10px 0}
+#probe button:disabled{opacity:.6;cursor:default}
+#probeResult{font-weight:600}
 </style>
 <header>AETHERION <a href="index.html">합성 데모로 돌아가기</a></header>
 <h1>한 방의 재실 인원은 어떻게 바뀌었을까?</h1>
@@ -56,6 +60,11 @@ summary{cursor:pointer;padding:12px 0;color:#14518a}
 <nav><button id="play">재생</button><button id="step">한 건씩</button><button id="diff">다음 오차</button>
 <select id="speed" aria-label="초당 재생 건수"><option value="1">1건/초</option><option value="5" selected>5건/초</option><option value="20">20건/초</option></select></nav>
 <p id="score"></p>
+<details id="probe"><summary>조도 센서 하나를 빼면 판정이 달라질까?</summary>
+<label>계산에서 제외할 센서 <select id="channel"><option value="0">조도 1</option><option value="1">조도 2</option><option value="2">조도 3</option><option value="3">조도 4</option></select></label>
+<p id="probeResult"></p><p id="impact" role="status"></p>
+<div class="line"><button id="fixedCase">다음 개선 사례</button><button id="newCase">다음 악화 사례</button></div>
+<small>나머지 세 조도값으로 같은 기준과의 거리를 다시 계산합니다. 개선은 오판이 정답으로, 악화는 정답이 오판으로 바뀐 경우입니다. 이 비교만으로 센서 고장을 판단할 수 없습니다. 위 그래프는 네 센서를 모두 사용합니다.</small></details>
 <small>원본 시각 기준 · 시간대 미기재 · 약 30초 간격의 자료를 행 순서대로 재생합니다. 그래프 가로축은 관측 순서입니다. 실시간 연결이나 합성 보간은 없습니다.</small>
 <section id="counts"><h2>기록 인원별로 얼마나 틀렸을까?</h2>
 <p id="split"></p>
@@ -105,7 +114,24 @@ try{
  const seek=$('seek'),canvas=$('plot')
  let timer=null,i=data.findIndex(r=>r.observed>0)-3
  seek.max=data.length-1
+ const sensitivity=roomReplay.sensitivity(data)
+ function probeResult(){
+   const r=data[i]
+   $('probeResult').textContent=`${r.time} · 기록 ${r.observed}명 · 기존 ${r.predicted}명 → 제외 후 ${r.without[+$('channel').value]}명`
+ }
+ function probe(){
+   const j=+$('channel').value,s=sensitivity[j]
+   probeResult()
+   $('impact').textContent=`하루 ${data.length}건 중 개선 ${s.corrected.length}건 · 악화 ${s.introduced.length}건`
+   for(const [id,indices] of [['fixedCase',s.corrected],['newCase',s.introduced]]){
+     $(id).disabled=!indices.length
+     $(id).onclick=()=>{stop();i=indices.find(index=>index>i)??indices[0];draw()}
+   }
+ }
+ $('probe').ontoggle=()=>{if($('probe').open){stop();probe()}}
+ $('channel').onchange=()=>{stop();probe()}
  function draw(){
+   if($('probe').open)probeResult()
    const r=data[i],d=r.predicted-r.observed
    seek.value=i
    seek.setAttribute('aria-valuetext',r.time)

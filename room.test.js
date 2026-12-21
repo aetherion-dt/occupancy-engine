@@ -80,3 +80,10 @@ async function verifySnapshot(){
  assert.equal(await replay.matchesSnapshot(roomRecords,null),null)
 }
 verifySnapshot().catch(error=>{console.error(error);process.exitCode=1})
+
+const sensitivity=replay.sensitivity(days)
+assert.deepEqual(sensitivity.map(s=>[s.corrected.length,s.introduced.length]),[[14,423],[42,206],[0,205],[0,24]])
+assert.deepEqual(days[sensitivity[0].corrected[0]].without,[2,1,3,3])
+const featureMasked=roomRecords.map(r=>r.map((v,j)=>j===1?0:v))
+assert.deepEqual(replay(featureMasked).map(r=>r.predicted),days.map(r=>r.without[0]))
+assert.deepEqual(replay(masked).map(r=>r.without),days.map(r=>r.without))
