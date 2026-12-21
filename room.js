@@ -292,3 +292,28 @@ roomReplay.lighting=function(data,required,minutes){
  })
  return {minutes,actions,dark,lit,held,off,excluded}
 }
+
+// Hold the earlier observation until the next timestamp, never over a gap.
+roomReplay.lightImpact=function(data,plan){
+ let vacantLit=0,occupiedDark=0,personSeconds=0,excluded=0,assessed=0,heldLit=0
+ const held=new Set(plan.held)
+ for(let i=0;i+1<data.length;i++){
+   const dt=roomReplay.seconds(data[i+1].time)-roomReplay.seconds(data[i].time)
+   const people=data[i].observed,on=plan.actions[i]
+   if(dt<=0||!Number.isFinite(dt)) throw Error('기록 시각 순서 오류')
+   if(dt>60||typeof on!=='boolean'||!Number.isFinite(people)){
+     excluded+=dt
+     continue
+   }
+   assessed+=dt
+   if(on&&people===0){
+     vacantLit+=dt
+     if(held.has(i))heldLit+=dt
+   }
+   if(!on&&people>0){
+     occupiedDark+=dt
+     personSeconds+=people*dt
+   }
+ }
+ return {vacantLit,heldLit,occupiedDark,personSeconds,excluded,assessed}
+}

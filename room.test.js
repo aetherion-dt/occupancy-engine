@@ -213,3 +213,12 @@ assert.deepEqual(replay.lighting(lampTrace([1,0,null,0,0]),1,1).actions,[true,tr
 assert.deepEqual(replay.lighting(lampTrace([1,0,0,0],['10:00:00','10:00:30','10:01:31','10:02:31']),1,1).off,[3])
 assert.deepEqual(replay.lighting(lampTrace([0]),1,5).actions,[false])
 assert.deepEqual(replay.lighting(days,1,5).actions,replay.lighting(replay(masked),1,5).actions)
+
+for(const [n,m,lit,held,dark] of [[1,0,30,0,0],[1,5,643,613,0],[2,5,674,612,30],[3,10,1348,1225,92]]){
+ const x=replay.lightImpact(days,replay.lighting(days,n,m))
+ assert.deepEqual([x.vacantLit,x.heldLit,x.occupiedDark,x.excluded,x.assessed],[lit,held,dark,2411,83949])
+}
+const uneven=['10:00:00','10:00:30','10:01:30','10:02:31','10:03:00'].map((time,i)=>({time,observed:i===0?3:0}))
+assert.deepEqual(replay.lightImpact(uneven,{actions:[false,true,true,null,true],held:[1]}),
+ {vacantLit:60,heldLit:60,occupiedDark:30,personSeconds:90,excluded:90,assessed:90})
+assert.throws(()=>replay.lightImpact(uneven.slice().reverse(),{actions:[],held:[]}))

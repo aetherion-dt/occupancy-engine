@@ -64,6 +64,8 @@ Open [room.html](room.html) locally and choose the two-person row to inspect the
 
 **소등 유예 비교.** 재실 판정(즉시·연속 2회·3회)을 선택하고 0·1·5·10분 유예를 비교한다. 즉시 판정에서 유예를 0분에서 5분으로 바꾸면 부재 중 점등은 1→21표본, 재실 중 소등은 0→0표본이다. 두 조건 모두 소등 전환은 2회다. 첫 부재 판정부터 시간을 세고 재실 복귀 시 취소한다. 결측 또는 60초 초과 공백에서 대기 시간을 초기화한다. 원래 조도 관측을 고정한 모의 비교이므로 실제 조명 제어나 전력 절감량을 나타내지 않는다.
 
+**조명 낭비와 불편 추정.** 재실 판정과 유예시간을 고르고 방 전체 점등 전력을 가정한다. 즉시 판정·5분 유예에서 부재 점등은 643초다. 이 중 재실 오판은 30초, 유예는 613초다. 100 W 가정 시 17.86 Wh에 해당한다. 재실 중 소등은 인원과 시간을 곱한 인·분으로도 표시한다. 앞 표본의 상태를 다음 시각까지 유지하되 60초 초과 간격과 시작 상태 미상은 제외하고 마지막 표본은 연장하지 않는다. 평가 83,949초, 제외 2,411초다. 실제 전력량이나 이용자의 체감 불편을 측정한 값은 아니다.
+
 **Data attribution.** Singh, A. & Chaudhari, S. (2018). [Room Occupancy Estimation](https://doi.org/10.24432/C5P605). UCI Machine Learning Repository. The data in `room-data.js` remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected December 22–23, 2017, retained timestamps, four light channels, CO₂ and room counts, normalized dates and converted CSV to JavaScript. The MIT license covers the code.
 
 ## 빠른 실행
