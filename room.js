@@ -1,0 +1,111 @@
+'use strict'
+function roomReplay(rows){
+ if(!Array.isArray(rows)||rows.length!==4241||rows.some((r,i)=>r.length!==7||
+  (i&&rows[i-1][0]>=r[0])||!r.slice(1).every(Number.isFinite))) throw Error('기록 형식 오류')
+ const train=rows.filter(r=>r[0].startsWith('2017-12-22'))
+ const means=[0,1,2,3].map(n=>{
+   const group=train.filter(r=>r[6]===n)
+   if(!group.length)throw Error('기준 누락')
+   return [1,2,3,4].map(j=>group.reduce((s,r)=>s+r[j],0)/group.length)
+ })
+ let sum=0
+ return rows.filter(r=>r[0].startsWith('2017-12-23')).map(r=>{
+   const distances=means.map(m=>m.reduce((s,v,j)=>s+(v-r[j+1])**2,0))
+   const predicted=distances.indexOf(Math.min(...distances))
+   sum+=Math.abs(predicted-r[6])
+   return {time:r[0].slice(11),lights:r.slice(1,5),ppm:r[5],observed:r[6],predicted,sum}
+ })
+}
+if(typeof module!=='undefined')module.exports=roomReplay
+
+// Group by the recording clock rather than assuming regular sample spacing.
+roomReplay.profile=function(data){
+ function bins(size){
+   const groups=Array.from({length:1440/size},(_,k)=>({
+     label:String(Math.floor(k*size/60)).padStart(2,'0')+':'+String(k*size%60).padStart(2,'0'),
+     count:0,over:0,under:0,absolute:0,first:null,error:null
+   }))
+   data.forEach(({time,observed,predicted},index)=>{
+     const [h,m]=time.split(':').map(Number)
+     const g=groups[Math.floor((60*h+m)/size)]
+     g.first??=index
+     g.count++
+     const d=predicted-observed
+     if(d!==0)g.error??=index
+     if(d>0)g.over++
+     if(d<0)g.under++
+     g.absolute+=Math.abs(d)
+   })
+   return groups.map(g=>({...g,errors:g.over+g.under,mae:g.count?g.absolute/g.count:null}))
+ }
+ const hours=bins(60)
+ const peaks=bins(15).filter(g=>g.errors).sort((a,b)=>b.errors-a.errors||a.first-b.first)
+ return {hours,peaks}
+}
+
+// Binary room occupancy, not individual crossings. Confirm at the last sample.
+roomReplay.transitions=function(data,required=1,lead=0){
+ const seconds=time=>time.split(':').reduce((n,v)=>60*n+Number(v),0)
+ function events(field,n){
+   const out=[]
+   let state=null,run=0
+   data.forEach((r,index)=>{
+     if(!Number.isFinite(r[field])){run=0;return}
+     const next=r[field]>0
+     if(state===null){state=next;return}
+     run=next===state?0:run+1
+     if(run<n)return
+     state=next
+     run=0
+     out.push({index,time:r.time,at:seconds(r.time),entry:next})
+   })
+   return out
+ }
+ const recorded=events('observed',1)
+ const unmatched=events('predicted',required)
+ const candidates=unmatched.slice()
+ const matches=recorded.map((event,i)=>{
+   const next=recorded[i+1]?.at??Infinity
+   const previous=recorded[i-1]?.at??-Infinity
+   const j=unmatched.findIndex(p=>p.entry===event.entry && p.at>previous && p.at<next &&
+     p.at>=event.at-lead && p.at<=event.at+120)
+   const hit=j<0?null:unmatched.splice(j,1)[0]
+   const early=candidates.find(p=>p.entry===event.entry && p.at>previous &&
+     p.at>=event.at-30 && p.at<event.at-lead)
+   const end=Math.min(event.at+120,next-1)
+   const samples=[],gaps=[]
+   for(let k=Math.max(0,event.index-1);k<data.length;k++){
+     const row=data[k],at=seconds(row.time)
+     if(k>event.index){
+       const gap=at-seconds(data[k-1].time)
+       if(gap>60 && seconds(data[k-1].time)<end)gaps.push({from:data[k-1].time,to:row.time,gap})
+     }
+     if(at>end)break
+     samples.push(row)
+   }
+   const missing=samples.filter(r=>!Number.isFinite(r.predicted)).length
+   const cause=hit?'matched':early?'early':missing?'missing':gaps.length?'gap':'miss'
+   return {event,hit,delay:hit?hit.at-event.at:null,early,cause,gaps,missing,samples}
+ })
+ function mean(entry){
+   const found=matches.filter(m=>m.delay!==null && m.event.entry===entry)
+   return found.length?found.reduce((s,m)=>s+m.delay,0)/found.length:null
+ }
+ return {matches,unmatched,misses:matches.filter(m=>!m.hit).length,entry:mean(true),exit:mean(false)}
+}
+
+// Separate absence from errors in the number of people already present.
+roomReplay.byCount=function(data){
+ const groups=Array.from({length:4},(_,n)=>({n,count:0,errors:0,absolute:0,first:null,error:null}))
+ data.forEach(({observed,predicted},i)=>{
+   const g=groups[observed]
+   g.first??=i
+   g.count++
+   if(observed!==predicted){
+     g.errors++
+     g.error??=i
+     g.absolute+=Math.abs(predicted-observed)
+   }
+ })
+ return groups.map(g=>({...g,mae:g.count?g.absolute/g.count:null}))
+}

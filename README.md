@@ -30,6 +30,16 @@ This interactive example uses simulated operations. It sends no commands to buil
 
 [![Occupancy and missing signals](docs/campus.jpg)](https://labs.atrn.ai/demo/occupancy-engine/campus/scale.html?role=desk)
 
+## Recorded room occupancy replay · 실측 기록 재생
+
+Open [room.html](room.html) locally and choose the two-person row to inspect the first count error at 12:49. Run `node room.test.js` to reproduce the comparison. The separate five-floor simulation uses synthetic inputs.
+
+![At 12:49 the room record shows two people and the light-based estimate shows one](docs/room.png)
+
+12월 22일 1,462건에서 인원별 조도 평균을 구하고 다음 날 2,779건을 비교했다. 빈 방은 1,997건 중 1건, 재실은 782건 중 192건에서 인원수가 달랐다. 기록 인원 2명인 398건 중 192건이 오차를 보였다. 한 방의 하루 평가이며 개별 출입 횟수나 다른 건물의 정확도를 뜻하지 않는다.
+
+**Data attribution.** Singh, A. & Chaudhari, S. (2018). [Room Occupancy Estimation](https://doi.org/10.24432/C5P605). UCI Machine Learning Repository. The data in `room-data.js` remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected December 22–23, 2017, retained timestamps, four light channels, CO₂ and room counts, normalized dates and converted CSV to JavaScript. The MIT license covers the code.
+
 ## 빠른 실행
 
 1. 저장소 루트의 [index.html](index.html)을 로컬 브라우저에서 연다. 설치나 서버, 외부 요청이 필요 없다.

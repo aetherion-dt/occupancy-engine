@@ -1,0 +1,215 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>실측 기록 재생 · Aetherion</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:980px;padding:3vw;color:#16334c;background:#fafbf9;font:16px/1.55 system-ui;font-variant-numeric:tabular-nums;word-break:keep-all}
+header,nav,.line{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+header{border-bottom:3px solid;padding-bottom:12px;font-weight:700}h1{font-size:clamp(24px,4vw,36px);margin:18px 0 4px}
+a{color:#14518a}p,small{color:#425969}p{margin:8px 0}small{font-size:14px}
+#metrics{display:grid;grid-template-columns:repeat(3,1fr);padding:16px 0;border-block:1px solid #c1cdd7;margin:14px 0}
+strong{font-size:clamp(24px,4vw,36px);display:block}
+.blue{color:#095a9e}.amber{color:#964400}
+canvas{width:100%;height:170px;display:block}
+input{width:100%;accent-color:#095a9e;height:36px;margin:0}
+button,select{border:1px solid #9caec0;background:white;color:inherit;border-radius:5px;min-height:48px;padding:6px 12px;font:inherit;cursor:pointer}
+#play{background:#154f84;color:white;min-width:90px}
+footer{border-top:1px solid #b0c0cf;margin-top:18px;padding-top:12px}
+:focus-visible{outline:3px solid #b85d00}
+@media(max-width:520px){body{padding:14px;font-size:15px}canvas{height:130px}button,select{padding:5px 7px}#metrics{padding:8px 0}nav{justify-content:start}}
+#analysis{margin-top:18px;border-top:2px solid #16334c}
+h2{font-size:20px;margin:14px 0 6px}
+.bucket{display:grid;grid-template-columns:55px 1fr 40px 40px 40px 55px;align-items:center;text-align:right;width:100%;padding:6px 4px;font-size:14px;border:0;border-bottom:1px solid #cedbe5;border-radius:0}
+.bucket span:first-child{text-align:left}
+.bucket:hover,.bucket:focus-visible{background:#e6f0fa}
+.track{height:14px;display:flex;background:#e6ebef}
+.track i{background:#ad510b}.track b{background:repeating-linear-gradient(130deg,#185b93 0 3px,#79acd4 3px 5px)}
+summary{cursor:pointer;padding:12px 0;color:#14518a}
+@media(max-width:380px){.bucket{grid-template-columns:44px 1fr 34px 33px 33px 44px;font-size:13px}}
+#events{border-top:2px solid #16334c;margin-top:16px}
+#events table{width:100%;border-collapse:collapse;text-align:right;margin:12px 0}
+#events th,#events td{padding:9px 2px;border-bottom:1px solid #ccd7df}
+#events th:first-child{text-align:left}
+#events thead{background:#e7eff6}
+#eventList button{display:block;width:100%;text-align:left;margin:5px 0}
+@media(max-width:500px){#events table{font-size:13px}}
+#eventList summary{min-height:48px;border-bottom:1px solid #cad7df;font-weight:600}
+#eventList details[open]{background:#eef4fa;padding:0 10px 10px}
+#eventList tr.focus{background:#ffebce;font-weight:700}
+#eventList .explain{color:#783c05}
+#eventList details{scroll-margin-top:8px}
+@media(max-width:500px){#eventList summary{font-size:14px}#eventList p{font-size:14px}}
+</style>
+<header>AETHERION <a href="index.html">합성 데모로 돌아가기</a></header>
+<h1>한 방의 재실 인원은 어떻게 바뀌었을까?</h1>
+<div id="status" role="status">공개 실측 저장본 연결 중</div>
+<main hidden id="viewer">
+<div id="metrics"><div>기록 인원<strong id="actual"></strong></div><div class="blue">조도 기반 추정<strong id="estimate"></strong></div><div class="amber">추정 − 기록<strong id="delta"></strong></div></div>
+<div class="line"><b id="stamp"></b><small id="position"></small></div>
+<p id="signals"></p>
+<canvas id="plot" role="img" aria-label="최근 90개 관측의 인원 변화. 검정 실선은 기록, 파란 점선은 추정, 주황 영역은 불일치"></canvas>
+<div class="line"><small id="from"></small><small>실선 기록 · <span class="blue">점선 추정</span> · <span class="amber">주황 불일치</span></small></div>
+<input id="seek" type="range" min="0" aria-label="기록 순서">
+<nav><button id="play">재생</button><button id="step">한 건씩</button><button id="diff">다음 오차</button>
+<select id="speed" aria-label="초당 재생 건수"><option value="1">1건/초</option><option value="5" selected>5건/초</option><option value="20">20건/초</option></select></nav>
+<p id="score"></p>
+<small>원본 시각 기준 · 시간대 미기재 · 약 30초 간격의 자료를 행 순서대로 재생합니다. 그래프 가로축은 관측 순서입니다. 실시간 연결이나 합성 보간은 없습니다.</small>
+<section id="counts"><h2>기록 인원별로 얼마나 틀렸을까?</h2>
+<p id="split"></p>
+<div class="bucket"><span>기록</span><span>오류율</span><span>표본</span><span>오류</span><span></span><span>오차</span></div>
+<div id="byCount"></div>
+<small>오류율은 인원수가 다른 표본의 비율이며 오차는 평균 절대오차(명)입니다. 각 행을 누르면 첫 오류로, 오류가 없으면 첫 표본으로 이동합니다.</small></section>
+<section id="analysis"><h2>오류가 몰린 15분</h2>
+<p id="totals"></p><small>오류 건수가 많은 상위 3개 구간입니다. 시작 시각부터 15분씩 집계하며 동률은 이른 순입니다.</small>
+<div id="peaks"></div>
+<h2>시간대별 추정 오차</h2>
+<small>막대는 각 구간 표본 대비 <span class="amber">과대(주황)</span>와 <span class="blue">과소(파란 사선)</span> 비율입니다. 마지막 열은 평균 절대오차(명)입니다. 행을 누르면 첫 오류로 이동합니다. 오류가 없으면 첫 기록으로 이동합니다.</small>
+<div id="hours"></div><details><summary>오류가 없는 시간대 보기</summary><div id="quiet"></div></details></section>
+<section id="events"><h2>첫 입실과 마지막 퇴실 · 전환 비교</h2>
+<p>기록상 0명에서 재실로 바뀐 때가 입실, 반대가 퇴실입니다. 방 안에서 인원만 달라진 경우는 제외합니다.</p>
+<label>선행 감지 허용 <select id="lead"><option value="0">없음</option><option value="30">30초까지</option></select></label>
+<table><thead><tr><th>확인 방식</th><th>입실 평균</th><th>퇴실 평균</th><th>미감지</th><th>허위 전환</th></tr></thead><tbody id="eventRows"></tbody></table>
+<small>같은 방향의 첫 전환을 기록 후 120초까지 한 번만 연결합니다. 다음 기록 전환부터는 제외합니다. 평균은 연결된 건만 계산하며 음수는 선행입니다. 연결되지 않은 추정은 허위 전환으로 집계합니다.</small>
+<p id="eventNote" role="status"></p>
+<label>상세 보기 <select id="confirm"><option value="1">즉시</option><option value="2">연속 2회</option><option value="3">연속 3회</option></select></label>
+<div id="eventList"></div><small>행을 펼쳐 직전 표본부터 판정 구간까지 확인하세요. 기록 간격이 60초를 넘으면 공백으로 표시합니다. 간격만으로 센서 장애를 확정하지 않습니다. 위 재생 그래프는 원래의 즉시 추정값을 유지합니다.</small></section>
+</main>
+<footer><b>공개 기록과 계산 방법</b>
+<p>12월 22일의 1,462건에서 재실 인원별로 조도 센서 4개의 평균을 구했습니다. 23일의 각 조도 벡터와 거리가 가장 가까운 평균의 인원을 추정값으로 사용합니다. 기록 인원은 평가에만 쓰며 CO₂는 참고용입니다.</p>
+<p>별도 단일 실험실의 비교 예시입니다. 5층 합성 데모의 계수기 모델이나 다른 건물의 성능을 검증하지 않습니다.</p>
+<small>Singh, A. &amp; Chaudhari, S. (2018). <a href="https://doi.org/10.24432/C5P605">Room Occupancy Estimation</a> · UCI Machine Learning Repository · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. 2017년 12월 22~23일의 시각·조도·CO₂·인원 열을 추출하고 날짜 형식을 변환했습니다.</small></footer>
+<script src="room-data.js"></script><script src="room.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+try{
+ const data=roomReplay(globalThis.roomRecords)
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const seek=$('seek'),canvas=$('plot')
+ let timer=null,i=data.findIndex(r=>r.observed>0)-3
+ seek.max=data.length-1
+ function draw(){
+   const r=data[i],d=r.predicted-r.observed
+   seek.value=i
+   seek.setAttribute('aria-valuetext',r.time)
+   $('stamp').textContent='2017-12-23 · '+r.time
+   $('position').textContent=(i+1)+' / '+data.length+'건'
+   $('actual').textContent=r.observed+'명'
+   $('estimate').textContent=r.predicted+'명'
+   $('delta').textContent=(d>0?'+':'')+d+'명'
+   $('signals').textContent='조도 1–4  ·  '+r.lights.join(' / ')+'　CO₂ '+r.ppm+' ppm'
+   $('score').textContent='현재까지 평균 절대오차 '+(r.sum/(i+1)).toFixed(3)+'명 · 하루 전체 '+(data.at(-1).sum/data.length).toFixed(3)+'명'
+   const windowRows=data.slice(Math.max(0,i-89),i+1)
+   $('from').textContent=windowRows[0].time+'부터'
+   const w=canvas.clientWidth,h=canvas.clientHeight,ratio=devicePixelRatio
+   canvas.width=w*ratio;canvas.height=h*ratio
+   const c=canvas.getContext('2d')
+   c.scale(ratio,ratio)
+   const dx=(w-32)/89,x=j=>w-8-(windowRows.length-1-j)*dx,y=v=>h-12-v*(h-24)/3
+   c.font='13px system-ui'
+   for(let v=0;v<=3;v++){
+     c.fillStyle='#425969';c.fillText(v,2,y(v)+4)
+     c.fillStyle='#d5dfe5';c.fillRect(20,y(v),w-20,1)
+   }
+   windowRows.forEach((a,j)=>{if(a.observed!==a.predicted){c.fillStyle='#ffe2b9';c.fillRect(x(j)-dx/2,0,dx,h)}})
+   for(const key of ['observed','predicted']){
+     c.strokeStyle=c.fillStyle=key==='observed'?'#18334a':'#006cc5'
+     c.lineWidth=key==='observed'?4:2
+     c.setLineDash(key==='observed'?[]:[5,3])
+     c.beginPath()
+     windowRows.forEach((a,j)=>{if(j)c.lineTo(x(j),y(windowRows[j-1][key]));c.lineTo(x(j),y(a[key]))})
+     c.stroke();c.beginPath();c.arc(x(windowRows.length-1),y(r[key]),4,0,Math.PI*2);c.fill()
+   }
+ }
+ const {hours,peaks}=roomReplay.profile(data)
+ const total=k=>hours.reduce((s,h)=>s+h[k],0)
+ $('totals').textContent=`평가일 ${data.length}건 중 오류 ${total('errors')}건 · 과대 ${total('over')}건 · 과소 ${total('under')}건`
+ const counts=roomReplay.byCount(data)
+ const occupied=data.length-counts[0].count
+ $('split').textContent=`빈 방 ${counts[0].count}건 중 오류 ${counts[0].errors}건 · 재실 ${occupied}건 중 오류 ${total('errors')-counts[0].errors}건. 인원 오차는 입퇴실 감지 오류와 다릅니다.`
+ function jumpTo(g){
+   stop();i=g.error??g.first;draw();seek.focus({preventScroll:true})
+   $('metrics').scrollIntoView({block:'start',behavior:'instant'})
+ }
+ for(const g of counts){
+   const button=document.createElement('button')
+   button.className='bucket'
+   button.disabled=!g.count
+   button.innerHTML=`<span>${g.n}명</span><span>${g.count?(100*g.errors/g.count).toFixed(1)+'%':'—'}</span><span>${g.count}</span><span class="amber">${g.errors}</span><span></span><span>${g.mae?.toFixed(3)??'—'}</span>`
+   button.setAttribute('aria-label',`기록 ${g.n}명, 표본 ${g.count}건 중 오류 ${g.errors}건, 평균 절대오차 ${g.mae?.toFixed(3)??'없음'}`)
+   button.onclick=()=>jumpTo(g)
+   $('byCount').append(button)
+ }
+ function buckets(id,groups){
+   const root=$(id)
+   root.innerHTML='<div class="bucket"><span>시작</span><span>오류율</span><span>표본</span><span>과대</span><span>과소</span><span>오차</span></div>'
+   for(const g of groups){
+     const button=document.createElement('button')
+     button.className='bucket'
+     button.disabled=!g.count
+     button.setAttribute('aria-label',`${g.label} 시작, 표본 ${g.count}, 과대 ${g.over}, 과소 ${g.under}, 평균 절대오차 ${g.mae?.toFixed(3)??'없음'}`)
+     button.innerHTML=`<span>${g.label}</span><span class="track"><i style="width:${100*g.over/(g.count||1)}%"></i><b style="width:${100*g.under/(g.count||1)}%"></b></span><span>${g.count}</span><span class="amber">${g.over}</span><span class="blue">${g.under}</span><span>${g.mae?.toFixed(3)??'—'}</span>`
+     button.onclick=()=>jumpTo(g)
+     root.append(button)
+   }
+ }
+ buckets('peaks',peaks.slice(0,3))
+ buckets('hours',hours.filter(h=>h.errors))
+ buckets('quiet',hours.filter(h=>!h.errors))
+ function showEvents(){
+   const modes=[1,2,3].map(n=>roomReplay.transitions(data,n,+$('lead').value))
+   const delay=v=>v===null?'—':v+'초'
+   $('eventRows').innerHTML=modes.map((m,j)=>`<tr><th>${j?j+1+'회 연속':'즉시'}</th><td>${delay(m.entry)}</td><td>${delay(m.exit)}</td><td>${m.misses}건</td><td>${m.unmatched.length}건</td></tr>`).join('')
+   const current=modes[+$('confirm').value-1]
+   const flagged=current.matches.filter(m=>m.gaps.length).length
+   $('eventNote').textContent=`기록 전환 ${current.matches.length}건 · 미감지 ${current.misses}건 · 기록 후 120초 내 시간 공백 ${flagged}구간. 미감지와 시간 공백은 별도로 집계합니다.`
+   const list=$('eventList')
+   const opened=new Set(Array.from(list.querySelectorAll('details[open]'),p=>p.dataset.time))
+   list.replaceChildren()
+   function link(event,label){
+     const b=document.createElement('button')
+     b.textContent=label
+     b.onclick=()=>{stop();i=event.index;draw();seek.focus({preventScroll:true});$('metrics').scrollIntoView({block:'start',behavior:'instant'})}
+     list.append(b)
+   }
+   for(const m of current.matches){
+     const {event,hit,delay:d}=m
+     const panel=document.createElement('details')
+     panel.dataset.time=event.time
+     panel.open=opened.has(event.time)
+     const cause={
+       matched:'같은 방향 전환이 허용 시간 안에 확인됐습니다.',
+       early:`판정 기준 밖 · ${m.early?.time}에 이미 전환했습니다. 선행 30초 허용 시 연결됩니다.`,
+       missing:'추정값 누락 · 신호 상태를 확인하세요.',
+       gap:'시간 공백과 미감지가 겹칩니다. 직접 원인은 확인할 수 없습니다.',
+       miss:'허용 시간 내 일치하는 전환이 없습니다.'
+     }[m.cause]
+     const evidence=m.gaps.map(g=>`${g.from} → ${g.to} (${g.gap}초)`).join(', ')
+     panel.innerHTML=`<summary>${event.entry?'입실':'퇴실'} ${event.time} · ${hit?delay(d):'미감지'}${m.gaps.length?' · 시간 공백':''}</summary>
+       <p>${cause}</p><p class="explain">${evidence?'기록 간격 '+evidence:'60초 초과 공백 없음'} · 추정 누락 ${m.missing}건</p>
+       <table><thead><tr><th>원본 시각</th><th>기록</th><th>즉시 추정</th><th>간격</th></tr></thead><tbody>${m.samples.map((r,k)=>`<tr class="${r.time===event.time?'focus':''}"><th>${r.time}</th><td>${r.observed}명</td><td>${r.predicted===null?'미상':r.predicted+'명'}</td><td>${k?(Date.parse('2017-12-23T'+r.time+'Z')-Date.parse('2017-12-23T'+m.samples[k-1].time+'Z'))/1000+'초':'—'}</td></tr>`).join('')}</tbody></table>`
+     list.append(panel)
+     link(hit??event,'재생에서 '+(hit??event).time+' 보기')
+     panel.append(list.lastChild)
+   }
+   for(const e of current.unmatched)link(e,`허위 전환 · ${e.entry?'입실':'퇴실'} ${e.time}`)
+ }
+ $('lead').onchange=$('confirm').onchange=showEvents
+ showEvents()
+ function stop(){clearInterval(timer);timer=null;$('play').textContent='재생'}
+ function next(){if(i<data.length-1)i++;draw();if(i===data.length-1)stop()}
+ function play(){if(timer)return stop();if(i===data.length-1){i=0;draw()}
+   timer=setInterval(next,1000/Number($('speed').value));$('play').textContent='일시정지'}
+ $('play').onclick=play
+ $('step').onclick=()=>{stop();next()}
+ $('diff').onclick=()=>{stop();do{i=(i+1)%data.length}while(data[i].observed===data[i].predicted && i!==0);if(!i)i=data.findIndex(r=>r.predicted!==r.observed);draw()}
+ $('speed').onchange=()=>{if(timer){stop();play()}}
+ seek.oninput=()=>{stop();i=+seek.value;draw()}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+ function reduce(){stop();if(reduced.matches)$('speed').value='1'}
+ reduced.onchange=reduce;reduce()
+ $('viewer').hidden=false
+ $('status').textContent='실측 저장본 · 오프라인 재생 · 실시간 아님'
+ draw();window.addEventListener('resize',draw)
+}catch{
+ $('viewer').hidden=true
+ $('status').textContent='저장본 연결 실패 · 파일 누락 또는 형식 오류입니다. room-data.js와 room.js를 확인한 뒤 새로고침하세요. 합성값으로 대체하지 않습니다.'
+}
+</script></html>
