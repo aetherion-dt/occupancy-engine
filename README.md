@@ -68,6 +68,8 @@ Open [room.html](room.html) locally and choose the two-person row to inspect the
 
 **시간대별 재실·조명 비교.** A·B·C에서 원하는 세 시간대를 선택한다. 재실 오탐·미탐은 원본 시각의 표본 수로, 부재 점등과 재실 소등은 관측 간격을 정시 경계에서 나눈 시간으로 비교한다. 판정과 소등 유예는 정시에 초기화하지 않는다. 즉시 판정·10분 유예에서 19시대와 20시대의 부재 점등은 각각 464초와 149초다. 60초 초과 공백은 정시를 걸쳐도 양쪽 모두 평가에서 제외한다. 하루의 첫 관측과 마지막 관측 밖의 시간은 합산하지 않는다.
 
+**시간대별 개선 우선순위.** 기준을 연속 3회·5분, 대안을 즉시 판정·0분으로 두면 부재 점등 감소가 가장 큰 구간은 19시대 368초(오판 62초, 유예 306초), 다음은 14시대 367초(오판 61초, 유예 306초)다. 두 조건에서 모두 평가 가능한 시간만 비교하고 재실 중 새로 소등되는 구간이 있는 시간대는 제외한다. 원인별 값은 각각의 순감소다. 하루 전체에 각 정책을 적용한 모의 비교이므로 시간대마다 정책을 전환한 결과나 실제 절감량을 의미하지 않는다.
+
 **Data attribution.** Singh, A. & Chaudhari, S. (2018). [Room Occupancy Estimation](https://doi.org/10.24432/C5P605). UCI Machine Learning Repository. The data in `room-data.js` remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected December 22–23, 2017, retained timestamps, four light channels, CO₂ and room counts, normalized dates and converted CSV to JavaScript. The MIT license covers the code.
 
 ## 빠른 실행

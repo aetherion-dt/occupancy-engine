@@ -69,6 +69,8 @@ summary{cursor:pointer;padding:12px 0;color:#14518a}
 #lighting tr:has([aria-pressed=true]){background:#e2effa}
 #lighting button:disabled{opacity:.55}
 #lampState{color:#154f84;font-weight:600}
+#rankLinks button{width:100%;text-align:left;margin:4px 0;line-height:1.6}
+#rankLinks small{display:block}
 </style>
 <header>AETHERION <a href="index.html">합성 데모로 돌아가기</a></header>
 <h1>한 방의 재실 인원은 어떻게 바뀌었을까?</h1>
@@ -104,6 +106,12 @@ summary{cursor:pointer;padding:12px 0;color:#14518a}
 <p id="hourSettings" role="status"></p>
 <table><thead><tr><th>구간</th><th>오탐 / 미탐<br>표본 수</th><th>부재 점등<br>분:초</th><th>낭비 추정<br>Wh</th><th>재실 소등<br>분:초</th></tr></thead><tbody id="hourImpact"></tbody></table>
 <small>각 정시부터 다음 정시 전까지 비교합니다. 오탐은 빈 방을 재실로, 미탐은 재실을 빈 방으로 판정한 표본입니다. 부재 점등에는 소등 유예도 포함됩니다. 구간 버튼으로 첫 표본을 확인하세요.</small>
+<h3>시간대별 개선 우선순위</h3>
+<div class="line"><label>비교 기준 <select id="reference"><option value="3">3회 연속</option><option value="2">2회 연속</option><option value="1">즉시</option></select></label>
+<label>기준 유예 <select id="referenceDelay"><option>0</option><option>1</option><option selected>5</option><option>10</option></select>분</label></div>
+<p id="rankNote" role="status"></p>
+<div id="rankLinks"></div>
+<small>24개 시간대 중 부재 점등이 순감소한 구간을 예상 감소량 순으로 표시합니다. 동률은 이른 순입니다. 두 조건 모두 평가 가능한 시간만 사용하며 재실 중 새로 소등되는 시간이 있으면 순위에서 제외합니다. 오판과 유예는 원인별 순감소 시간이며 음수는 증가입니다. 버튼을 누르면 처음 차이가 난 절감 표본을 재생합니다. 실제 절감 실적은 아닙니다.</small>
 <details><summary>표본 수와 공백 확인</summary><div id="hourCoverage"></div></details>
 <small>앞 표본의 기록 인원과 모의 점등 상태가 다음 관측까지 유지된다고 가정합니다. 60초 초과 간격과 시작 상태 미상은 제외하며 마지막 표본은 연장하지 않습니다. 인·분은 소등 시간에 재실 인원을 곱한 값입니다. 전력량과 불편 정도를 직접 측정한 결과는 아닙니다.</small>
 <div class="line"><button id="darkCase">재실 중 소등 보기</button><button id="litCase">부재 중 점등 보기</button><button id="offCase">소등 시점 보기</button></div>
@@ -263,7 +271,26 @@ try{
    $('hourPickers').append(wrap)
    return select
  })
+ function rankImpact(){
+   const base=roomReplay.lighting(data,+$('reference').value,+$('referenceDelay').value)
+   const ranked=roomReplay.rankWaste(data,base,lamp)
+   const eligible=ranked.filter(h=>!h.extraDark)
+   const blocked=ranked.filter(h=>h.extraDark)
+   $('rankNote').textContent=`선택 대안 · ${$('lampPolicy').selectedOptions[0].textContent} 판정, ${lamp.minutes}분 유예. 개선 후보 ${eligible.length}개 시간대`+
+     (blocked.length?' · 재실 소등 증가로 제외 '+blocked.map(h=>h.hour+'시대').join(', '):'')
+   const list=$('rankLinks')
+   list.replaceChildren()
+   eligible.forEach((h,j)=>{
+     const b=document.createElement('button')
+     b.innerHTML=`<b>${j+1}순위 · ${h.hour}시대 · ${(h.saved*+$('watts').value/3600).toFixed(2)} Wh 감소</b><small>${h.saved}초 감소 · 오판 ${h.wrong}초 / 유예 ${h.grace}초 · 평가 제외 ${h.excluded}초</small>`
+     b.onclick=()=>jumpTo(h)
+     list.append(b)
+   })
+   if(!eligible.length)list.textContent='이 조건에서는 우선 확인할 절감 구간이 없습니다.'
+ }
+ $('reference').onchange=$('referenceDelay').onchange=rankImpact
  function drawImpact(){
+   rankImpact()
    const watts=+$('watts').value
    const duration=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
    const hourly=pickers.map(select=>roomReplay.hourImpact(data,lamp,confirmed,+select.value))

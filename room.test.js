@@ -241,3 +241,16 @@ for(const n of [1,2,3]){
 const gapAcrossHour=[{time:'09:59:30',observed:0},{time:'10:00:31',observed:0}]
 const gapPlan={held:[],actions:[true,true]}
 assert.equal(replay.lightImpact(gapAcrossHour,gapPlan,36000,39600).excluded,31)
+
+const rankBase=replay.lighting(days,3,5)
+const rankTrial=replay.lighting(days,1,0)
+const ranked=replay.rankWaste(days,rankBase,rankTrial)
+assert.deepEqual(ranked.map(h=>[h.hour,h.saved,h.wrong,h.grace,h.extraDark]),
+ [[19,368,62,306,0],[14,367,61,306,0]])
+assert.equal(days[ranked[0].first].time,'19:52:16')
+assert.deepEqual(replay.rankWaste(days,rankTrial,rankTrial),[])
+assert.deepEqual(replay.rankWaste(days,replay.lighting(days,2,5),rankTrial).map(h=>h.hour),[14,19])
+const risk=replay.rankWaste([{time:'10:00:00',observed:0},{time:'10:00:30',observed:1},
+ {time:'10:01:00',observed:1}],{held:[],actions:[true,true]},{held:[],actions:[false,false]})
+assert.equal(risk[0].extraDark,30)
+assert.deepEqual(replay.rankWaste(gapAcrossHour,gapPlan,{held:[],actions:[false,false]}),[])

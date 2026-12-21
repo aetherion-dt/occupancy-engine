@@ -335,3 +335,33 @@ roomReplay.hourImpact=function(data,plan,states,hour){
  })
  return {first,count,unknown,falseEmpty,falseOccupied,...roomReplay.lightImpact(data,plan,start,end)}
 }
+
+// Compare the same measurable intervals. Split only at wall-clock hour boundaries.
+roomReplay.rankWaste=function(data,base,trial){
+ const held=[new Set(base.held),new Set(trial.held)]
+ const hours=Array.from({length:24},(_,hour)=>({hour,saved:0,grace:0,wrong:0,extraDark:0,excluded:0,first:null}))
+ for(let i=0;i+1<data.length;i++){
+   const start=roomReplay.seconds(data[i].time),end=roomReplay.seconds(data[i+1].time)
+   const before=base.actions[i],after=trial.actions[i],people=data[i].observed
+   for(let at=start;at<end;){
+     const h=hours[Math.floor(at/3600)]
+     const until=Math.min(end,(h.hour+1)*3600),dt=until-at
+     at=until
+     if(end-start>60||!Number.isFinite(people)||typeof before!=='boolean'||typeof after!=='boolean'){
+       h.excluded+=dt
+       continue
+     }
+     if(people>0){
+       if(before&&!after)h.extraDark+=dt
+       continue
+     }
+     const change=(Number(before)-Number(after))*dt
+     const grace=(Number(held[0].has(i))-Number(held[1].has(i)))*dt
+     h.saved+=change
+     h.grace+=grace
+     h.wrong+=change-grace
+     if(change>0)h.first??=i
+   }
+ }
+ return hours.filter(h=>h.saved>0).sort((a,b)=>b.saved-a.saved||a.hour-b.hour)
+}
