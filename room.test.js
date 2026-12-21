@@ -101,3 +101,15 @@ for(const [h,before,after] of [[13,54,117],[19,101,76]]){
 }
 assert.equal(hourly[0][1].count>0,true)
 assert.equal(hourly[0][1].introduced.length,0)
+
+assert.deepEqual(sensitivity.map(s=>[s.overToUnder.length,s.underToOver.length]),
+ [[0,0],[55,94],[0,0],[0,0]])
+for(const key of ['overToUnder','underToOver']){
+ const indices=sensitivity[1][key]
+ assert.deepEqual(hourly.flatMap(h=>h[1][key]),indices)
+ for(const i of indices){
+   const r=days[i]
+   assert((r.predicted-r.observed)*(r.without[1]-r.observed)<0)
+   assert(!sensitivity[1].corrected.includes(i)&&!sensitivity[1].introduced.includes(i))
+ }
+}

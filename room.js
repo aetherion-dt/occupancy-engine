@@ -154,15 +154,17 @@ roomReplay.matchesSnapshot=async function(rows,subtle){
 // Compare one omitted channel at a time without changing the baseline replay.
 roomReplay.sensitivity=function(data,hour=null){
  return [0,1,2,3].map(j=>{
-   const corrected=[],introduced=[]
+   const corrected=[],introduced=[],overToUnder=[],underToOver=[]
    let count=0,errors=0
    data.forEach((r,index)=>{
      if(hour!==null && Number(r.time.slice(0,2))!==hour)return
      count++
      const before=r.predicted===r.observed,after=r.without[j]===r.observed
+     if(r.predicted>r.observed && r.without[j]<r.observed)overToUnder.push(index)
+     if(r.predicted<r.observed && r.without[j]>r.observed)underToOver.push(index)
      if(!before)errors++
      if(before!==after)(after?corrected:introduced).push(index)
    })
-   return {corrected,introduced,count,errors,afterErrors:errors-corrected.length+introduced.length}
+   return {corrected,introduced,overToUnder,underToOver,count,errors,afterErrors:errors-corrected.length+introduced.length}
  })
 }
