@@ -58,6 +58,8 @@ Open [room.html](room.html) locally and choose the two-person row to inspect the
 
 **입퇴실 연속 확인과 결측.** 관측값이 없거나 표본 간격이 60초를 넘으면 연속 확인 횟수를 초기화한다. 복구된 관측이 직전 확정 상태와 다르면 필요한 횟수를 다시 채울 때까지 미상으로 처리하고 비용 계산에서 제외한다. 정확히 60초인 간격은 허용한다. 점검 배정 비교의 90초 가정은 이 규칙을 변경하지 않는다.
 
+**재실 상태 전환 비교.** 재생 화면에서 ‘다음 판정 차이’를 누르면 즉시·연속 2회·연속 3회 판정이 서로 다른 시각으로 이동한다. 평가일 2,779개 표본 중 8개에서 차이가 난다. 11:49:16의 첫 입실은 즉시 판정에 먼저 반영되고 2회는 11:49:46, 3회는 11:50:17에 바뀐다. 표에는 앞뒤 기록도 표시하지만 각 판정은 해당 시각까지의 관측만 사용한다.
+
 **Data attribution.** Singh, A. & Chaudhari, S. (2018). [Room Occupancy Estimation](https://doi.org/10.24432/C5P605). UCI Machine Learning Repository. The data in `room-data.js` remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected December 22–23, 2017, retained timestamps, four light channels, CO₂ and room counts, normalized dates and converted CSV to JavaScript. The MIT license covers the code.
 
 ## 빠른 실행

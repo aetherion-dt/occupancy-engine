@@ -232,3 +232,16 @@ roomReplay.plan=function(data,sign,minutes,limit,maxGap=60){
  const budget=roomReplay.reviewBudget(runs,delay.hits,limit)
  return {runs,...delay,...budget}
 }
+
+// Align each causal decision with its original timestamp, without interpolation.
+roomReplay.timeline=function(data){
+ const policies=[1,2,3].map(n=>roomReplay.states(data,'predicted',n))
+ const differences=[]
+ const rows=data.map((r,index)=>{
+   const states=policies.map(series=>series[index])
+   if(new Set(states).size>1)differences.push(index)
+   const gap=index?roomReplay.seconds(r.time)-roomReplay.seconds(data[index-1].time):0
+   return {time:r.time,recorded:Number.isFinite(r.observed)?r.observed>0:null,states,gap}
+ })
+ return {rows,differences}
+}

@@ -178,3 +178,13 @@ assert.deepEqual(replay.states(sparse.map(r=>({...r,predicted:1-r.predicted})),'
  [true,true,null,false])
 assert.deepEqual(replay.states([0,1,null,1,0].map(predicted=>({predicted})),'predicted',2),
  [false,false,null,null,false])
+
+const timeline=replay.timeline(days)
+assert.deepEqual(timeline.differences.map(i=>timeline.rows[i].time),
+ ['11:49:16','11:49:46','14:10:11','14:10:42','15:26:16','15:26:46','19:52:16','19:52:47'])
+assert.deepEqual(timeline.rows[timeline.differences[0]].states,[true,false,false])
+assert.deepEqual(timeline.rows[timeline.differences[1]].states,[true,true,false])
+assert.deepEqual(timeline.rows[timeline.differences[2]].states,[false,true,true])
+assert.deepEqual(replay.timeline(sparse).rows[2].states,[true,null,null])
+assert.equal(replay.timeline(sparse).rows[2].gap,61)
+assert.deepEqual(replay.timeline(days.slice(0,1372)).rows,timeline.rows.slice(0,1372))
