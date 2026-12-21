@@ -96,17 +96,71 @@ body.field #task button{width:100%}
 #overview td:last-child{background:#fff3dc;color:#77410c}
 #entryLinks a{display:inline-block;padding:12px 8px;color:#174d87}
 #favorite{padding:10px 0}
+body{background:#f5f8fa;padding:12px 3vw 60px;font-size:14px;max-width:1260px}
+header{display:none}#heading{font-size:23px;letter-spacing:-.7px;margin:6px 0}
+#entryLinks{display:flex;justify-content:flex-start;gap:3px;margin:0 0 12px;flex-wrap:wrap}
+#entryLinks a{font-size:13px;font-weight:600;text-decoration:none;color:#385467;padding:8px 12px;border-radius:8px}
+#entryLinks [aria-current]{background:#103c4c;color:#fff}
+#entryLinks a:last-child{margin-left:auto;color:#076b68}
+#deck{display:grid;grid-template-columns:1.25fr 1fr;border-radius:16px;background:white;box-shadow:0 3px 15px #2447670a;border:1px solid #d6e1e6;overflow:hidden}
+#stack,#snapshot{padding:16px 20px;min-width:0}
+#stack{background:linear-gradient(135deg,#103648,#153043);color:white}
+.cap,.keyline{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+#stack .cap span,.keyline{color:#bdced7}.keyline span{color:#ffca82}
+#levels{display:grid;gap:6px;margin:14px 0}
+#levels button{display:grid;grid-template-columns:35px 1fr 64px;align-items:center;gap:10px;padding:5px 10px;background:#ffffff08;border:1px solid #ffffff20;border-radius:8px;color:#e7f6fe;text-align:right;min-height:42px;width:100%;font-size:14px;transition:background .24s}
+#levels button[aria-pressed=true]{border-color:#60ded1;background:#125363}
+#levels b{text-align:left}#levels i{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;height:24px;align-items:center}
+#levels em{background:#ffffff21;border-radius:50%;height:8px;width:8px;transition:background .35s,transform .35s;transform:scale(.7)}
+#levels .lit{background:#66e4cf;transform:scale(1)}
+#levels .busy .lit{background:#ffca82}
+#levels .unknown i{background:repeating-linear-gradient(120deg,#ffffff20 0 3px,transparent 3px 9px)}
+#levels .unknown em{visibility:hidden}
+#headline{font-size:29px;margin-right:10px}#difference{font-size:13px;color:#436577}
+#trend{height:77px;display:flex;align-items:end;gap:2px;margin-top:6px}
+#trend i{flex:1;min-height:2px;background:#95c9c7;border-radius:2px}
+#trend i.gap{background:repeating-linear-gradient(140deg,#c5cfd7 0 3px,transparent 3px 6px)}
+#trend i.here{outline:2px solid #135976;background-color:#127c76}
+#signals{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:12px}
+#signals span{display:grid;background:#f1f6f8;border-radius:6px;padding:6px;font-size:12px;color:#476070}
+#signals .lost{background:#fff0db;color:#874517}
+#nextStep{font-size:14px;color:#154c51;margin:10px 0 0}
+#controls{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:9px 0;border:0}
+#controls[hidden]{display:none}#controls>nav{grid-column:1/-1;gap:4px}
+#controls #settings{grid-row:3;grid-column:1/-1;margin:0!important}
+#controls #tick{width:100%;grid-column:1/-1;margin:0;height:30px}
+#controls>div:last-child{display:none}
+#play{background:#086f69;color:white;min-width:88px}#clock{font-size:18px;font-weight:700}
+#overview,#actions{padding:12px 0;border-top:1px solid #d5e1e7}
+@media(max-width:720px){
+ #deck{display:block}#stack,#snapshot{padding:9px 12px}
+ #entryLinks a{font-size:12px;padding:10px 6px}#entryLinks a:last-child{margin-left:0}
+ #levels{margin:6px 0;gap:3px}#levels button{grid-template-columns:22px 1fr 46px;font-size:12px;min-height:39px;padding:4px 7px;gap:5px}
+ #levels i{gap:2px}#levels em{width:6px;height:6px}
+ #headline{font-size:22px}#trend{height:37px}#signals{margin-top:4px}#signals span{padding:3px}
+ #controls select{font-size:13px;width:auto}#controls #settings{font-size:12px}#heading{font-size:19px}
+ #controls nav>div{display:flex;gap:5px}#nextStep{font-size:13px;margin-top:4px}
+}
+@media(prefers-reduced-motion:reduce){#levels *{transition:none!important}}
 </style>
 <header>AETHERION <small>합성 데이터 · 5개 층</small></header>
-<h1 id="heading">재실 관측실</h1><nav id="roles" aria-label="화면 선택"><button id="admin" aria-pressed="true">관리자 · 운영 분석</button><button id="visitor" aria-pressed="false">이용자 · 공간 찾기</button></nav>
-<small>역할별 모의 화면이며 실제 접근 권한을 제한하지 않습니다. 합성 건물 · 실시간 장치, 위치 정보 및 예약 시스템과 연결되지 않습니다.</small>
-<nav id="entryLinks" aria-label="역할별 새 창"><a href="scale.html">100층 운영 현황</a><a target="_blank" rel="noopener" href="?role=desk">관리실</a><a target="_blank" rel="noopener" href="?role=field">현장</a><a target="_blank" rel="noopener" href="?role=owner">소유주</a><a target="_blank" rel="noopener" href="?role=staff">입주사 직원</a><a target="_blank" rel="noopener" href="?role=guest">방문객 ↗</a></nav>
-<section id="controls" class="controls"><nav><div class="line"><button id="play">재생</button><time id="clock"></time></div>
+<h1 id="heading">재실 관측실</h1><nav hidden id="roles" aria-label="화면 선택"><button id="admin" aria-pressed="true">관리자 · 운영 분석</button><button id="visitor" aria-pressed="false">이용자 · 공간 찾기</button></nav>
+<nav id="entryLinks" aria-label="역할 선택"><a href="?role=desk">관리실</a><a href="?role=field">현장</a><a href="?role=owner">건물주</a><a href="?role=staff">입주사 직원</a><a href="?role=guest">방문객</a><a href="scale.html">100층 보기 →</a></nav>
+<div id="deck">
+ <div id="stack"><div class="cap"><b>층별 재실 추정</b><span>합성 데이터 · 15분 간격</span></div>
+ <div id="levels"></div><div class="keyline">● 추정 1명　<span>● 혼잡 검토</span>　▧ 판정 보류</div></div>
+ <div id="snapshot"><div class="cap"><b id="which"></b><span id="snapshotTime"></span></div>
+ <strong id="headline"></strong><span id="difference"></span>
+ <div id="trend" role="img" aria-label="8시부터 19시 45분까지 재실 추정 추이"></div>
+ <div class="cap"><small>08:00</small><small>14:00</small><small>19:45</small></div>
+ <div id="signals"></div><p id="nextStep"></p></div>
+</div>
+<section id="controls" class="controls"><nav><div class="line"><button id="play">하루 재생</button><time id="clock"></time></div>
 <select aria-label="관측 시나리오" id="mode"><option value="stress">복합 장애</option><option value="mixed">누락과 충돌</option><option value="clean">기본 잡음</option><option value="loss">전체 계수 중단</option><option value="bias">3층 동시 오계수</option></select></nav>
 <div id="settings" class="line" style="margin-top:14px"><label>감지 유효시간 <select id="ttl"><option value="0">현재만</option><option value="15">15분</option><option value="30">30분</option></select></label><label><input style="width:auto;margin:0" type="checkbox" id="hold"> 움직임 결측 시 0명 보류</label></div>
 <input type="range" id="tick" min="0" max="47" value="17" aria-label="관측 시각">
 <div class="line"><small>08:00</small><small>15분 간격</small><small>19:45</small></div></section>
-<section id="overview" hidden></section>
+<small>5개 층 합성 실험 · 실제 예약·위치·접근 권한과 연동되지 않습니다.</small><section id="overview" hidden></section>
 <section id="finder" hidden><h2>덜 붐비는 층 찾기</h2>
 <p>추정 인원이 20명 미만인 층을 적은 순서로 표시합니다. 미상 층은 제외합니다. 0명 추정도 빈 좌석을 보장하지 않습니다.</p>
 <div id="favorite" hidden><label>자주 찾는 층 <select id="preferred"><option value="">지우기</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><p id="prefNote" role="status"></p></div>
@@ -265,19 +319,16 @@ function refresh(){
 }
 const requested=typeof location==='undefined'?null:new URLSearchParams(location.search).get('role')
 const titles={desk:'관리실 · 층별 비교',owner:'건물 요약 · 읽기 전용',field:'현장 단건 점검',staff:'자주 찾는 공간',guest:'방문객 공간 안내'}
-const role=Object.hasOwn(titles,requested)?requested:null
+const role=Object.hasOwn(titles,requested)?requested:'desk'
 let visitorMode=role==='staff'||role==='guest',destination=null
 let saved=true
 if(role){
  document.body.classList.add(role)
- if(['desk','field','owner'].includes(role)){
-   const link=document.createElement('a')
-   link.href='scale.html?role='+role
-   link.textContent='100층 운영 현황 →'
-   el('heading').after(link)
- }
  el('heading').textContent=titles[role]
- el('entryLinks').hidden=el('roles').hidden=true
+ el('entryLinks').querySelector('a[href="?role='+role+'"]').setAttribute('aria-current','page')
+ el('entryLinks').lastElementChild.href='scale.html?role='+role
+ el('deck').hidden=visitorMode
+ el('roles').hidden=true
  el('analysisPanel').hidden=visitorMode||role==='owner'
  el('controls').hidden=role==='owner'||role==='guest'
  el('settings').hidden=role!=='desk'
@@ -327,7 +378,7 @@ function inspect(i){
  pauseReplay()
  floor=i
  draw()
- el('mark').focus()
+ el('mark')?.focus()
 }
 function chooseRoute(i){
  pauseReplay()
@@ -353,7 +404,7 @@ function renderRoles(rows,t){
    pauseReplay()
    if(checked.has(key)) checked.delete(key); else checked.add(key)
    draw()
-   el('mark').focus()
+   el('mark')?.focus()
  }
  if(!visitorMode)return
  const ids=rows.map((_,i)=>i).filter(i=>rows[i].value!==null&&rows[i].value<20).sort((a,b)=>rows[a].value-rows[b].value)
@@ -383,9 +434,40 @@ function renderRoles(rows,t){
  <g font-size="12" fill="#183955"><text x="40" y="171">로비</text><text x="116" y="171">승강기</text><text x="217" y="${y-9}">동쪽 라운지</text></g></svg>
  <div><h2>${target}F 동쪽 라운지 · 모의 경로</h2><p>1층 로비에서 ${target===1?'승강기를 지나':'승강기로 '+target+'층까지 이동한 뒤'} 동쪽 복도를 따라가세요. 좌석은 현장에서 확인하세요.</p><button id="back" onclick="chooseRoute(null)">목록으로 돌아가기</button></div>`
 }
+const displayRows=[]
+for(let i=4;i>=0;i--){
+ const b=document.createElement('button')
+ b.innerHTML='<b>'+(i+1)+'F</b><i aria-hidden="true">'+('<em></em>'.repeat(40))+'</i><span></span>'
+ b.onclick=()=>{pauseReplay();floor=i;draw()}
+ el('levels').append(b);displayRows[i]=b
+}
+function liveFloors(rows,t){
+ if(el('deck').hidden)return
+ rows.forEach(({value:v},i)=>{
+  const b=displayRows[i]
+  b.className=v===null?'unknown':v>=20?'busy':''
+  b.setAttribute('aria-pressed',i===floor)
+  b.lastChild.textContent=v===null?'미상':v+'명'
+  b.querySelectorAll('em').forEach((p,k)=>p.classList.toggle('lit',k<v))
+ })
+ const r=rows[floor],prev=data[t-1]?.[floor].value
+ el('which').textContent=(floor+1)+'층 · 하루 추이'
+ el('snapshotTime').textContent=report.time(t)
+ el('headline').textContent=r.value===null?'판정 보류':r.value+'명'
+ el('difference').textContent=prev==null||r.value==null?'이전과 비교 불가':'15분 전 대비 '+(r.value>prev?'+':'')+(r.value-prev)+'명'
+ el('trend').innerHTML=data.map((row,j)=>{
+  const v=row[floor].value
+  return '<i class="'+(j===t?'here ':'')+(v===null?'gap':'')+'" style="height:'+(v===null?100:2.5*v)+'%" title="'+report.time(j)+' · '+(v===null?'미상':v+'명')+'"></i>'
+ }).join('')
+ const signals=[['출입',r.gate],['카메라',r.camera],['움직임',r.motion],['CO₂',r.ppm]]
+ el('signals').innerHTML=signals.map(([name,v])=>'<span class="'+(v===null?'lost':'')+'">'+name+'<b>'+(v===null?'누락':'수신')+'</b></span>').join('')
+ el('nextStep').textContent=r.value===null?'신호를 대조하세요. 미상은 빈 층을 의미하지 않습니다.':r.value===0?'소등 전 현장 확인이 필요합니다.':r.value>=20?'혼잡 가능성 · 이동 동선과 대기 인원을 확인하세요.':signals.some(s=>s[1]===null)?'일부 신호 누락 · 다른 센서와 대조하세요.':'다른 층을 누르거나 재생해 시간대별 변화를 확인하세요.'
+}
+
 function draw(){
  const t=+el('tick').value,rows=data[t],r=rows[floor]
  renderRoles(rows,t)
+ liveFloors(rows,t)
  renderWindow(t)
  el('clock').textContent=report.time(t)
  el('floors').innerHTML=rows.map(({value:v},i)=>`<button class="floor ${v===null?'warn':''}" aria-pressed="${floor===i}" onclick="floor=${i};draw()"><b>${i+1}F</b><i style="--w:${v*2.5}%"></i><b>${v===null?'미상':v===0?'0명 추정':v+'명'}</b></button>`).reverse().join('')
@@ -414,7 +496,17 @@ el('tick').oninput=draw
 el('play').onclick=()=>{
  if(timer){clearInterval(timer);timer=null}
  else timer=setInterval(()=>{el('tick').value=(+el('tick').value+1)%48;draw()},800)
- el('play').textContent=timer?'일시정지':'재생'
+ el('play').textContent=timer?'일시정지':'하루 재생'
 }
 refresh()
+if(role==='desk'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ let auto=true
+ const stop=()=>{if(auto){auto=false;pauseReplay()}}
+ el('play').addEventListener('click',()=>auto=false,true)
+ for(const event of ['pointerdown','keydown'])document.addEventListener(event,e=>{if(e.target!==el('play'))stop()},true)
+ el('play').click()
+ auto=true
+ setTimeout(stop,6500)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+}
 </script></html>
