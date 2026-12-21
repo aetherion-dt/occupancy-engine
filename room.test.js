@@ -264,3 +264,14 @@ assert.equal(partial.before.assessed,10)
 assert.equal(partial.after.excluded,20)
 assert.equal(partial.after.personSeconds,30)
 assert.equal(partial.before.personSeconds,0)
+
+assert.deepEqual(replay.savingsBounds(days,rankBase,rankTrial),
+ {known:705,low:-1706,high:3116,missing:0,gaps:2411})
+const bounds=(a,b,n=0)=>replay.savingsBounds([{time:'12:00:00',observed:n},{time:'12:00:30'}],
+ {actions:[a]},{actions:[b]})
+assert.deepEqual(bounds(null,true),{known:0,low:-30,high:0,missing:30,gaps:0})
+assert.equal(bounds(true,null).high,30)
+assert.equal(bounds(null,null,2).low,0)
+assert.equal(bounds(true,false,null).low,0)
+assert.equal(bounds(true,false,null).high,30)
+assert.equal(replay.savingsBounds(days,rankBase,rankBase,true).high,0)

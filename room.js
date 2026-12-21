@@ -373,3 +373,23 @@ roomReplay.compareLighting=function(data,base,trial){
  })
  return {before:paired(base),after:paired(trial)}
 }
+
+// Bounds on vacant lighting savings in seconds, conditional on recorded states.
+roomReplay.savingsBounds=function(data,base,trial,samePolicy=false){
+ let low=0,high=0,gaps=0,missing=0,known=0
+ for(let i=0;i+1<data.length;i++){
+   const dt=roomReplay.seconds(data[i+1].time)-roomReplay.seconds(data[i].time)
+   if(!(dt>0))throw Error('기록 시각 순서 오류')
+   if(dt>60){gaps+=dt;low-=dt;high+=dt;continue}
+   const a=base.actions[i],b=trial.actions[i],n=data[i].observed
+   const lo=(v)=>v===true?1:0
+   const hi=(v)=>v===false?0:1
+   const min=(lo(a)-hi(b))*dt,max=(hi(a)-lo(b))*dt
+   if(!Number.isFinite(n)||min!==max)missing+=dt
+   else if(n===0)known+=min
+   if(n>0)continue
+   low+=n===0?min:Math.min(0,min)
+   high+=n===0?max:Math.max(0,max)
+ }
+ return {known,low:samePolicy?0:low,high:samePolicy?0:high,missing,gaps}
+}

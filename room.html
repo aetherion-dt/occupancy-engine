@@ -112,6 +112,8 @@ summary{cursor:pointer;padding:12px 0;color:#14518a}
 <h4>전체 기록 · 조명 정책 전후 비교</h4>
 <table><thead><tr><th>지표</th><th>기준</th><th>대안</th><th>증감</th></tr></thead><tbody id="pairedImpact"></tbody></table>
 <small id="pairedNote"></small>
+<p id="bounds" role="status"></p>
+<small>절감은 기준에서 대안을 뺀 값입니다. 미상 점등은 켜짐과 꺼짐을 모두 고려하며 60초 초과 공백은 두 정책의 차이가 양방향으로 최대 전력까지 날 수 있다고 가정합니다. 기록 시작부터 끝까지의 보수적 범위이며 신뢰구간은 아닙니다.</small>
 <p id="rankNote" role="status"></p>
 <div id="rankLinks"></div>
 <small>24개 시간대 중 부재 점등이 순감소한 구간을 예상 감소량 순으로 표시합니다. 동률은 이른 순입니다. 두 조건 모두 평가 가능한 시간만 사용하며 재실 중 새로 소등되는 시간이 있으면 순위에서 제외합니다. 오판과 유예는 원인별 순감소 시간이며 음수는 증가입니다. 버튼을 누르면 처음 차이가 난 절감 표본을 재생합니다. 실제 절감 실적은 아닙니다.</small>
@@ -288,6 +290,11 @@ try{
      row('재실 소등 초','occupiedDark')+row('불편 인·분','personSeconds',1/60,2):
      '<tr><td colspan="4">공통 평가 구간 없음</td></tr>'
    $('pairedNote').textContent=`공통 평가 ${before.assessed}초 · 제외 ${before.excluded}초 · ${watts} W 가정. 증감은 대안에서 기준을 뺀 값입니다. 증가한 시간대도 포함합니다.`
+   const same=$('reference').value===$('lampPolicy').value&&+$('referenceDelay').value===lamp.minutes
+   const range=roomReplay.savingsBounds(data,base,lamp,same)
+   const wh=seconds=>(seconds*watts/3600).toFixed(2)
+   const verdict=range.low>0?'절감 유지':range.high<0?'낭비 증가':range.low===range.high?'차이 없음':'절감 여부 불확실'
+   $('bounds').textContent=`부재 점등 절감 범위 · ${wh(range.low)} ~ ${wh(range.high)} Wh · ${verdict} (판정·인원 미상 ${range.missing}초, 기록 공백 ${range.gaps}초)`
    const ranked=roomReplay.rankWaste(data,base,lamp)
    const eligible=ranked.filter(h=>!h.extraDark)
    const blocked=ranked.filter(h=>h.extraDark)
