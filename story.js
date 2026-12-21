@@ -219,7 +219,7 @@ function create(){
   set('stWhy',diff+'. '+(v===null?'신호가 불완전합니다. 빈 층으로 처리하지 않습니다.':v===0?'0명 추정만으로 공실을 확정할 수 없습니다.':'짙은 칸일수록 추정 인원이 많습니다.')+' 층별 시간표를 누르면 해당 시각으로 이동합니다.')
  }
  function paint(f){
-  if(showingBim)return bim.render(c,{count:data[t][floor].value,label:report.time(t)+' · 가상 '+(floor+1)+'층'},f)
+  if(showingBim)return bim.render(c,{t,series:data.map(row=>row[floor].value),first:report.time(0),last:report.time(data.length-1),count:data[t][floor].value,label:report.time(t)+' · 가상 '+(floor+1)+'층'},f)
   if(spatial)return renderSpace({rows:data[t],t},f)
   text('층별 추정',15,27,18);text('08시',131,27,16,gray);text('12시',242,27,16,gray);text('16시',355,27,16,gray);text('20시',470,27,16,gray,500,'right')
   for(let i=0;i<5;i++){
