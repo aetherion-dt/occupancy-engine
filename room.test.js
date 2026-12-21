@@ -222,3 +222,22 @@ const uneven=['10:00:00','10:00:30','10:01:30','10:02:31','10:03:00'].map((time,
 assert.deepEqual(replay.lightImpact(uneven,{actions:[false,true,true,null,true],held:[1]}),
  {vacantLit:60,heldLit:60,occupiedDark:30,personSeconds:90,excluded:90,assessed:90})
 assert.throws(()=>replay.lightImpact(uneven.slice().reverse(),{actions:[],held:[]}))
+
+for(const n of [1,2,3]){
+ const states=replay.states(days,'predicted',n)
+ const baseline=replay.lighting(days,n,0)
+ for(const minutes of [0,1,5,10]){
+   const plan=replay.lighting(days,n,minutes)
+   const daily=replay.lightImpact(days,plan)
+   const periods=Array.from({length:24},(_,h)=>replay.hourImpact(days,plan,states,h))
+   const sum=key=>periods.reduce((total,p)=>total+p[key],0)
+   for(const key of Object.keys(daily))assert.equal(sum(key),daily[key])
+   assert.equal(sum('count'),days.length)
+   assert.equal(sum('falseEmpty'),baseline.dark.length)
+   assert.equal(sum('falseOccupied'),baseline.lit.length)
+   if(n===1&&minutes===10)assert.deepEqual(periods.slice(19,21).map(p=>p.heldLit),[464,149])
+ }
+}
+const gapAcrossHour=[{time:'09:59:30',observed:0},{time:'10:00:31',observed:0}]
+const gapPlan={held:[],actions:[true,true]}
+assert.equal(replay.lightImpact(gapAcrossHour,gapPlan,36000,39600).excluded,31)

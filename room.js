@@ -294,14 +294,16 @@ roomReplay.lighting=function(data,required,minutes){
 }
 
 // Hold the earlier observation until the next timestamp, never over a gap.
-roomReplay.lightImpact=function(data,plan){
+roomReplay.lightImpact=function(data,plan,start=0,end=86400){
  let vacantLit=0,occupiedDark=0,personSeconds=0,excluded=0,assessed=0,heldLit=0
  const held=new Set(plan.held)
  for(let i=0;i+1<data.length;i++){
-   const dt=roomReplay.seconds(data[i+1].time)-roomReplay.seconds(data[i].time)
+   const from=roomReplay.seconds(data[i].time),to=roomReplay.seconds(data[i+1].time)
+   const dt=Math.min(to,end)-Math.max(from,start)
    const people=data[i].observed,on=plan.actions[i]
-   if(dt<=0||!Number.isFinite(dt)) throw Error('기록 시각 순서 오류')
-   if(dt>60||typeof on!=='boolean'||!Number.isFinite(people)){
+   if(to<=from||!Number.isFinite(dt)) throw Error('기록 시각 순서 오류')
+   if(dt<=0)continue
+   if(to-from>60||typeof on!=='boolean'||!Number.isFinite(people)){
      excluded+=dt
      continue
    }
@@ -316,4 +318,20 @@ roomReplay.lightImpact=function(data,plan){
    }
  }
  return {vacantLit,heldLit,occupiedDark,personSeconds,excluded,assessed}
+}
+
+// Keep full-day confirmation and lighting history across hourly boundaries.
+roomReplay.hourImpact=function(data,plan,states,hour){
+ const start=hour*3600,end=start+3600
+ let count=0,unknown=0,falseEmpty=0,falseOccupied=0,first=null
+ data.forEach((r,i)=>{
+   const at=roomReplay.seconds(r.time)
+   if(at<start||at>=end)return
+   first??=i
+   count++
+   if(typeof states[i]!=='boolean'||!Number.isFinite(r.observed))unknown++
+   else if(states[i]&&r.observed===0)falseOccupied++
+   else if(!states[i]&&r.observed>0)falseEmpty++
+ })
+ return {first,count,unknown,falseEmpty,falseOccupied,...roomReplay.lightImpact(data,plan,start,end)}
 }

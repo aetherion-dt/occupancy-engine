@@ -99,6 +99,12 @@ summary{cursor:pointer;padding:12px 0;color:#14518a}
 <label>방 전체 점등 전력 가정 <select id="watts"><option value="50">50 W</option><option value="100" selected>100 W</option><option value="200">200 W</option></select></label>
 <table><thead><tr><th>유예</th><th>부재 점등<br>분:초</th><th>부재 전력량<br>Wh</th><th>재실 소등<br>분:초</th><th>노출<br>인·분</th></tr></thead><tbody id="lightImpact"></tbody></table>
 <p id="impactNote" role="status"></p>
+<h3>시간대별 재실 판정과 점등 낭비</h3>
+<div id="hourPickers" class="line"></div>
+<p id="hourSettings" role="status"></p>
+<table><thead><tr><th>구간</th><th>오탐 / 미탐<br>표본 수</th><th>부재 점등<br>분:초</th><th>낭비 추정<br>Wh</th><th>재실 소등<br>분:초</th></tr></thead><tbody id="hourImpact"></tbody></table>
+<small>각 정시부터 다음 정시 전까지 비교합니다. 오탐은 빈 방을 재실로, 미탐은 재실을 빈 방으로 판정한 표본입니다. 부재 점등에는 소등 유예도 포함됩니다. 구간 버튼으로 첫 표본을 확인하세요.</small>
+<details><summary>표본 수와 공백 확인</summary><div id="hourCoverage"></div></details>
 <small>앞 표본의 기록 인원과 모의 점등 상태가 다음 관측까지 유지된다고 가정합니다. 60초 초과 간격과 시작 상태 미상은 제외하며 마지막 표본은 연장하지 않습니다. 인·분은 소등 시간에 재실 인원을 곱한 값입니다. 전력량과 불편 정도를 직접 측정한 결과는 아닙니다.</small>
 <div class="line"><button id="darkCase">재실 중 소등 보기</button><button id="litCase">부재 중 점등 보기</button><button id="offCase">소등 시점 보기</button></div>
 <small>유예시간을 눌러 재생에 적용하세요. 표는 표본 수이며 유예 중 점등은 다른 열과 겹칠 수 있습니다. 소등 상태에는 입실 직후 점등 지연도 포함됩니다.</small>
@@ -244,10 +250,27 @@ try{
    $('previousState').disabled=!differences.some(j=>j<i)
    $('nextState').disabled=!differences.some(j=>j>i)
  }
- let lamp,impacts
+ let lamp,impacts,confirmed
+ const hourLabels=['A','B','C']
+ const pickers=hourLabels.map((label,j)=>{
+   const wrap=document.createElement('label')
+   wrap.textContent=label+' '
+   const select=document.createElement('select')
+   for(let h=0;h<24;h++)select.add(new Option(h+'시',h))
+   select.value=[14,15,19][j]
+   select.onchange=drawImpact
+   wrap.append(select)
+   $('hourPickers').append(wrap)
+   return select
+ })
  function drawImpact(){
    const watts=+$('watts').value
    const duration=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
+   const hourly=pickers.map(select=>roomReplay.hourImpact(data,lamp,confirmed,+select.value))
+   $('hourSettings').textContent=`${$('lampPolicy').selectedOptions[0].textContent} 판정 · 유예 ${lamp.minutes}분 · ${watts} W`
+   $('hourImpact').innerHTML=hourly.map((x,j)=>`<tr><th><button aria-label="${pickers[j].value}시 첫 표본 보기" ${x.first===null?'disabled':''}>${hourLabels[j]}</button></th><td>${x.count>x.unknown?x.falseOccupied+' / '+x.falseEmpty:'—'}</td><td>${x.assessed?duration(x.vacantLit):'—'}</td><td>${x.assessed?(x.vacantLit*watts/3600).toFixed(2):'—'}</td><td>${x.assessed?duration(x.occupiedDark):'—'}</td></tr>`).join('')
+   Array.from($('hourImpact').querySelectorAll('button')).forEach((b,j)=>b.onclick=()=>jumpTo(hourly[j]))
+   $('hourCoverage').innerHTML=hourly.map((x,j)=>`<p>${hourLabels[j]} · ${x.count}건 중 미상 ${x.unknown}건 · 평가 ${x.assessed}초 · 제외 ${x.excluded}초 · 부재 중 유예 ${x.heldLit}초</p>`).join('')
    $('lightImpact').innerHTML=impacts.map(p=>
      `<tr style="background:${p.minutes===lamp.minutes?'#e2effa':'transparent'}"><th>${p.minutes}분</th><td>${duration(p.vacantLit)}</td><td>${(p.vacantLit*watts/3600).toFixed(2)}</td><td>${duration(p.occupiedDark)}</td><td>${(p.personSeconds/60).toFixed(2)}</td></tr>`).join('')
    const p=impacts.find(item=>item.minutes===lamp.minutes)
@@ -257,6 +280,7 @@ try{
  function showLighting(minutes){
    const required=+$('lampPolicy').value
    const plans=[0,1,5,10].map(m=>roomReplay.lighting(data,required,m))
+   confirmed=plans[0].actions
    lamp=plans.find(p=>p.minutes===minutes)
    impacts=plans.map(p=>({minutes:p.minutes,...roomReplay.lightImpact(data,p)}))
    drawImpact()
