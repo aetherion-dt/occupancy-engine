@@ -52,6 +52,8 @@ Open [room.html](room.html) locally and choose the two-person row to inspect the
 
 **점검 대기시간 비교.** 기록 인원을 이용한 사후 분석이다. 즉시, 5분, 15분, 30분 중 하나를 선택하면 각 연속 오판 구간에서 기준에 도달한 첫 표본으로 이동할 수 있다. 전체 방향에서 5분 기준은 8개 중 4개 구간을 표시한다. 오류 193건 중 40건은 표시 전, 4건은 기준에 도달하지 않은 구간, 149건은 표시 시점 이후(해당 표본 포함)에 속한다. 실제 경보나 대응 효과를 측정하지 않는다.
 
+**하루 점검 한도.** 선택한 오판 방향에서 기준에 먼저 도달한 구간부터 한 번씩 배정한다. 전체 방향·5분 기준·2회 한도에서는 13시대 두 구간이 배정되고 18:47:26과 19:14:29에 기준에 도달한 구간은 한도를 넘는다. 오류 193건 중 기준 도달 전 40건, 기준 미달 4건, 도달 시점부터 배정 구간 33건과 한도 초과 구간 116건이다. 점검 소요 시간과 실제 개선 효과는 반영하지 않았다.
+
 **Data attribution.** Singh, A. & Chaudhari, S. (2018). [Room Occupancy Estimation](https://doi.org/10.24432/C5P605). UCI Machine Learning Repository. The data in `room-data.js` remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected December 22–23, 2017, retained timestamps, four light channels, CO₂ and room counts, normalized dates and converted CSV to JavaScript. The MIT license covers the code.
 
 ## 빠른 실행

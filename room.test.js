@@ -135,3 +135,19 @@ for(const [minutes,count,waiting,skipped] of [[0,8,0,0],[5,4,40,4],[15,2,60,57],
 assert.deepEqual(replay.reviewDelay(sequence,replay.errorRuns(sequence),1).hits,[{index:1,delay:60}])
 assert.equal(replay.reviewDelay(days,runs.filter(g=>g.sign>0),15).hits.length,0)
 assert.equal(days[replay.reviewDelay(days,runs,5).hits[0].index].time,'19:14:29')
+
+const eligible=replay.reviewDelay(days,runs,5).hits
+const limited=replay.reviewBudget(runs,eligible,2)
+assert.deepEqual(limited.accepted.map(h=>days[h.index].time),['13:30:52','13:43:07'])
+assert.deepEqual(limited.deferred.map(h=>days[h.index].time),['18:47:26','19:14:29'])
+assert.deepEqual([limited.covered,limited.overflow],[33,116])
+assert.equal(days[eligible[0].index].time,'19:14:29')
+for(const minutes of [0,5,15,30]){
+ const {hits,waiting,skipped}=replay.reviewDelay(days,runs,minutes)
+ for(const limit of [0,1,2,3,4,Infinity]){
+   const budget=replay.reviewBudget(runs,hits,limit)
+   assert.equal(budget.accepted.length,Math.min(limit,hits.length))
+   assert.equal(waiting+skipped+budget.covered+budget.overflow,193)
+ }
+}
+assert.throws(()=>replay.reviewBudget(runs,eligible,-1),RangeError)

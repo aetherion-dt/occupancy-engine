@@ -204,3 +204,16 @@ roomReplay.reviewDelay=function(data,runs,minutes){
  }
  return {hits,waiting,skipped}
 }
+
+// Allocate in observation order, without ranking by future run length.
+roomReplay.reviewBudget=function(runs,hits,limit){
+ if(limit!==Infinity&&(!Number.isInteger(limit)||limit<0))throw RangeError('Invalid review limit')
+ const ordered=hits.slice().sort((a,b)=>a.index-b.index)
+ const accepted=ordered.slice(0,limit)
+ const deferred=ordered.slice(limit)
+ const after=group=>group.reduce((sum,{index})=>{
+   const run=runs.find(g=>g.first<=index&&index<=g.last)
+   return sum+run.last-index+1
+ },0)
+ return {accepted,deferred,covered:after(accepted),overflow:after(deferred)}
+}
