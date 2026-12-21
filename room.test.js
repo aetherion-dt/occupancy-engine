@@ -151,3 +151,16 @@ for(const minutes of [0,5,15,30]){
  }
 }
 assert.throws(()=>replay.reviewBudget(runs,eligible,-1),RangeError)
+
+const separate=replay.plan(days,0,5,2)
+const joined=replay.plan(days,0,5,2,90)
+assert.deepEqual(separate.runs,runs)
+assert.deepEqual(joined.accepted.map(h=>days[h.index].time),['13:30:52','18:47:26'])
+assert.deepEqual([separate.overflow,joined.overflow,joined.runs.length],[116,0,5])
+for(const gap of [60,90])for(const sign of [0,1,-1]){
+ const p=replay.plan(days,sign,5,2,gap)
+ assert.equal(p.waiting+p.skipped+p.covered+p.overflow,sign===0?193:sign===1?56:137)
+}
+const pair=['10:00:00','10:01:30'].map(time=>({time,observed:1,predicted:0}))
+assert.equal(replay.errorRuns(pair,90).length,1)
+assert.equal(replay.errorRuns(pair,89).length,2)

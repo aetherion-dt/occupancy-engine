@@ -172,14 +172,14 @@ roomReplay.sensitivity=function(data,hour=null){
 }
 
 // Report observed spans only. Never extend the final reading to the next sample.
-roomReplay.errorRuns=function(data){
+roomReplay.errorRuns=function(data,maxGap=60){
  const runs=[]
  let run=null
  data.forEach(({time,observed,predicted},i)=>{
    const sign=Math.sign(predicted-observed)
    if(!Number.isFinite(observed)||!Number.isFinite(predicted)||!sign){run=null;return}
    const at=roomReplay.seconds(time)
-   if(!run||sign!==run.sign||at-run.lastAt>60||at<=run.lastAt){
+   if(!run||sign!==run.sign||at-run.lastAt>maxGap||at<=run.lastAt){
      run={sign,first:i,last:i,lastAt:at,span:0}
      runs.push(run)
    }
@@ -216,4 +216,12 @@ roomReplay.reviewBudget=function(runs,hits,limit){
    return sum+run.last-index+1
  },0)
  return {accepted,deferred,covered:after(accepted),overflow:after(deferred)}
+}
+
+// Change only the allowed gap. No observations are added between timestamps.
+roomReplay.plan=function(data,sign,minutes,limit,maxGap=60){
+ const runs=roomReplay.errorRuns(data,maxGap).filter(g=>!sign||g.sign===sign)
+ const delay=roomReplay.reviewDelay(data,runs,minutes)
+ const budget=roomReplay.reviewBudget(runs,delay.hits,limit)
+ return {runs,...delay,...budget}
 }

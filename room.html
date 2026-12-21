@@ -48,6 +48,10 @@ summary{cursor:pointer;padding:12px 0;color:#14518a}
 #probeResult{font-weight:600}
 #runs button{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;width:100%;margin:6px 0;text-align:left}
 #runs button span{font-variant-numeric:tabular-nums}
+#gapPlan table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}
+#gapPlan th,#gapPlan td{padding:10px 2px;border-bottom:1px solid #c1cdd7}
+#gapPlan th:first-child{text-align:left}
+#gapCases{margin:10px 0;justify-content:flex-start}
 </style>
 <header>AETHERION <a href="index.html">합성 데모로 돌아가기</a></header>
 <h1>한 방의 재실 인원은 어떻게 바뀌었을까?</h1>
@@ -92,6 +96,11 @@ summary{cursor:pointer;padding:12px 0;color:#14518a}
 <p id="delaySummary" role="status"></p>
 <small>선택한 방향에서 기준 도달 순서로 한 번씩 배정합니다. 기준 도달 전 오류는 대기, 끝내 도달하지 않은 구간은 기준 미달입니다. 배정과 한도 초과는 도달 시점부터의 표본만 셉니다. 실제 해결 건수는 아닙니다.</small>
 <div id="delayLinks" class="line"></div>
+<h2>기록 공백을 다르게 보면 점검 배정도 바뀔까?</h2>
+<p>선택한 방향과 대기시간, 점검 한도를 그대로 적용합니다. 기본은 60초를 넘으면 끊고, 아래 가정은 90초까지 같은 방향의 오류를 이어 봅니다.</p>
+<div id="gapPlan" role="status"></div>
+<small>구간을 이으면 한 번의 점검에 묶이는 표본이 늘 수 있습니다. 관측 사이의 상태는 알 수 없으며 실제 오류가 줄었다는 뜻은 아닙니다. 아래 시각을 누르면 공백 직후로 이동합니다.</small>
+<div id="gapCases" class="line"></div>
 <h2>시간대별 추정 오차</h2>
 <small>막대는 각 구간 표본 대비 <span class="amber">과대(주황)</span>와 <span class="blue">과소(파란 사선)</span> 비율입니다. 마지막 열은 평균 절대오차(명)입니다. 행을 누르면 첫 오류로 이동합니다. 오류가 없으면 첫 기록으로 이동합니다.</small>
 <div id="hours"></div><details><summary>오류가 없는 시간대 보기</summary><div id="quiet"></div></details></section>
@@ -208,13 +217,23 @@ try{
    stop();i=g.error??g.first;draw();seek.focus({preventScroll:true})
    $('metrics').scrollIntoView({block:'start',behavior:'instant'})
  }
- const runs=roomReplay.errorRuns(data)
  function showRuns(){
    const sign=Number($('runFilter').value)
-   const filtered=runs.filter(g=>!sign||sign===g.sign)
-   const {hits,waiting,skipped}=roomReplay.reviewDelay(data,filtered,Number($('delayLimit').value))
+   const plans=[60,90].map(gap=>roomReplay.plan(data,sign,+$('delayLimit').value,+$('budget').value,gap))
+   const {runs:filtered,hits,waiting,skipped,accepted,deferred,covered,overflow}=plans[0]
    const samples=filtered.reduce((n,g)=>n+g.last-g.first+1,0)
-   const {accepted,deferred,covered,overflow}=roomReplay.reviewBudget(filtered,hits,Number($('budget').value))
+   $('gapPlan').innerHTML=`<table><thead><tr><th>연결 한계</th><th>오류 구간</th><th>배정</th><th>한도 초과</th></tr></thead><tbody>${plans.map((p,k)=>`<tr><th>${k?'90초':'60초'}</th><td>${p.runs.length}개</td><td>${p.accepted.map(h=>data[h.index].time).join('<br>')||'없음'}</td><td>${p.deferred.length}구간<br>${p.overflow}표본</td></tr>`).join('')}</tbody></table>`
+   const cases=$('gapCases')
+   cases.replaceChildren()
+   const starts=new Set(plans[1].runs.map(g=>g.first))
+   for(const g of filtered.filter(g=>!starts.has(g.first)).sort((a,b)=>a.first-b.first)){
+     const seconds=roomReplay.seconds(data[g.first].time)-roomReplay.seconds(data[g.first-1].time)
+     const button=document.createElement('button')
+     button.textContent=data[g.first].time+' · '+seconds+'초 공백'
+     button.onclick=()=>jumpTo(g)
+     cases.append(button)
+   }
+   if(!cases.childElementCount)cases.textContent='두 기준에서 구간 경계가 같습니다.'
    $('delaySummary').textContent=`전체 ${filtered.length}구간 중 기준 도달 ${hits.length}개 · 배정 ${accepted.length}개 · 한도 초과 ${deferred.length}개. 오류 ${samples}건 중 대기 ${waiting}건 · 기준 미달 ${skipped}건 · 배정 ${covered}건 · 한도 초과 ${overflow}건`
    const links=$('delayLinks')
    links.replaceChildren()

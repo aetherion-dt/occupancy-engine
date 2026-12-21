@@ -54,6 +54,8 @@ Open [room.html](room.html) locally and choose the two-person row to inspect the
 
 **하루 점검 한도.** 선택한 오판 방향에서 기준에 먼저 도달한 구간부터 한 번씩 배정한다. 전체 방향·5분 기준·2회 한도에서는 13시대 두 구간이 배정되고 18:47:26과 19:14:29에 기준에 도달한 구간은 한도를 넘는다. 오류 193건 중 기준 도달 전 40건, 기준 미달 4건, 도달 시점부터 배정 구간 33건과 한도 초과 구간 116건이다. 점검 소요 시간과 실제 개선 효과는 반영하지 않았다.
 
+**기록 공백과 점검 배정.** 전체 방향·5분·하루 2회를 선택하면 60초 기준과 90초 가정을 나란히 비교할 수 있다. 같은 방향의 오류를 90초까지 이어 보면 8개 구간이 5개가 되고 두 번째 배정이 13:43:07에서 18:47:26으로 이동한다. 한도 초과 표본은 116건에서 0건으로 바뀌어도 실제 관측 오류는 193건 그대로다. 공백에 값을 채우지 않으며 두 시각 사이의 연속성은 확인할 수 없다.
+
 **Data attribution.** Singh, A. & Chaudhari, S. (2018). [Room Occupancy Estimation](https://doi.org/10.24432/C5P605). UCI Machine Learning Repository. The data in `room-data.js` remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected December 22–23, 2017, retained timestamps, four light channels, CO₂ and room counts, normalized dates and converted CSV to JavaScript. The MIT license covers the code.
 
 ## 빠른 실행
