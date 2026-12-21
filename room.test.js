@@ -199,3 +199,17 @@ const pairChange=(time,predicted)=>replay.changeReview([
 assert.equal(pairChange('10:01:00',1),'opposite')
 assert.equal(pairChange('10:01:01',1),'unknown')
 assert.equal(pairChange('10:00:30',null),'unknown')
+
+for(const [n,miss,extra] of [[1,0,1],[2,1,2],[3,3,4]]){
+ for(const m of [0,1,5,10]){
+   const plan=replay.lighting(days,n,m)
+   assert.deepEqual([plan.dark.length,plan.lit.length,plan.held.length,plan.off.length,plan.excluded],
+     [miss,extra+m*4,m*4,2,0])
+ }
+}
+const lampTrace=(values,times)=>values.map((predicted,i)=>({time:times?.[i]??'10:0'+i+':00',predicted,observed:1}))
+assert.deepEqual(replay.lighting(lampTrace([1,0,1,0,0]),1,1).actions,[true,true,true,true,false])
+assert.deepEqual(replay.lighting(lampTrace([1,0,null,0,0]),1,1).actions,[true,true,null,true,false])
+assert.deepEqual(replay.lighting(lampTrace([1,0,0,0],['10:00:00','10:00:30','10:01:31','10:02:31']),1,1).off,[3])
+assert.deepEqual(replay.lighting(lampTrace([0]),1,5).actions,[false])
+assert.deepEqual(replay.lighting(days,1,5).actions,replay.lighting(replay(masked),1,5).actions)

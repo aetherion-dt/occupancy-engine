@@ -62,6 +62,13 @@ summary{cursor:pointer;padding:12px 0;color:#14518a}
 @media(max-width:420px){#timeline table{font-size:13px}}
 #priorityChanges button{width:100%;text-align:left;margin:3px 0;min-height:48px}
 #priorityChanges button[aria-current=true]{background:#e2effa;border-color:#14518a}
+#lighting{border-top:2px solid #16334c;margin-top:15px}
+#lighting table{width:100%;text-align:right;border-collapse:collapse;margin:12px 0;font-size:14px}
+#lighting th,#lighting td{padding:8px 2px;border-bottom:1px solid #cad7df}
+#lighting th:first-child{text-align:left}
+#lighting tr:has([aria-pressed=true]){background:#e2effa}
+#lighting button:disabled{opacity:.55}
+#lampState{color:#154f84;font-weight:600}
 </style>
 <header>AETHERION <a href="index.html">합성 데모로 돌아가기</a></header>
 <h1>한 방의 재실 인원은 어떻게 바뀌었을까?</h1>
@@ -69,7 +76,7 @@ summary{cursor:pointer;padding:12px 0;color:#14518a}
 <main hidden id="viewer">
 <div id="metrics"><div>기록 인원<strong id="actual"></strong></div><div class="blue">조도 기반 추정<strong id="estimate"></strong></div><div class="amber">추정 − 기록<strong id="delta"></strong></div></div>
 <div class="line"><b id="stamp"></b><small id="position"></small></div>
-<p id="signals"></p>
+<p id="signals"></p><p id="lampState"></p>
 <canvas id="plot" role="img" aria-label="최근 90개 관측의 인원 변화. 검정 실선은 기록, 파란 점선은 추정, 주황 영역은 불일치"></canvas>
 <div class="line"><small id="from"></small><small>실선 기록 · <span class="blue">점선 추정</span> · <span class="amber">주황 불일치</span></small></div>
 <input id="seek" type="range" min="0" aria-label="기록 순서">
@@ -83,6 +90,14 @@ summary{cursor:pointer;padding:12px 0;color:#14518a}
 <p id="changeSummary"></p><div id="priorityChanges"></div>
 <small>기록 인원이 바뀐 두 표본의 증감을 비교합니다. 추정이 먼저 변한 경우도 포함하므로 미감지로 단정할 수 없습니다. 60초 초과 공백이나 추정 누락은 비교를 보류합니다.</small></section>
 <p id="score"></p>
+<section id="lighting"><h2>소등을 기다리면 무엇이 달라질까?</h2>
+<label>재실 판정 <select id="lampPolicy"><option value="1">즉시</option><option value="2">연속 2회</option><option value="3">연속 3회</option></select></label>
+<p id="lampBase"></p>
+<table><thead><tr><th>소등 유예</th><th>재실 중<br>소등 상태</th><th>부재 중<br>점등 상태</th><th>유예 중<br>점등</th><th>평가<br>제외</th></tr></thead><tbody id="lampRows"></tbody></table>
+<p id="lampNote" role="status"></p>
+<div class="line"><button id="darkCase">재실 중 소등 보기</button><button id="litCase">부재 중 점등 보기</button><button id="offCase">소등 시점 보기</button></div>
+<small>유예시간을 눌러 재생에 적용하세요. 표는 표본 수이며 유예 중 점등은 다른 열과 겹칠 수 있습니다. 소등 상태에는 입실 직후 점등 지연도 포함됩니다.</small>
+<details><summary>모의 조명 규칙과 한계</summary>초기 소등에서 재실 판정 시 점등합니다. 부재 판정부터 유예시간이 지난 첫 관측에 소등하며 재실 복귀 시 취소합니다. 미상은 동작을 보류하고 평가에서 제외합니다. 결측과 60초 초과 공백 뒤에는 유예시간을 다시 셉니다. 원본 조도값을 고정한 사후 비교로 조명 변경이 센서에 미치는 영향과 실제 전력량은 알 수 없습니다. 장치를 제어하지 않습니다.</details></section>
 <details id="probe"><summary>조도 센서 하나를 빼면 판정이 달라질까?</summary>
 <label>계산에서 제외할 센서 <select id="channel"><option value="0">조도 1</option><option value="1">조도 2</option><option value="2">조도 3</option><option value="3">조도 4</option></select></label>
 <label style="display:block;margin-top:8px">비교 시간대 <select id="probeHour"><option value="">하루 전체</option></select></label>
@@ -224,7 +239,30 @@ try{
    $('previousState').disabled=!differences.some(j=>j<i)
    $('nextState').disabled=!differences.some(j=>j>i)
  }
+ let lamp
+ function showLighting(minutes){
+   const required=+$('lampPolicy').value
+   const plans=[0,1,5,10].map(m=>roomReplay.lighting(data,required,m))
+   lamp=plans.find(p=>p.minutes===minutes)
+   $('lampBase').textContent=`유예 전 재실 판정 · 빈 방을 재실로 ${plans[0].lit.length}건, 재실을 빈 방으로 ${plans[0].dark.length}건 / 전체 ${data.length}건`
+   $('lampRows').innerHTML=plans.map(p=>`<tr><th><button aria-pressed="${p===lamp}" data-delay="${p.minutes}">${p.minutes?p.minutes+'분':'즉시'}</button></th><td>${p.dark.length}</td><td>${p.lit.length}</td><td>${p.held.length}</td><td>${p.excluded}</td></tr>`).join('')
+   $('lampNote').textContent=`${minutes}분 유예 · 모의 소등 전환 ${lamp.off.length}회 · 유예 전보다 부재 중 점등 ${lamp.lit.length-plans[0].lit.length}건 증가`
+   for(const [id,indices] of [['darkCase',lamp.dark],['litCase',lamp.lit],['offCase',lamp.off]]){
+     $(id).disabled=!indices.length
+     $(id).onclick=()=>jumpTo({first:indices.find(k=>k>i)??indices[0]})
+   }
+ }
+ $('lampRows').onclick=e=>{
+   const b=e.target.closest('button')
+   if(!b)return
+   stop();showLighting(+b.dataset.delay);draw()
+   $('lampRows').querySelector('[aria-pressed=true]').focus({preventScroll:true})
+ }
+ $('lampPolicy').onchange=()=>{stop();showLighting(lamp.minutes);draw()}
+ showLighting(0)
  function draw(){
+   const action=lamp.actions[i]
+   $('lampState').textContent=`모의 조명 · ${$('lampPolicy').selectedOptions[0].textContent} 판정 · 유예 ${lamp.minutes}분 · ${action===null?'미상으로 보류':lamp.held.includes(i)?'소등 유예 중':action?'점등':'소등'}`
    for(const {index,button} of targets)button.setAttribute("aria-current",String(i===index))
    stateTable()
    if($('probe').open)probeResult()

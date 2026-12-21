@@ -262,3 +262,33 @@ roomReplay.changeReview=function(data){
  }
  return changes
 }
+
+// Counterfactual only. Start the off timer at the first confirmed empty sample.
+roomReplay.lighting=function(data,required,minutes){
+ const states=roomReplay.states(data,'predicted',required)
+ let on=false,emptySince=null,previous=null
+ const dark=[],lit=[],off=[],held=[]
+ let excluded=0
+ const actions=states.map((state,i)=>{
+   const at=roomReplay.seconds(data[i].time)
+   if(previous!==null&&(at-previous>60||at<=previous))emptySince=null
+   previous=at
+   if(state===null){
+     emptySince=null
+     excluded++
+     return null
+   }
+   if(state){on=true;emptySince=null}
+   else if(on){
+     emptySince??=at
+     if(at-emptySince>=minutes*60){on=false;off.push(i)}
+     else held.push(i)
+   }
+   const actual=data[i].observed
+   if(!Number.isFinite(actual))excluded++
+   else if(actual>0&&!on)dark.push(i)
+   else if(actual===0&&on)lit.push(i)
+   return on
+ })
+ return {minutes,actions,dark,lit,held,off,excluded}
+}

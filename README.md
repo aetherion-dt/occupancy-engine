@@ -62,6 +62,8 @@ Open [room.html](room.html) locally and choose the two-person row to inspect the
 
 **인원 변화 우선 확인.** 평가일 기록 인원이 바뀐 8개 시점 중 3개에서 직전 표본 대비 추정 증감이 달랐다. 12:49:00에는 기록이 1명에서 2명으로 늘었지만 추정은 1명에 머물렀다. 15:26:46에는 추정이 먼저 변했고 19:52:16에는 감소 폭이 달랐다. 16:40:18은 직전 관측과 154초 떨어져 비교를 보류했다. 각 행을 선택하면 해당 시각으로 이동한다. 60초 초과 간격과 추정 누락은 비교 보류로 분리한다.
 
+**소등 유예 비교.** 재실 판정(즉시·연속 2회·3회)을 선택하고 0·1·5·10분 유예를 비교한다. 즉시 판정에서 유예를 0분에서 5분으로 바꾸면 부재 중 점등은 1→21표본, 재실 중 소등은 0→0표본이다. 두 조건 모두 소등 전환은 2회다. 첫 부재 판정부터 시간을 세고 재실 복귀 시 취소한다. 결측 또는 60초 초과 공백에서 대기 시간을 초기화한다. 원래 조도 관측을 고정한 모의 비교이므로 실제 조명 제어나 전력 절감량을 나타내지 않는다.
+
 **Data attribution.** Singh, A. & Chaudhari, S. (2018). [Room Occupancy Estimation](https://doi.org/10.24432/C5P605). UCI Machine Learning Repository. The data in `room-data.js` remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected December 22–23, 2017, retained timestamps, four light channels, CO₂ and room counts, normalized dates and converted CSV to JavaScript. The MIT license covers the code.
 
 ## 빠른 실행
