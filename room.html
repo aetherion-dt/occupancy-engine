@@ -60,6 +60,8 @@ summary{cursor:pointer;padding:12px 0;color:#14518a}
 #timeline .gap{border-top:2px dashed #8d5200}
 #timeline button:disabled{opacity:.5;cursor:default}
 @media(max-width:420px){#timeline table{font-size:13px}}
+#priorityChanges button{width:100%;text-align:left;margin:3px 0;min-height:48px}
+#priorityChanges button[aria-current=true]{background:#e2effa;border-color:#14518a}
 </style>
 <header>AETHERION <a href="index.html">합성 데모로 돌아가기</a></header>
 <h1>한 방의 재실 인원은 어떻게 바뀌었을까?</h1>
@@ -77,6 +79,9 @@ summary{cursor:pointer;padding:12px 0;color:#14518a}
 <table aria-label="선택 시각 전후의 재실 여부"><thead><tr><th>시각</th><th>기록</th><th>즉시</th><th>2회 연속</th><th>3회 연속</th></tr></thead><tbody id="stateRows"></tbody></table>
 <div class="line"><button id="previousState">← 이전 판정 차이</button><button id="nextState">다음 판정 차이 →</button></div>
 <small>파란 테두리는 현재 시각, 주황 칸은 기록과 다른 판정, 점선은 60초 초과 공백입니다. 버튼은 세 방식의 결과가 서로 다른 표본으로 이동합니다. 0명 추정은 공실을 보장하지 않습니다.</small></section>
+<section><h2>우선 확인할 인원 변화</h2>
+<p id="changeSummary"></p><div id="priorityChanges"></div>
+<small>기록 인원이 바뀐 두 표본의 증감을 비교합니다. 추정이 먼저 변한 경우도 포함하므로 미감지로 단정할 수 없습니다. 60초 초과 공백이나 추정 누락은 비교를 보류합니다.</small></section>
 <p id="score"></p>
 <details id="probe"><summary>조도 센서 하나를 빼면 판정이 달라질까?</summary>
 <label>계산에서 제외할 센서 <select id="channel"><option value="0">조도 1</option><option value="1">조도 2</option><option value="2">조도 3</option><option value="3">조도 4</option></select></label>
@@ -188,6 +193,20 @@ try{
  const timeline=roomReplay.timeline(data)
  const differences=timeline.differences
  $('differenceCount').textContent='판정 차이 '+differences.length+' / '+data.length+'건'
+ const changes=roomReplay.changeReview(data)
+ const reasons={flat:'추정 그대로',opposite:'반대 방향',size:'변화량 차이',unknown:'비교 보류'}
+ const flagged=changes.filter(c=>c.kind!=='same')
+ const held=flagged.filter(c=>c.kind==='unknown').length
+ $('changeSummary').textContent=`기록 변화 ${changes.length}건 중 증감 불일치 ${flagged.length-held}건 · 비교 보류 ${held}건`
+ const targets=flagged.map(({index,kind})=>{
+   const button=document.createElement('button')
+   const a=data[index-1],b=data[index]
+   button.textContent=`${b.time} · ${reasons[kind]} · 기록 ${a.observed}→${b.observed}명`+
+     (kind==='unknown'?'':` · 추정 ${a.predicted}→${b.predicted}명`)
+   button.onclick=()=>jumpTo({first:index})
+   $('priorityChanges').append(button)
+   return {index,button}
+ })
  function moveState(forward){
    const target=forward?differences.find(j=>j>i):differences.slice().reverse().find(j=>j<i)
    if(target===undefined)return
@@ -206,6 +225,7 @@ try{
    $('nextState').disabled=!differences.some(j=>j>i)
  }
  function draw(){
+   for(const {index,button} of targets)button.setAttribute("aria-current",String(i===index))
    stateTable()
    if($('probe').open)probeResult()
    const r=data[i],d=r.predicted-r.observed

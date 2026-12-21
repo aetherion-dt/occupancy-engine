@@ -245,3 +245,20 @@ roomReplay.timeline=function(data){
  })
  return {rows,differences}
 }
+
+// Review observed count changes, including changes within an occupied room.
+roomReplay.changeReview=function(data){
+ const changes=[]
+ for(let i=1;i<data.length;i++){
+   const a=data[i-1],b=data[i]
+   if(!Number.isFinite(a.observed)||!Number.isFinite(b.observed)||a.observed===b.observed)continue
+   const elapsed=roomReplay.seconds(b.time)-roomReplay.seconds(a.time)
+   const comparable=elapsed>0&&elapsed<=60&&Number.isFinite(a.predicted)&&Number.isFinite(b.predicted)
+   const delta=b.observed-a.observed
+   const estimate=comparable?b.predicted-a.predicted:null
+   const kind=!comparable?'unknown':delta===estimate?'same':estimate===0?'flat':
+     Math.sign(delta)!==Math.sign(estimate)?'opposite':'size'
+   changes.push({index:i,kind,delta,estimate})
+ }
+ return changes
+}

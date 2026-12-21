@@ -188,3 +188,14 @@ assert.deepEqual(timeline.rows[timeline.differences[2]].states,[false,true,true]
 assert.deepEqual(replay.timeline(sparse).rows[2].states,[true,null,null])
 assert.equal(replay.timeline(sparse).rows[2].gap,61)
 assert.deepEqual(replay.timeline(days.slice(0,1372)).rows,timeline.rows.slice(0,1372))
+
+const changes=replay.changeReview(days)
+assert.equal(changes.length,8)
+assert.deepEqual(changes.filter(c=>c.kind!=='same').map(c=>[days[c.index].time,c.kind,c.delta,c.estimate]),
+ [['12:49:00','flat',1,0],['15:26:46','flat',1,0],['16:40:18','unknown',1,null],['19:52:16','size',-2,-1]])
+const pairChange=(time,predicted)=>replay.changeReview([
+ {time:'10:00:00',observed:1,predicted:2},{time,observed:2,predicted}
+])[0].kind
+assert.equal(pairChange('10:01:00',1),'opposite')
+assert.equal(pairChange('10:01:01',1),'unknown')
+assert.equal(pairChange('10:00:30',null),'unknown')

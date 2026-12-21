@@ -60,6 +60,8 @@ Open [room.html](room.html) locally and choose the two-person row to inspect the
 
 **재실 상태 전환 비교.** 재생 화면에서 ‘다음 판정 차이’를 누르면 즉시·연속 2회·연속 3회 판정이 서로 다른 시각으로 이동한다. 평가일 2,779개 표본 중 8개에서 차이가 난다. 11:49:16의 첫 입실은 즉시 판정에 먼저 반영되고 2회는 11:49:46, 3회는 11:50:17에 바뀐다. 표에는 앞뒤 기록도 표시하지만 각 판정은 해당 시각까지의 관측만 사용한다.
 
+**인원 변화 우선 확인.** 평가일 기록 인원이 바뀐 8개 시점 중 3개에서 직전 표본 대비 추정 증감이 달랐다. 12:49:00에는 기록이 1명에서 2명으로 늘었지만 추정은 1명에 머물렀다. 15:26:46에는 추정이 먼저 변했고 19:52:16에는 감소 폭이 달랐다. 16:40:18은 직전 관측과 154초 떨어져 비교를 보류했다. 각 행을 선택하면 해당 시각으로 이동한다. 60초 초과 간격과 추정 누락은 비교 보류로 분리한다.
+
 **Data attribution.** Singh, A. & Chaudhari, S. (2018). [Room Occupancy Estimation](https://doi.org/10.24432/C5P605). UCI Machine Learning Repository. The data in `room-data.js` remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected December 22–23, 2017, retained timestamps, four light channels, CO₂ and room counts, normalized dates and converted CSV to JavaScript. The MIT license covers the code.
 
 ## 빠른 실행
