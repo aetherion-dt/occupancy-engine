@@ -85,6 +85,12 @@ summary{cursor:pointer;padding:12px 0;color:#14518a}
 <label>오판 방향 <select id="runFilter"><option value="0">전체</option><option value="-1">과소 추정</option><option value="1">과대 추정</option></select></label>
 <small>구간을 누르면 마지막 표본에서 직전 기록을 볼 수 있습니다.</small>
 <div id="runs"></div>
+<h2>몇 분 뒤에 점검하면 어떤 오류를 놓칠까?</h2>
+<p>위에서 선택한 방향의 오판을 기록 인원과 사후 대조합니다. 같은 구간에서 기준 시간에 도달한 첫 표본에 한 번만 표시합니다. 실제 경보는 발송하지 않습니다.</p>
+<label>연속 오판 기준 <select id="delayLimit"><option value="0">즉시</option><option value="5" selected>5분</option><option value="15">15분</option><option value="30">30분</option></select></label>
+<p id="delaySummary" role="status"></p>
+<small>대기 중 표본은 표시된 구간의 첫 표시 전 오류입니다. 기준 미달 표본은 끝까지 표시되지 않은 구간의 오류입니다.</small>
+<div id="delayLinks" class="line"></div>
 <h2>시간대별 추정 오차</h2>
 <small>막대는 각 구간 표본 대비 <span class="amber">과대(주황)</span>와 <span class="blue">과소(파란 사선)</span> 비율입니다. 마지막 열은 평균 절대오차(명)입니다. 행을 누르면 첫 오류로 이동합니다. 오류가 없으면 첫 기록으로 이동합니다.</small>
 <div id="hours"></div><details><summary>오류가 없는 시간대 보기</summary><div id="quiet"></div></details></section>
@@ -204,10 +210,22 @@ try{
  const runs=roomReplay.errorRuns(data)
  function showRuns(){
    const sign=Number($('runFilter').value)
+   const filtered=runs.filter(g=>!sign||sign===g.sign)
+   const {hits,waiting,skipped}=roomReplay.reviewDelay(data,filtered,Number($('delayLimit').value))
+   const samples=filtered.reduce((n,g)=>n+g.last-g.first+1,0)
+   $('delaySummary').textContent=`점검 표시 ${hits.length}/${filtered.length}구간 · 오류 ${samples}건 중 대기 중 ${waiting}건 · 기준 미달 ${skipped}건 · 표시 시점부터 ${samples-waiting-skipped}건`
+   const links=$('delayLinks')
+   links.replaceChildren()
+   for(const {index,delay} of hits){
+     const button=document.createElement('button')
+     button.textContent=`${data[index].time} 보기 · ${Math.floor(delay/60)}분 ${delay%60}초 후`
+     button.onclick=()=>jumpTo({first:index})
+     links.append(button)
+   }
+   if(!hits.length)links.textContent='기준을 충족한 구간이 없습니다.'
    const list=$('runs')
    list.replaceChildren()
-   for(const g of runs){
-     if(sign && sign!==g.sign)continue
+   for(const g of filtered){
      const b=document.createElement('button')
      const duration=g.span?Math.floor(g.span/60)+'분 '+g.span%60+'초':'단일 표본'
      b.innerHTML=`<span>${data[g.first].time}–${data[g.last].time}</span><b class="${g.sign<0?'blue':'amber'}">${g.sign<0?'과소':'과대'} · ${g.last-g.first+1}건 · ${duration}</b>`
@@ -216,7 +234,7 @@ try{
    }
    if(!list.childElementCount)list.textContent='해당 방향의 오류가 없습니다.'
  }
- $('runFilter').onchange=showRuns
+ $('delayLimit').onchange=$('runFilter').onchange=showRuns
  showRuns()
  for(const g of counts){
    const button=document.createElement('button')

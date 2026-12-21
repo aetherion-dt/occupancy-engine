@@ -189,3 +189,18 @@ roomReplay.errorRuns=function(data){
  })
  return runs.sort((a,b)=>b.span-a.span||a.first-b.first)
 }
+
+// Retrospective only: a reference count is needed to identify an error.
+roomReplay.reviewDelay=function(data,runs,minutes){
+ const hits=[]
+ let waiting=0,skipped=0
+ for(const g of runs){
+   const start=roomReplay.seconds(data[g.first].time)
+   let i=g.first
+   while(i<=g.last && roomReplay.seconds(data[i].time)-start<minutes*60)i++
+   if(i>g.last){skipped+=g.last-g.first+1;continue}
+   waiting+=i-g.first
+   hits.push({index:i,delay:roomReplay.seconds(data[i].time)-start})
+ }
+ return {hits,waiting,skipped}
+}

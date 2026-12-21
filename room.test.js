@@ -126,3 +126,12 @@ const sequence=[1,1,1,-1,0,-1,null,-1].map((d,i)=>({
 assert.deepEqual(replay.errorRuns(sequence).map(g=>[g.first,g.last,g.span]),
  [[0,1,60],[2,2,0],[3,3,0],[5,5,0],[7,7,0]])
 assert.deepEqual(replay.errorRuns([]),[])
+
+for(const [minutes,count,waiting,skipped] of [[0,8,0,0],[5,4,40,4],[15,2,60,57],[30,1,59,109]]){
+ const result=replay.reviewDelay(days,runs,minutes)
+ assert.deepEqual([result.hits.length,result.waiting,result.skipped],[count,waiting,skipped])
+ for(const hit of result.hits)assert(hit.delay>=minutes*60)
+}
+assert.deepEqual(replay.reviewDelay(sequence,replay.errorRuns(sequence),1).hits,[{index:1,delay:60}])
+assert.equal(replay.reviewDelay(days,runs.filter(g=>g.sign>0),15).hits.length,0)
+assert.equal(days[replay.reviewDelay(days,runs,5).hits[0].index].time,'19:14:29')

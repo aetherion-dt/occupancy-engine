@@ -50,6 +50,8 @@ Open [room.html](room.html) locally and choose the two-person row to inspect the
 
 **연속 오판 탐색.** 오판 방향을 선택하면 같은 방향의 오류가 이어진 구간을 긴 순서로 확인할 수 있다. 일치, 방향 전환, 결측 또는 60초 초과 간격에서 구간을 나눈다. 평가일의 오류 193건은 8개 구간으로 묶인다. 최장 과소 추정 구간을 누르면 19:09:23부터 19:51:46까지 84건이 그래프에 보인다. 42분 23초는 첫 표본과 마지막 표본의 시각 차이이며 관측 사이의 실제 상태를 보증하지 않는다.
 
+**점검 대기시간 비교.** 기록 인원을 이용한 사후 분석이다. 즉시, 5분, 15분, 30분 중 하나를 선택하면 각 연속 오판 구간에서 기준에 도달한 첫 표본으로 이동할 수 있다. 전체 방향에서 5분 기준은 8개 중 4개 구간을 표시한다. 오류 193건 중 40건은 표시 전, 4건은 기준에 도달하지 않은 구간, 149건은 표시 시점 이후(해당 표본 포함)에 속한다. 실제 경보나 대응 효과를 측정하지 않는다.
+
 **Data attribution.** Singh, A. & Chaudhari, S. (2018). [Room Occupancy Estimation](https://doi.org/10.24432/C5P605). UCI Machine Learning Repository. The data in `room-data.js` remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected December 22–23, 2017, retained timestamps, four light channels, CO₂ and room counts, normalized dates and converted CSV to JavaScript. The MIT license covers the code.
 
 ## 빠른 실행
