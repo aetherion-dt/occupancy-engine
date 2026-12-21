@@ -77,10 +77,10 @@ svg text{font-size:14px}table{font-size:clamp(12px,3.5vw,14px)}td,th{padding:10p
 #trends button{min-width:44px;border:none;background:transparent;text-decoration:underline;color:inherit}
 #trends button[aria-pressed=true]{background:#174d87;color:white}
 #changeList button{font-size:14px;margin:3px 4px 3px 0}
-</style>
-<a data-campus-entry href="campus/scale.html?role=desk" style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 16px;box-sizing:border-box;background:#064f50;color:#fff;font:600 15px/1.4 system-ui;text-decoration:none;border-radius:10px;margin:8px 0"><span>재실 추정과 관측 누락 · Occupancy and missing signals</span><span aria-hidden="true">→</span></a><header>AETHERION <small>합성 데이터 · 5개 층</small></header>
-<h1>재실 관측실</h1><p>층별 재실 추정 보고서 · 층과 시각을 선택해 합성 정답과 비교하세요.</p>
-<div lang="ko" id="story" data-topic="people"></div><section class="controls"><nav><div class="line"><button id="play">재생</button><time id="clock"></time></div>
+</style><style>body:has(#story){padding-top:12px}body:has(#story) h1{font-size:clamp(23px,2.2vw,31px);margin:8px 0 0;letter-spacing:-.8px}</style>
+<header>AETHERION <small>합성 데이터 · 5개 층</small></header>
+<h1>0명이라면 불을 꺼도 될까요?</h1><p>센서가 사람을 놓친 순간을 찾아보고, 빈 층으로 잘못 판단하는 일을 줄여 보세요.</p>
+<div lang="ko" id="story" data-topic="people"></div><a data-campus-entry href="campus/scale.html?role=desk" style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 16px;box-sizing:border-box;background:#064f50;color:#fff;font:600 15px/1.4 system-ui;text-decoration:none;border-radius:10px;margin:8px 0"><span>다음 실험 · 100층에서 센서 누락 찾기</span><span aria-hidden="true">→</span></a><section class="controls"><nav><div class="line"><button id="play">재생</button><time id="clock"></time></div>
 <select aria-label="관측 시나리오" id="mode"><option value="stress">복합 장애</option><option value="mixed">누락과 충돌</option><option value="clean">기본 잡음</option><option value="loss">전체 계수 중단</option><option value="bias">3층 동시 오계수</option></select></nav>
 <div class="line" style="margin-top:14px"><label>감지 유효시간 <select id="ttl"><option value="0">현재만</option><option value="15">15분</option><option value="30">30분</option></select></label><label><input style="width:auto;margin:0" type="checkbox" id="hold"> 움직임 결측 시 0명 보류</label></div>
 <input type="range" id="tick" min="0" max="47" value="17" aria-label="관측 시각">
