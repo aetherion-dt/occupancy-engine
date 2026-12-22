@@ -8,6 +8,12 @@ Choose a floor and tap the timeline to inspect the estimate beside the simulated
 
 ![Five-floor occupancy replay and timeline](docs/guided.png)
 
+In **Simulation · Unknown runs**, select the longest interval. In the default scenario, floor 3 has no estimate for 75 minutes from 14:45 to 16:00. The last estimate before the gap is zero at 14:30. The next estimate is 17 at 16:00. Neither value describes the intervening period. Adjacent missing estimates stay together even if the reason changes.
+
+![Selected interval with estimates before and after the gap](docs/unknown-runs.png)
+
+모의 실험에서 **연속 미상**의 첫 구간을 선택하면 3층의 추정이 끊긴 75분이 강조됩니다. 직전 추정값 0명과 직후 추정값 17명만으로 이 시간대의 인원을 알 수 없습니다. BIM 보기는 선택한 가상 층의 인원을 실제 도면의 한 공간에 배치해 보는 실험입니다.
+
 The external library link opens a separate public source. No library measurements are imported. The model uses generated observations and does not access a camera or identify anyone. MIT license.
 
 **출입 계수와 CCTV가 모두 0명을 보고해도 그 층을 비었다고 판단할 수 있을까?**
