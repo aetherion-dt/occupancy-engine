@@ -61,6 +61,12 @@ const report=(()=>{
     })
     return runs.sort((a,b)=>b.minutes-a.minutes||a.start-b.start||a.f-b.f)
   }
+  function overlaps(data){
+    return data.map((rows,t)=>({
+      t,floors:rows.flatMap(({value},f)=>value===null?[f]:[])
+    })).filter(x=>x.floors.length>=2)
+      .sort((a,b)=>b.floors.length-a.floors.length||a.t-b.t)
+  }
   function review(rows){
     const widths=rows.map(r=>r.maxHours-r.hours)
     const total=widths.reduce((a,b)=>a+b,0)
@@ -80,6 +86,6 @@ const report=(()=>{
       r.peak??'',r.peakAt??'',r.unknown,r.complete,r.gaps.map(g=>time(g.start)+'–'+time(g.end)+' '+g.reason).join(' | ')])]
       .map(row=>row.map(s=>'"'+String(s).replaceAll('"','""')+'"').join(',')).join('\r\n')
   }
-  return {time,validate,windowAt,summarize,unknownRuns,review,csv}
+  return {time,validate,windowAt,summarize,unknownRuns,overlaps,review,csv}
 })()
 if(typeof module!=='undefined') module.exports=report

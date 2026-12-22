@@ -4,6 +4,8 @@
 
 Explore how missing signals change floor occupancy estimates. Play a synthetic working day at 15-minute intervals, inspect conflicting observations, and export a four-sample JSON window. The guided demo uses Korean controls. Select **자동 시연** for a four-step replay. Striped cells mean unknown. A zero estimate alone cannot establish vacancy.
 
+Open the overlapping gaps panel to compare five floors across 48 quarter-hour slots. At 14:45 the synthetic example has unknown counts on 3F, 4F and 5F. Select a floor to inspect the estimates around the gap. A missing count stays unknown even when another floor has a reading of zero.
+
 Choose a floor and tap the timeline to inspect the estimate beside the simulated headcount. Hatched intervals have no estimate. Step by 15 minutes or replay the day. Inspect the missing-signal interval before using a zero count to change the lights.
 
 ![Five-floor occupancy replay and timeline](docs/guided.png)

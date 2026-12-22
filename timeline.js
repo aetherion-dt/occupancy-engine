@@ -72,10 +72,76 @@
  choice.onchange=()=>{
    const g=choice.value===''?null:runs[+choice.value]
    if(!g)return
+   inspectSlot(g.f,g.start)
+ }
+ function inspectSlot(f,t){
    if(timer)el('play').onclick()
-   floor=g.f
-   el('tick').value=g.start
+   floor=f
+   el('tick').value=t
    draw()
+ }
+ const matrix=document.createElement('details')
+ matrix.id='overlap'
+ matrix.translate=false
+ matrix.lang=review.lang
+ const title=tr('두 층 이상 미상','Unknown on 2+ floors','2フロア以上が不明')
+ const prompt=tr('동시 미상 시각 선택','Choose an overlap','同時不明の時刻を選択')
+ matrix.innerHTML=`<summary></summary>
+ <select aria-label="${prompt}"></select>
+ <div class="mapKey">${tr('합성 · 15분 간격','Simulation · 15 min','合成 · 15分間隔')}
+ <span>▧ ${unknown}</span><span>■ ${estimate} &gt; 0</span><span>□ 0</span></div>
+ <div class="mapRows"></div>
+ <div class="mapAxis"><span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span></div>
+ <div class="slotRead"></div><div class="slotFloors"></div>`
+ el('stActions').after(matrix)
+ const mapRows=matrix.querySelector('.mapRows'),times=matrix.querySelector('select')
+ const buttons=Array.from({length:5},(_,f)=>{
+   const b=document.createElement('button')
+   b.type='button'
+   b.onclick=()=>inspectSlot(f,+el('tick').value)
+   matrix.querySelector('.slotFloors').append(b)
+   return b
+ })
+ let mappedDay,overlaps
+ times.onpointerdown=()=>{if(timer)el('play').onclick()}
+ times.onchange=()=>{
+   const entry=overlaps.find(x=>String(x.t)===times.value)
+   if(entry)inspectSlot(entry.floors.includes(floor)?floor:entry.floors[0],entry.t)
+ }
+ mapRows.onclick=e=>{
+   const cell=e.target.closest('[data-slot]')
+   if(cell)inspectSlot(+cell.dataset.floor,+cell.dataset.slot)
+ }
+ function showMap(t){
+   if(mappedDay!==daily){
+     mappedDay=daily
+     overlaps=report.overlaps(data)
+     matrix.querySelector('summary').textContent=title+' · '+overlaps.length+tr('시점',' slots','時点')
+     times.replaceChildren(new Option(overlaps.length?prompt:tr('동시 미상 없음','No overlaps','同時不明なし'),''),
+       ...overlaps.map(x=>new Option(report.time(x.t)+' · '+x.floors.map(f=>(f+1)+'F').join(' / '),x.t)))
+     times.options[0].disabled=true
+     times.disabled=!overlaps.length
+     mapRows.innerHTML=[4,3,2,1,0].map(f=>`<div class="mapRow"><b>${f+1}F</b>`+
+       data.map((row,i)=>{
+         const n=row[f].value
+         const status=n===null?'gap':n===0?'zero':'positive'
+         return `<span class="${status}" data-slot="${i}" data-floor="${f}" title="${f+1}F · ${report.time(i)} · ${n??unknown}"></span>`
+       }).join('')+'</div>').join('')
+   }
+   times.value=overlaps.some(x=>x.t===t)?String(t):''
+   mapRows.querySelectorAll('.atTime,.atFloor').forEach(c=>c.classList.remove('atTime','atFloor'))
+   for(const c of mapRows.querySelectorAll(`[data-slot="${t}"]`)){
+     c.classList.add('atTime')
+     if(+c.dataset.floor===floor)c.classList.add('atFloor')
+   }
+   const missing=data[t].filter(r=>r.value===null).length
+   matrix.querySelector('.slotRead').textContent=report.time(t)+' · '+unknown+' '+missing+' / 5'
+   buttons.forEach((b,f)=>{
+     const n=data[t][f].value
+     b.innerHTML=`${f+1}F<br>${n??'▧'}`
+     b.setAttribute('aria-label',`${f+1}F · ${report.time(t)} · ${n===null?unknown:estimate+' '+n}`)
+     b.setAttribute('aria-pressed',String(f===floor))
+   })
  }
  const slider=el('stTick')
  const move=i=>{
@@ -102,6 +168,7 @@
    slider.setAttribute('aria-valuetext',time)
    curve.setAttribute('aria-label',[time,el('reading').textContent,el('actual').textContent].join(', '))
    const active=showRuns(t)
+   showMap(t)
    const focus=active?`<rect x="${x(active.start)-3.2}" y="4" width="${6.4*(active.end-active.start)}" height="77" stroke="var(--gap)" stroke-width="1.5" fill="none"/>`:''
    const grid=[0,20,40].map(n=>`<path d="M23 ${y(n)}H332" stroke="currentColor" opacity=".2"/><text x="1" y="${y(n)+4}">${n}</text>`).join('')
    const labels=[0,16,32,47].map(i=>`<text x="${i===47?332:x(i)}" y="100" text-anchor="${i===47?'end':'middle'}">${report.time(i)}</text>`).join('')

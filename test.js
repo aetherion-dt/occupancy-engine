@@ -359,3 +359,23 @@ assert.doesNotMatch(csv,/changes|delta/)
    }
  }
 }
+
+{
+ const mask=values=>values.map(value=>({value}))
+ assert.deepEqual(report.overlaps([[0,null,2,0,1],[0,0,0,0,0]].map(mask)),[])
+ assert.deepEqual(report.overlaps([[0,null,0,null,0],[null,null,null,0,0],[null,0,0,null,0]].map(mask)),
+   [{t:1,floors:[0,1,2]},{t:0,floors:[1,3]},{t:2,floors:[0,3]}])
+ const shared=report.overlaps(simulate('stress'))
+ assert.equal(shared.length,17)
+ assert.deepEqual(shared[0],{t:27,floors:[2,3,4]})
+ assert.deepEqual(report.overlaps(simulate('loss'))[0],{t:12,floors:[0,1,2,3,4]})
+ for(const mode of ['stress','clean','mixed','bias','loss']){
+   const d=simulate(mode),slots=report.overlaps(d)
+   d.forEach((rows,t)=>{
+     const expected=rows.filter(r=>r.value===null).length
+     const slot=slots.find(x=>x.t===t)
+     assert.equal(slot?.floors.length??0,expected<2?0:expected)
+     slot?.floors.forEach(f=>assert.equal(rows[f].value,null))
+   })
+ }
+}

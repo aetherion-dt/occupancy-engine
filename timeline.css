@@ -78,3 +78,17 @@ html[data-theme=dark] #story #bimPanel>div:has(#bPeak)>div span{color:#214456!im
 #runEdges b{display:block;font-size:13px}
 #runEdges>div:nth-child(2){background:repeating-linear-gradient(125deg,transparent 0 5px,#c3812820 5px 7px);color:var(--gap)}
 @media(max-width:380px){#runEdges b{font-size:11px}#story #runChoice{font-size:13px}}
+#story #overlap{padding:0;margin-top:7px;font-size:13px;background:transparent;color:var(--ink);font-variant-numeric:tabular-nums}
+#story #overlap summary{min-height:44px}
+#story #overlap select{width:100%;min-height:44px}
+#overlap .mapKey,#overlap .mapAxis{display:flex;justify-content:space-between;flex-wrap:wrap;font-size:12px;gap:3px;margin:6px 0}
+#overlap .mapAxis{margin:2px 0 5px 24px}
+#overlap .mapRow{display:grid;grid-template-columns:24px repeat(48,minmax(0,1fr));min-height:24px}
+#overlap .mapRow span{cursor:crosshair;box-shadow:inset 1px 1px var(--pane)}
+#overlap .mapRow .positive{background:var(--trace)}
+#overlap .mapRow .gap{background:repeating-linear-gradient(135deg,var(--gap) 0 2px,var(--pane) 2px 5px)}
+#overlap .mapRow .zero{background:var(--pane);border:1px solid #889aa577}
+#overlap .mapRow .atTime{outline:1px solid var(--ink);outline-offset:-1px}
+#overlap .mapRow .atFloor,#overlap .mapRow span:hover{outline:3px solid var(--ink);outline-offset:0;z-index:1}
+#overlap .slotFloors{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:4px 0}
+#story #overlap .slotFloors button{padding:3px;min-height:46px}
