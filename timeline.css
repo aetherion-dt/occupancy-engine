@@ -1,0 +1,72 @@
+:root{--trace:#006d63;--reference:#8195ad;--gap:#b55019;--pane:#fff;--ink:#173347}
+#themeSwitch{min-height:38px;font:600 14px system-ui;border-radius:24px;padding:5px 14px}
+#timeline{color:var(--ink);font-size:13px}
+#timeline .now,#timeline .keys,#story #transport,#story #stRanks,#story #stActions{display:flex;align-items:center;gap:6px;justify-content:space-between;flex-wrap:wrap}
+#timeline .now{border-bottom:1px solid #879aaa60;margin-bottom:8px}
+#moment{font-size:30px;letter-spacing:-1px}
+#reading,#timeline .keys span:first-child{color:var(--trace)}
+#timeline .keys span:last-child{color:var(--gap)}
+#curve{display:block;width:100%;cursor:crosshair;font:11px system-ui;fill:currentColor}
+#timeline .trace{position:relative}
+#timeline .trace:after{content:"";position:absolute;left:var(--cursor);top:3%;height:76%;width:2px;background:currentColor;pointer-events:none;transition:left .32s ease}
+#story #stTick{accent-color:var(--trace);min-height:34px}
+#story :is(#transport,#stRanks,#stActions){margin-top:7px}
+#story :is(#transport,#stRanks,#stActions) button{flex:1;min-height:42px;padding:5px 4px}
+#story #transport #stRun{flex:1.5;background:#00675f;color:white}
+#story :is(.st-title,.st-label,#stRead){display:none}
+#story #stWhy{font-size:13px;margin-bottom:0}
+#story .st-main{align-items:start;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr)}
+#story .st-nav{align-items:center}
+#story :is(.st-guide,.st-main>div){min-width:0}
+body{overflow-wrap:anywhere}
+html[data-theme=dark]{color-scheme:dark;--trace:#66e1c9;--reference:#8da7be;--gap:#ffb476;--pane:#172a37;--ink:#eef8ff}
+html[data-theme=dark] body{background:#0d1c27;color:var(--ink)}
+[data-theme=dark] :is(header,small,label,p,strong,summary,a,time,th,td,h2,h3,output,.legend span,#story *,#story){color:var(--ink)!important}
+[data-theme=dark] :is(button,select,details,table,tr,td,th,section,.stats div,#story,#story button,#story select,#story details,#story .st-nav,#story .bimTools){background:var(--pane)!important;color:var(--ink)!important;border-color:#607e90!important}
+[data-theme=dark] :is(button[aria-pressed=true],#story button.live,#story #stRun,#play,button:hover){background:#03645e!important}
+[data-theme=dark] #detail svg{background:#f4f8fb}
+[data-theme=dark] #story :is(#reading,.keys span:first-child){color:var(--trace)!important}
+[data-theme=dark] #story .keys span:last-child{color:var(--gap)!important}
+[data-theme=dark] :focus-visible{outline-color:#ffca83}
+@media(max-width:760px){
+ #story .st-main{grid-template-columns:minmax(0,1fr)}
+ #story .st-guide{grid-row:1}
+ #story .st-nav{padding:8px;gap:4px}
+ #story .st-nav button{flex:auto;padding:4px;font-size:12px}
+ #story #stHint{font-size:13px;line-height:1.4}
+ #story #stWhy{margin:5px 0 0;line-height:1.4}
+ #story #timeline{font-size:12px}
+ #moment{font-size:24px}
+ body:has(#story) h1+p{display:none}
+ #story .trace{max-width:420px;margin:auto}
+ header{font-size:12px;letter-spacing:1px}
+ header small{font-size:12px}
+ #story #stRanks button{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#timeline .trace:after{transition:none}}
+#story #curve{margin:0}
+[data-theme=dark] :is(p.warn,.stats,#scores div,#scores strong,#detail .line){color:var(--ink)!important;background:#243b4a!important}
+[data-theme=dark] .floor.warn{color:#ffd096!important}
+[data-theme=dark] #story #stCanvas{background:#eef5f6}
+@media(max-width:480px){
+ body:has(#story) h1{font-size:18px;line-height:1.25}
+ body:has(#story) header{flex-wrap:nowrap;font-size:11px;gap:4px}
+ body:has(#story) header small{font-size:11px}
+ #themeSwitch{padding:4px 8px;font-size:12px;flex-shrink:0}
+ #story .st-nav #stHint{flex-basis:70%;font-size:12px}
+ #story .st-nav button{font-size:12px;min-height:40px;padding-inline:3px}
+ #story :is(#transport,#stRanks,#stActions){margin-top:4px}
+ #story .st-main{padding:7px}
+ #story .now{margin-bottom:4px;gap:3px}
+}
+@media(max-width:380px) and (max-height:740px){
+ #timeline{display:flex;flex-direction:column}
+ #timeline .now{order:-3}
+ #timeline #transport{order:-2}
+ #timeline #stControls{order:-1}
+ #timeline .trace{width:100%}
+}
+html[data-theme=dark] #story #stState{background:#224353;color:#c5e9ec}
+html[data-theme=dark] #bimPanel div:has(>svg) span{color:#214456}
+html[data-theme=dark] #bimPanel div:has(>div #bPeak) span{color:#214456}
+html[data-theme=dark] #story #bimPanel>div:has(#bPeak)>div span{color:#214456!important}

@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="stories.css"><title>Aetherion · 재실 관측실</title>
+<link rel="stylesheet" href="stories.css"><link rel="stylesheet" href="timeline.css"><script>
+try{document.documentElement.dataset.theme=localStorage.getItem('labs-theme')==='dark'?'dark':'light'}catch{document.documentElement.dataset.theme='light'}
+</script><title>Aetherion · 재실 관측실</title>
 <style>
 *{box-sizing:border-box}
 body{margin:auto;max-width:1180px;padding:30px 4vw 80px;color:#192f46;background:#fcfcfa;font:16px/1.6 system-ui;font-variant-numeric:tabular-nums;word-break:keep-all}
@@ -128,7 +130,7 @@ svg text{font-size:14px}table{font-size:clamp(12px,3.5vw,14px)}td,th{padding:10p
 <script src="stillness.js"></script>
 <script src="validation.js"></script>
 <script src="report.js"></script>
-<script>
+<script id="occupancyController">
 const el=id=>document.getElementById(id)
 function renderWaitComparison(){
  const total=stillness.cases.length
@@ -237,7 +239,7 @@ function refresh(){
 function draw(){
  const t=+el('tick').value,rows=data[t],r=rows[floor]
  renderWindow(t)
- el('clock').textContent=report.time(t);globalThis.refreshStory?.()
+ el('clock').textContent=report.time(t);globalThis.refreshStory?.();globalThis.renderTimeline?.()
  el('floors').innerHTML=rows.map(({value:v},i)=>`<button class="floor ${v===null?'warn':''}" aria-pressed="${floor===i}" onclick="floor=${i};draw()"><b>${i+1}F</b><i style="--w:${v*2.5}%"></i><b>${v===null?'미상':v===0?'0명 추정':v+'명'}</b></button>`).reverse().join('')
  const plot=data.map((a,j)=>{
  const {truth,value}=a[floor],x=4+j*8
@@ -265,6 +267,7 @@ el('play').onclick=()=>{
  if(timer){clearInterval(timer);timer=null}
  else timer=setInterval(()=>{el('tick').value=(+el('tick').value+1)%48;draw()},800)
  el('play').textContent=timer?'일시정지':'재생'
+ globalThis.renderTimeline?.()
 }
 refresh()
-</script><script src="taltech.js"></script><script src="story.js"></script></html>
+</script><script src="taltech.js"></script><script src="story.js"></script><script src="timeline.js"></script></html>

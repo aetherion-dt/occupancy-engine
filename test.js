@@ -40,7 +40,7 @@ const context=vm.createContext({
   document:{getElementById:id=>nodes[id]??={}},
   setInterval:fn=>{advance=fn;return 1},clearInterval:()=>{advance=null}
 })
-vm.runInContext(fs.readFileSync('engine.js','utf8')+'\n'+fs.readFileSync('stillness.js','utf8')+'\n'+fs.readFileSync('validation.js','utf8')+'\n'+fs.readFileSync('report.js','utf8')+'\n'+fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0],context)
+vm.runInContext(fs.readFileSync('engine.js','utf8')+'\n'+fs.readFileSync('stillness.js','utf8')+'\n'+fs.readFileSync('validation.js','utf8')+'\n'+fs.readFileSync('report.js','utf8')+'\n'+fs.readFileSync('index.html','utf8').split('<script id="occupancyController">')[1].split('</script>')[0],context)
 assert.match(nodes.clock.textContent,/12:15/)
 nodes.play.onclick()
 advance()
