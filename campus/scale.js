@@ -66,6 +66,16 @@ const campus=(()=>{
    }
    return {floors:[...floors.values()].sort((a,b)=>b.unknown-a.unknown||b.partial-a.partial||b.known-a.known),duplicates,late,rejected}
  }
- return {generate,aggregate,zones,buildings}
+ // Keep only floor totals for replay. The detailed view still uses the full snapshot.
+ const history=new Map()
+ function totals(slot){
+   if(!history.has(slot)){
+     const summary=aggregate(generate(slot),slot).floors.map(({key,known,upper,unknown})=>
+       Object.freeze({key,known,upper,unknown}))
+     history.set(slot,Object.freeze(summary))
+   }
+   return history.get(slot)
+ }
+ return {generate,aggregate,zones,buildings,totals}
 })()
 if(typeof module!=='undefined')module.exports=campus

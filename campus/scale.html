@@ -65,7 +65,8 @@ nav,#detail small{display:none}
 #filters summary{font-size:13px}
 #reset{padding-inline:6px}
 }
-#bleRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:5px}#bleRows div{padding:8px;background:#ecf5f5}#bleRows small{display:block}#blePanel summary{cursor:pointer;padding:8px 0;color:#075e54;font-weight:600}</style>
+#bleRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:5px}#bleRows div{padding:8px;background:#ecf5f5}#bleRows small{display:block}#blePanel summary{cursor:pointer;padding:8px 0;color:#075e54;font-weight:600}
+</style>
 <style>
 #detail h2{font-size:16px;font-weight:600;color:#526478;margin:14px 0 6px}
 #detail .decision{font-size:clamp(23px,3vw,32px);font-weight:750;line-height:1.3;letter-spacing:-.04em;color:#152f43;margin:6px 0 12px}
@@ -82,9 +83,48 @@ nav,#detail small{display:none}
 #pager{font-size:14px;color:#586a80}
 #floorPaths a{color:#3f5c72;font-size:14px}
 @media(max-width:750px){#stats strong{font-size:14px}#stats{font-size:12px}#detail{padding:0}#title{font-size:21px}}
+
+#trend{--line:#006e66;--band:#b4dfdb;--miss:#aa531d;background:#f1f7f7;color:#254056;border-radius:14px;margin:10px 0;padding:10px 16px;display:grid;grid-template-columns:minmax(235px,28%) minmax(0,1fr);align-items:center;gap:16px;font-size:14px}
+#trend time{font-size:26px;font-weight:750;line-height:1.1}
+#trend .readout,#trend .keys,#trend .buttons{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#trend .keys{font-size:13px;margin:4px 0}
+#trend .buttons button{flex:1;min-height:44px;background:transparent;padding:4px;border-radius:9px}
+#trend #run{background:#00675e;color:white;border-color:transparent;flex:1.6}
+#trend #series{display:block;width:100%;height:90px;cursor:crosshair;margin:0}
+#trend input{display:block;accent-color:var(--line);width:100%;min-height:32px;margin:0;padding:0}
+#trend .barKey{color:var(--miss)}
+#trend .lineKey{color:var(--line)}
+#trend #needle{transition:transform .3s ease}
+#trend #chart{min-width:0}
+@media(max-width:750px){
+ #trend{grid-template-columns:100%;padding:8px 10px;gap:2px;margin:6px 0}
+ #trend #series{height:72px}
+ #trend time{font-size:21px}
+ #trend .keys{font-size:12px}
+ #trend .buttons{margin-top:4px}
+}
+@media(prefers-reduced-motion:reduce){#trend #needle{transition:none}}
+html[data-theme=dark] #trend{background:#182f3d;color:#edf6ff;--line:#65ddc7;--band:#295951;--miss:#ffb071}
+html[data-theme=dark] #trend button{color:#fff}
+html[data-theme=dark] #trend :focus-visible{outline-color:#92cdfb}
+html[data-theme=dark]{color-scheme:dark}
+[data-theme=dark] body{background:#0d1c27;color:#ecf6fd}
+[data-theme=dark] :is(nav,main) :is(button,input,select,#zones div,#bleRows div,#adjusted){background:#1a3446!important;color:#eaf7ff!important}
+[data-theme=dark] body :is(small,p,summary,a,#floorPaths a,#stats,#stats strong,#pager,#detail .decision){color:#cee3ef}
+[data-theme=dark] body :is(#zones div.bad,.bad,#detail .decision em,#stats strong.bad){color:#ffc38d!important}
+[data-theme=dark] main button[aria-pressed=true]{background:#106758!important}
+[data-theme=dark] body :focus-visible{outline-color:#91d9ff}
+#trend #legend{text-align:center;flex:1;overflow-wrap:anywhere}
 </style><nav><b>AETHERION　/　합성 100층</b><a href="index.html">5층 데모</a></nav>
 <h1 id="title"></h1>
 <small id="context">모의 운영 · 실제 접근 권한이나 장치와 연결되지 않습니다.</small>
+<div id="trend" translate="no">
+<div><div class="readout"><time id="timeNow"></time><span id="scope"></span></div>
+<div class="keys"><b class="lineKey" id="rangeNow"></b><b class="barKey" id="missingNow"></b></div>
+<div class="buttons"><button id="backTime">−15</button><button id="run"></button><button id="forwardTime">+15</button></div></div>
+<div id="chart"><svg id="series" viewBox="0 0 480 90" preserveAspectRatio="none" role="img"></svg>
+<input type="range" min="0" max="47" value="17" id="seek">
+<div class="keys"><span>08:00</span><span id="legend"></span><span>19:45</span></div></div></div>
 <div id="stats" aria-live="polite"></div>
 <main><form id="filters" role="search">
 <div id="quick"><input id="search" type="search" enterkeyhint="search" placeholder="층 검색 · C48" aria-label="층 검색"><button id="reset" type="reset">초기화</button></div>
@@ -175,6 +215,7 @@ function render(){
  (!q||f.key===q||String(f.floor)===q||f.building===q))
  const sum=k=>rows.reduce((n,r)=>n+r[k],0)
  visible=rows
+ showTrend(rows)
  position=Math.max(0,rows.findIndex(r=>r.key===selected))
  const n=rows.length
  el('filterLabel').textContent=(el('building').value||'전체')+' · '+el('slot').selectedOptions[0].textContent+' 설정'
@@ -245,5 +286,102 @@ el('slot').onchange=refresh
 const requestedLevel=new URLSearchParams(location.search).get('level')||''
 const validLevel=/^[ABC]-[0-9]{2}$/.test(requestedLevel)&&+requestedLevel.slice(2)>0&&+requestedLevel.slice(2)<=({A:20,B:32,C:48})[requestedLevel[0]]
 if(validLevel)el('search').value=requestedLevel[0]+Number(requestedLevel.slice(2))
+const requestedLang=new URLSearchParams(location.search).get('lang')
+const language=['ko','en','ja'].includes(requestedLang)?requestedLang:document.documentElement.lang
+const tr=(ko,en,ja)=>language==='ko'?ko:language==='ja'?ja:en
+el('trend').lang=language
+const playText=tr('재생','Play','再生')
+el('run').textContent=playText
+el('backTime').ariaLabel=tr('15분 전','Back 15 minutes','15分前')
+el('forwardTime').ariaLabel=tr('15분 후','Forward 15 minutes','15分後')
+el('seek').ariaLabel=tr('합성 관측 시각','Simulated observation time','模擬観測時刻')
+
+let playing=null,signature=null
+const points=[]
+function stopTime(){
+ clearInterval(playing)
+ playing=null
+ el('run').textContent=playText
+}
+function seekTime(t){
+ el('slot').value=String(t)
+ refresh()
+}
+function manualTime(t){
+ stopTime()
+ seekTime(Math.max(0,Math.min(47,t)))
+}
+el('run').onclick=()=>{
+ if(playing!==null)return stopTime()
+ el('run').textContent=tr('정지','Stop','停止')
+ playing=setInterval(()=>seekTime((+el('slot').value+1)%48),1000)
+}
+el('backTime').onclick=()=>manualTime(+el('slot').value-1)
+el('forwardTime').onclick=()=>manualTime(+el('slot').value+1)
+el('seek').oninput=e=>manualTime(+e.target.value)
+el('series').onclick=e=>{
+ const box=e.currentTarget.getBoundingClientRect()
+ manualTime(Math.round(((e.clientX-box.left)/box.width*480-5)/10))
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTime()})
+for(const event of ['pointerdown','focusin','input','change','reset'])
+ document.querySelector('main').addEventListener(event,stopTime,true)
+function showTrend(rows){
+ const t=+el('slot').value,clock=el('slot').selectedOptions[0].textContent
+ const sum=k=>rows.reduce((s,r)=>s+r[k],0)
+ el('timeNow').textContent=clock
+ el('scope').textContent=tr('합성 · '+rows.length+'개 층','Simulation · '+rows.length+' floors','合成 · '+rows.length+'フロア')
+ el('rangeNow').textContent=rows.length?'▰ '+sum('known')+'–'+sum('upper')+tr('명',' people','人'):tr('결과 없음','No results','結果なし')
+ el('missingNow').textContent=rows.length?'▮ '+tr('미상 ','Unknown ','不明 ')+sum('unknown')+' / '+rows.length*18:''
+ el('seek').value=t
+ el('seek').setAttribute('aria-valuetext',clock)
+ el('backTime').disabled=t===0
+ el('forwardTime').disabled=t===47
+ el('run').disabled=!rows.length
+ if(!rows.length)stopTime()
+ const keys=new Set(rows.map(r=>r.key))
+ const next=[...keys].sort().join(',')+':'+points.length
+ if(next!==signature){
+   signature=next
+   plotTrend(keys)
+ }
+ if(el('needle'))el('needle').style.transform='translateX('+(5+t*10)+'px)'
+}
+function plotTrend(keys){
+ const svg=el('series')
+ svg.replaceChildren()
+ el('legend').textContent=''
+ if(!keys.size){svg.setAttribute('aria-label',el('rangeNow').textContent);return}
+ if(points.length<48){
+   svg.setAttribute('aria-label',tr('계산 중','Calculating','計算中'))
+   return
+ }
+ const series=points.map(floors=>{
+   let lo=0,hi=0,gaps=0
+   for(const f of floors)if(keys.has(f.key)){lo+=f.known;hi+=f.upper;gaps+=f.unknown}
+   return {lo,hi,gaps}
+ })
+ const max=Math.max(1,...series.map(r=>r.hi)),peak=Math.max(1,...series.map(r=>r.gaps))
+ el('legend').textContent=tr('띠: 인원','Band: people','帯：人数')+' 0–'+max+' · '+tr('막대: 미상','Bars: unknown zones','棒：不明区画')+' 0–'+peak
+ const coords=k=>series.map((r,i)=>(5+i*10)+','+(55-51*r[k]/max))
+ const low=coords('lo'),high=coords('hi')
+ const bars=series.map((r,i)=>{
+   const h=25*r.gaps/peak
+   return `<rect x="${i*10+2}" y="${87-h}" height="${h}" width="6" rx="1" fill="var(--miss)"/>`
+ }).join('')
+ svg.innerHTML=`<path d="M0 56H480M0 88H480" stroke="currentColor" opacity=".25"/>
+ <polygon points="${low.concat([...high].reverse()).join(' ')}" fill="var(--band)"/>
+ <polyline points="${high.join(' ')}" fill="none" stroke="var(--line)" stroke-dasharray="3 3"/>
+ <polyline points="${low.join(' ')}" fill="none" stroke="var(--line)" stroke-width="2"/>
+ ${bars}<g id="needle"><rect width="10" x="-5" height="90" fill="currentColor" opacity=".09"/><path d="M0 0V90" stroke="currentColor" stroke-width="1.5"/></g>`
+ const label=tr('인원 상한 최대 / 미상 구역 최대','Peak upper count / peak unknown zones','人数上限の最大 / 不明区画の最大')
+ svg.setAttribute('aria-label',label+' '+Math.max(...series.map(r=>r.hi))+' / '+Math.max(...series.map(r=>r.gaps)))
+}
 refresh()
+function prepareTrend(){
+ points.push(campus.totals(points.length))
+ if(points.length<48)setTimeout(prepareTrend,0)
+ else showTrend(visible)
+}
+setTimeout(prepareTrend,0)
 </script></html>

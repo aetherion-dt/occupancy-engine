@@ -26,6 +26,8 @@ The [shared adapter](https://github.com/aetherion-dt/building-gym/blob/main/ligh
 
 ## [Occupancy and missing signals](https://labs.atrn.ai/demo/occupancy-engine/campus/scale.html?role=desk)
 
+Play 48 quarter-hour snapshots or select a time in the chart. Read the estimated occupancy range alongside the number of floors with missing signals. The trend follows the current filter and uses synthetic inputs.
+
 Advance the clock in 15-minute steps. Check which floors have incomplete signals before interpreting the estimated headcount.
 
 This interactive example uses simulated operations. It sends no commands to building equipment. · 재실 추정과 관측 누락
