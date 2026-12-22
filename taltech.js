@@ -197,19 +197,20 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
   c.fillStyle='#16374c';c.beginPath();c.roundRect(tx-25,ty-11,50,23,6);c.fill()
   c.font='bold 14px system-ui';c.textAlign='center';c.fillStyle='#fff';c.fillText('R'+selected.id,tx,ty+5);c.restore()
   const info=air?val.toFixed(1)+' µg/m³':val==null?text('미상','Unknown','不明'):text(val+'명 추정','Est. '+val+(val===1?' person':' people'),'推定'+val+'人')
-  const label=air?state.t+text('분',' min','分')+' · PM₂.₅':state.label.split(' · ')[0]
+  const floor=air?'':state.label.split(' · ').pop().replace(/[^0-9]/g,'')
+  const scenario=text('모의 '+floor+'층','Sim. '+floor+'F','仮想'+floor+'階')
+  const label=air?state.t+text('분',' min','分')+' · PM₂.₅':scenario+'  ·  '+state.label.split(' · ')[0]
   c.fillStyle='#f5f9faf5';c.fillRect(0,0,520,33)
-  c.font='bold 16px system-ui';c.fillStyle='#173c50';c.fillText('TalTech  /  '+roomFloor+'  R'+selected.id,12,22,178)
+  c.font='bold 16px system-ui';c.fillStyle='#173c50';c.fillText((air?'TalTech  /  ':'BIM  ·  ')+roomFloor+'  R'+selected.id,12,22,178)
   c.fillStyle=color;c.textAlign='right';c.fillText(label+'   '+info,505,22,300);c.textAlign='left'
   const on=v=>v?text('가동','on','稼働中'):text('정지','off','停止中')
-  const floor=air?'':state.label.split(' · ').pop().replace(/[^0-9]/g,'')
   const area=selected.area.toFixed(1)+' m²'
   const density=(selected.area/Math.max(1,val)).toFixed(1)
   const assessment=val==null?text('인원 미상 · 현장 확인 필요','Count unknown · Check on site','人数不明 · 現地確認が必要'):
    val===0?text('0명 추정 · 빈 공간인지 확인하세요','Estimated zero · Check that the room is empty','推定0人 · 無人か確認してください'):
    text('모두 이 방에 있으면 1인당 '+density+' m²',density+' m² per person if everyone is in this room','全員がこの部屋にいる場合、1人あたり'+density+' m²')
   const next=area+' · '+(air?text('후드 ','Hood ','フード')+on(state.active)+' · '+text('환기 ','Ventilation ','換気')+on(state.ventOn):
-   text('가상 '+floor+'층','Simulated floor '+floor,'仮想'+floor+'階')+' · '+assessment)
+   text('가상 '+floor+'층 → 도면 '+roomFloor,'Simulated floor '+floor+' → BIM '+roomFloor,'仮想'+floor+'階 → 図面 '+roomFloor)+' · '+assessment)
   if(read.textContent!==next)read.textContent=next
  }
  function pickAt(x,y){

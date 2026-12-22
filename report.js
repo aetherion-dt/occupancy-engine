@@ -42,6 +42,25 @@ const report=(()=>{
     return {changes,zone:'F'+(f+1),used,maxUsed:used+unknown/4,hours,maxHours:hours+unknown*10,
       peak,peakAt,unknown,complete:((1-unknown/data.length)*100).toFixed(1),gaps}
   }
+  // A reason change does not restore an estimate. Merge adjacent report
+  // segments before reading the two boundaries of each half-open interval.
+  function unknownRuns(data,daily){
+    const runs=[]
+    const sample=(f,t)=>t<0||t>=data.length?null:{t,value:data[t][f].value}
+    daily.forEach(({gaps},f)=>{
+      let run
+      for(const {start,end} of gaps){
+        if(run&&run.end===start)run.end=end
+        else{
+          run={f,start,end,before:sample(f,start-1)}
+          runs.push(run)
+        }
+        run.after=sample(f,end)
+        run.minutes=(end-run.start)*15
+      }
+    })
+    return runs.sort((a,b)=>b.minutes-a.minutes||a.start-b.start||a.f-b.f)
+  }
   function review(rows){
     const widths=rows.map(r=>r.maxHours-r.hours)
     const total=widths.reduce((a,b)=>a+b,0)
@@ -61,6 +80,6 @@ const report=(()=>{
       r.peak??'',r.peakAt??'',r.unknown,r.complete,r.gaps.map(g=>time(g.start)+'–'+time(g.end)+' '+g.reason).join(' | ')])]
       .map(row=>row.map(s=>'"'+String(s).replaceAll('"','""')+'"').join(',')).join('\r\n')
   }
-  return {time,validate,windowAt,summarize,review,csv}
+  return {time,validate,windowAt,summarize,unknownRuns,review,csv}
 })()
 if(typeof module!=='undefined') module.exports=report

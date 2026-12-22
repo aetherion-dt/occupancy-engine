@@ -70,3 +70,11 @@ html[data-theme=dark] #story #stState{background:#224353;color:#c5e9ec}
 html[data-theme=dark] #bimPanel div:has(>svg) span{color:#214456}
 html[data-theme=dark] #bimPanel div:has(>div #bPeak) span{color:#214456}
 html[data-theme=dark] #story #bimPanel>div:has(#bPeak)>div span{color:#214456!important}
+#runReview{margin-top:10px;border-top:1px solid #899eae66;padding-top:6px;color:var(--ink);font-size:12px;line-height:1.45;font-variant-numeric:tabular-nums}
+#runReview label{display:flex;justify-content:space-between;color:inherit;font-size:13px;font-weight:650}
+#story #runChoice{width:100%;min-height:44px;margin:4px 0;font-size:14px}
+#runEdges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;margin-bottom:4px}
+#runEdges>div{padding:5px 0;border-block:1px solid #899eae55}
+#runEdges b{display:block;font-size:13px}
+#runEdges>div:nth-child(2){background:repeating-linear-gradient(125deg,transparent 0 5px,#c3812820 5px 7px);color:var(--gap)}
+@media(max-width:380px){#runEdges b{font-size:11px}#story #runChoice{font-size:13px}}

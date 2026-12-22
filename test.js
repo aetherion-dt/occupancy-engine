@@ -332,3 +332,30 @@ vm.runInContext("showChanges(2,'unknown')",context)
 assert.match(nodes.changeList.innerHTML,/F3 · 판정 보류 32건/)
 assert.doesNotMatch(nodes.changeList.innerHTML,/\([+-]/)
 assert.doesNotMatch(csv,/changes|delta/)
+
+// Adjacent unknowns remain a single run even when their causes change.
+{
+ const inspect=values=>{
+   const rows=values.map((value,i)=>[{value,reason:String(i)}])
+   return report.unknownRuns(rows,[report.summarize(rows,0)])
+ }
+ assert.deepEqual(inspect([0,0,3]),[])
+ assert.deepEqual(inspect([null,null,0,null,0,null]).map(g=>[g.start,g.end,g.minutes,g.before?.value??null,g.after?.value??null]),
+   [[0,2,30,null,0],[3,4,15,0,0],[5,6,15,0,null]])
+ const full=inspect(Array(48).fill(null))[0]
+ assert.deepEqual([report.time(full.start),report.time(full.end),full.minutes,full.before,full.after],['08:00','20:00',720,null,null])
+ for(const scenario of ['stress','clean','mixed','loss','bias']){
+   const rows=simulate(scenario)
+   const runs=report.unknownRuns(rows,rows[0].map((_,i)=>report.summarize(rows,i)))
+   rows.forEach((row,t)=>row.forEach(({value},f)=>{
+     assert.equal(runs.filter(g=>g.f===f&&g.start<=t&&t<g.end).length,Number(value===null))
+   }))
+   for(const g of runs){
+     for(const edge of [g.before,g.after])if(edge)assert.equal(Number.isInteger(edge.value),true)
+   }
+   if(scenario==='stress'){
+     const g=runs[0]
+     assert.deepEqual([runs.length,g.f,g.start,g.end,g.minutes,g.before.value,g.after.value],[47,2,27,32,75,0,17])
+   }
+ }
+}
