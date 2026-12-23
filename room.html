@@ -71,6 +71,40 @@ summary{cursor:pointer;padding:12px 0;color:#14518a}
 #lampState{color:#154f84;font-weight:600}
 #rankLinks button{width:100%;text-align:left;margin:4px 0;line-height:1.6}
 #rankLinks small{display:block}
+
+#viewer{overflow-wrap:anywhere}
+#metrics{padding:8px 0;margin:9px 0;border-bottom:0}
+#metrics strong{line-height:1.25}
+#insight{border-left:4px solid #087365;background:#e7f4ef;color:#124d47;padding:7px 12px;margin:5px 0;font-size:15px;font-weight:600}
+#insight[data-risk=true]{background:#fff0d8;color:#804000;border-color:#af570b}
+#signals{font-size:13px;margin:4px 0}
+#lampState{font-size:14px;margin:3px 0}
+#plot{margin-top:6px;background:#f2f6fa;border-radius:9px;cursor:crosshair}
+#windowInfo{font-size:13px;color:#405668;display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 10px}
+#shortcuts{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+#shortcuts button,#backReplay{min-height:44px;padding:5px 9px;font-size:14px;flex:auto;border-radius:9px;color:#154e76;border-color:#adc4d5}
+#shortcuts button[aria-current=true]{background:#dcecfb;border-color:#175d97}
+#shortcuts button:disabled{opacity:.5}
+#lighting{scroll-margin-top:8px}
+#metrics{scroll-margin-top:8px}
+#plotKey{font-size:13px}
+#plotKey b{color:#924400}
+#plotKey i{color:#145a9e;font-style:normal}
+#plotKey span{color:#526173}
+#policyExplain{font-size:14px}
+@media(max-width:560px){
+ h1{font-size:20px;line-height:1.3;margin:10px 0 4px}
+ #status,#metrics,#stamp,#position{font-size:13px}
+ #metrics strong{font-size:24px}
+ #insight{font-size:14px}
+ #shortcuts,nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+ nav button,nav select,#play{min-width:0;font-size:13px;padding:4px 2px}
+ #shortcuts button{font-size:13px;padding:3px}
+ #plot{height:122px}
+ #lighting table{table-layout:fixed;font-size:12px}
+ #lighting td,#lighting th{overflow-wrap:anywhere;word-break:normal}
+}
 </style>
 <header>AETHERION <a href="index.html">합성 데모로 돌아가기</a></header>
 <h1>한 방의 재실 인원은 어떻게 바뀌었을까?</h1>
@@ -78,12 +112,14 @@ summary{cursor:pointer;padding:12px 0;color:#14518a}
 <main hidden id="viewer">
 <div id="metrics"><div>기록 인원<strong id="actual"></strong></div><div class="blue">조도 기반 추정<strong id="estimate"></strong></div><div class="amber">추정 − 기록<strong id="delta"></strong></div></div>
 <div class="line"><b id="stamp"></b><small id="position"></small></div>
-<p id="signals"></p><p id="lampState"></p>
-<canvas id="plot" role="img" aria-label="최근 90개 관측의 인원 변화. 검정 실선은 기록, 파란 점선은 추정, 주황 영역은 불일치"></canvas>
-<div class="line"><small id="from"></small><small>실선 기록 · <span class="blue">점선 추정</span> · <span class="amber">주황 불일치</span></small></div>
+<div id="insight" translate="no"></div><p id="lampState"></p>
+<div id="shortcuts" translate="no"><button id="example"></button><button id="lightJump"></button><button id="gapJump"></button><button id="toPolicy"></button></div>
+<canvas id="plot" role="img" aria-label="선택 시각 전후의 기록 인원과 추정 인원"></canvas>
+<div id="windowInfo" translate="no"><b id="from"></b><span id="windowStats"></span></div>
+<div id="plotKey" translate="no"></div>
 <input id="seek" type="range" min="0" aria-label="기록 순서">
 <nav><button id="play">재생</button><button id="step">한 건씩</button><button id="diff">다음 오차</button>
-<select id="speed" aria-label="초당 재생 건수"><option value="1">1건/초</option><option value="5" selected>5건/초</option><option value="20">20건/초</option></select></nav>
+<select id="speed" aria-label="초당 재생 건수"><option value="1">1건/초</option><option value="5" selected>5건/초</option><option value="20">20건/초</option></select></nav><p id="signals"></p>
 <section id="timeline"><div class="line"><b>재실 상태 전환</b><small id="differenceCount"></small></div>
 <table aria-label="선택 시각 전후의 재실 여부"><thead><tr><th>시각</th><th>기록</th><th>즉시</th><th>2회 연속</th><th>3회 연속</th></tr></thead><tbody id="stateRows"></tbody></table>
 <div class="line"><button id="previousState">← 이전 판정 차이</button><button id="nextState">다음 판정 차이 →</button></div>
@@ -93,7 +129,7 @@ summary{cursor:pointer;padding:12px 0;color:#14518a}
 <small>기록 인원이 바뀐 두 표본의 증감을 비교합니다. 추정이 먼저 변한 경우도 포함하므로 미감지로 단정할 수 없습니다. 60초 초과 공백이나 추정 누락은 비교를 보류합니다.</small></section>
 <p id="score"></p>
 <section id="lighting"><h2>소등을 기다리면 무엇이 달라질까?</h2>
-<label>재실 판정 <select id="lampPolicy"><option value="1">즉시</option><option value="2">연속 2회</option><option value="3">연속 3회</option></select></label>
+<button id="backReplay" translate="no"></button><p id="policyExplain" translate="no"></p><label>재실 판정 <select id="lampPolicy"><option value="1">즉시</option><option value="2">연속 2회</option><option value="3">연속 3회</option></select></label>
 <p id="lampBase"></p>
 <table><thead><tr><th>소등 유예</th><th>재실 중<br>소등 상태</th><th>부재 중<br>점등 상태</th><th>유예 중<br>점등</th><th>평가<br>제외</th></tr></thead><tbody id="lampRows"></tbody></table>
 <p id="lampNote" role="status"></p>
@@ -195,7 +231,28 @@ try{
  }
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const seek=$('seek'),canvas=$('plot')
- let timer=null,i=data.findIndex(r=>r.observed>0)-3
+ const lang=(new URLSearchParams(location.search).get('lang')||document.documentElement.lang).split('-')[0]
+ const tr=(ko,en,ja)=>lang==='en'?en:lang==='ja'?ja:ko
+ const errors=data.flatMap((r,k)=>r.observed!==r.predicted?[k]:[])
+ const gaps=data.map((r,k)=>k?roomReplay.seconds(r.time)-roomReplay.seconds(data[k-1].time):0)
+ const breaks=gaps.flatMap((d,k)=>d>60?[k]:[])
+ let timer=null,i=errors[0]??0
+ $('example').textContent=tr('첫 인원 오차','First count error','最初の人数誤差')
+ $('lightJump').textContent=tr('빈방 점등','Lit while empty','不在時点灯')
+ $('gapJump').textContent=tr('다음 기록 공백','Next gap','次の記録の空白')
+ $('toPolicy').textContent=tr('조명 정책 비교 ↓','Lighting policies ↓','照明方針の比較 ↓')
+ $('backReplay').textContent=tr('선택한 시각으로 ↑','Back to replay ↑','選択時刻に戻る ↑')
+ $('policyExplain').textContent=tr('선택한 재실 판정과 소등 유예를 하루 기록에 적용합니다. 빈방 점등과 재실 중 소등을 함께 비교하세요. 실제 장치는 제어하지 않습니다.','Compare lights left on in an empty room with darkness while occupied across the recorded day. Settings simulate lighting only.','選んだ判定と消灯猶予を1日の記録に適用し、不在時点灯と在室時消灯を比較します。実際の機器は制御しません。')
+ $('plotKey').innerHTML=tr('━ 기록 · <i>┄ 추정</i> · <b>주황 오차</b> · <span>▧ 60초 초과 공백</span>','━ Recorded · <i>┄ Estimate</i> · <b>Orange: error</b> · <span>▧ Gap &gt;60 s</span>','━ 記録 · <i>┄ 推定</i> · <b>橙：誤差</b> · <span>▧ 60秒超の空白</span>')
+ function selectSample(k){if(k!=null){stop();i=k;draw()}}
+ $('example').disabled=!errors.length
+ $('example').onclick=()=>selectSample(errors[0])
+ $('gapJump').disabled=!breaks.length
+ $('gapJump').onclick=()=>selectSample(breaks.find(k=>k>i)??breaks[0])
+ $('toPolicy').onclick=()=>{stop();$('lampPolicy').focus({preventScroll:true});$('lighting').scrollIntoView({block:'start'})}
+ $('backReplay').onclick=()=>jumpTo({first:i})
+ canvas.translate=false
+ canvas.setAttribute('aria-label',tr('선택 시각 전후 최대 90개 관측. 가로축은 기록 순서입니다.','Up to 90 observations around the selection, in record order.','選択時刻前後の最大90件。横軸は記録順です。'))
  seek.max=data.length-1
  const hourPicker=$('probeHour')
  for(let h=0;h<24;h++){
@@ -332,6 +389,8 @@ try{
    confirmed=plans[0].actions
    lamp=plans.find(p=>p.minutes===minutes)
    impacts=plans.map(p=>({minutes:p.minutes,...roomReplay.lightImpact(data,p)}))
+   $('lightJump').disabled=!lamp.lit.length
+   $('lightJump').onclick=()=>selectSample(lamp.lit.find(k=>k>i)??lamp.lit[0])
    drawImpact()
    $('lampBase').textContent=`유예 전 재실 판정 · 빈 방을 재실로 ${plans[0].lit.length}건, 재실을 빈 방으로 ${plans[0].dark.length}건 / 전체 ${data.length}건`
    $('lampRows').innerHTML=plans.map(p=>`<tr><th><button aria-pressed="${p===lamp}" data-delay="${p.minutes}">${p.minutes?p.minutes+'분':'즉시'}</button></th><td>${p.dark.length}</td><td>${p.lit.length}</td><td>${p.held.length}</td><td>${p.excluded}</td></tr>`).join('')
@@ -365,8 +424,26 @@ try{
    $('delta').textContent=(d>0?'+':'')+d+'명'
    $('signals').textContent='조도 1–4  ·  '+r.lights.join(' / ')+'　CO₂ '+r.ppm+' ppm'
    $('score').textContent='현재까지 평균 절대오차 '+(r.sum/(i+1)).toFixed(3)+'명 · 하루 전체 '+(data.at(-1).sum/data.length).toFixed(3)+'명'
-   const windowRows=data.slice(Math.max(0,i-89),i+1)
-   $('from').textContent=windowRows[0].time+'부터'
+   const gap=gaps[i]>60
+   const info=$('insight')
+   info.dataset.gap=gap
+   info.dataset.risk=action!==null&&action!==(r.observed>0)
+   const decision=action===null?tr('판정 보류','Decision deferred','判定保留'):
+     action&&r.observed===0?tr('빈방에 모의 조명이 켜졌습니다.','Simulated lights are on in an empty room.','無人の部屋で模擬照明が点灯しています。'):
+     !action&&r.observed>0?tr('사람이 있지만 모의 조명은 꺼져 있습니다.','Simulated lights are off despite occupancy.','在室中ですが模擬照明は消灯しています。'):
+     d?tr('인원은 다르지만 점등 여부는 재실 기록과 맞습니다.','The count differs, but lighting matches recorded occupancy.','人数に差がありますが、点灯状態は在室記録と一致します。'):
+     tr('인원과 모의 점등 상태가 기록과 맞습니다.','Count and simulated lighting match the record.','人数と模擬点灯状態は記録と一致します。')
+   info.textContent=gap?tr('직전 기록과 '+gaps[i]+'초 간격입니다. 그 사이는 미상입니다.',gaps[i]+' s since the prior reading. Occupancy in between is unknown.','前の記録から'+gaps[i]+'秒。間の在室状況は不明です。'):decision
+   canvas.setAttribute('aria-description',r.time+' · '+info.textContent)
+   $('example').setAttribute('aria-current',String(i===errors[0]))
+   $('gapJump').setAttribute('aria-current',String(gap))
+   $('lightJump').setAttribute('aria-current',String(lamp.lit.includes(i)))
+   const start=Math.max(0,Math.min(i-44,data.length-90))
+   const windowRows=data.slice(start,start+90),current=i-start
+   $('from').textContent=windowRows[0].time+' – '+windowRows.at(-1).time
+   const n=windowRows.filter(a=>a.observed!==a.predicted).length
+   const skip=gaps.slice(start+1,start+windowRows.length).filter(v=>v>60).length
+   $('windowStats').textContent=tr('오차 ','Errors ','誤差 ')+n+'/'+windowRows.length+tr(' · 공백 ',' · Gaps ',' · 空白 ')+skip
    const w=canvas.clientWidth,h=canvas.clientHeight,ratio=devicePixelRatio
    canvas.width=w*ratio;canvas.height=h*ratio
    const c=canvas.getContext('2d')
@@ -377,14 +454,32 @@ try{
      c.fillStyle='#425969';c.fillText(v,2,y(v)+4)
      c.fillStyle='#d5dfe5';c.fillRect(20,y(v),w-20,1)
    }
-   windowRows.forEach((a,j)=>{if(a.observed!==a.predicted){c.fillStyle='#ffe2b9';c.fillRect(x(j)-dx/2,0,dx,h)}})
+   windowRows.forEach((a,j)=>{
+     if(a.observed!==a.predicted){c.fillStyle='#ffe2b9';c.fillRect(x(j)-dx/2,0,dx,h)}
+     if(j&&gaps[start+j]>60){
+       c.strokeStyle='#667687';c.beginPath()
+       for(let y=0;y<h;y+=6){c.moveTo(x(j-1),y+5);c.lineTo(x(j),y)}
+       c.stroke()
+     }
+   })
+   c.fillStyle='#0c5260';c.fillRect(x(current)-1,0,2,h)
+   if(d!==0){
+     c.strokeStyle='#ac5000';c.lineWidth=3
+     c.beginPath();c.moveTo(x(current),y(r.observed));c.lineTo(x(current),y(r.predicted));c.stroke()
+   }
+   canvas.onclick=e=>{
+     const j=Math.round((e.clientX-canvas.getBoundingClientRect().left-x(0))/dx)
+     selectSample(start+Math.min(windowRows.length-1,Math.max(0,j)))
+   }
    for(const key of ['observed','predicted']){
      c.strokeStyle=c.fillStyle=key==='observed'?'#18334a':'#006cc5'
      c.lineWidth=key==='observed'?4:2
      c.setLineDash(key==='observed'?[]:[5,3])
      c.beginPath()
-     windowRows.forEach((a,j)=>{if(j)c.lineTo(x(j),y(windowRows[j-1][key]));c.lineTo(x(j),y(a[key]))})
-     c.stroke();c.beginPath();c.arc(x(windowRows.length-1),y(r[key]),4,0,Math.PI*2);c.fill()
+     windowRows.forEach((a,j)=>{if(!j||gaps[start+j]>60)c.moveTo(x(j),y(a[key]));else{c.lineTo(x(j),y(windowRows[j-1][key]));c.lineTo(x(j),y(a[key]))}})
+     c.stroke()
+     c.beginPath();c.arc(x(current),y(r[key]),key==='observed'?6:4,0,Math.PI*2)
+     c.setLineDash([]);c.lineWidth=1.4;c.strokeStyle='#fff';c.fill();c.stroke()
    }
  }
  const {hours,peaks}=roomReplay.profile(data)
@@ -518,7 +613,8 @@ try{
    timer=setInterval(next,1000/Number($('speed').value));$('play').textContent='일시정지'}
  $('play').onclick=play
  $('step').onclick=()=>{stop();next()}
- $('diff').onclick=()=>{stop();do{i=(i+1)%data.length}while(data[i].observed===data[i].predicted && i!==0);if(!i)i=data.findIndex(r=>r.predicted!==r.observed);draw()}
+ $('diff').disabled=!errors.length
+ $('diff').onclick=()=>selectSample(errors.find(k=>k>i)??errors[0])
  $('speed').onchange=()=>{if(timer){stop();play()}}
  seek.oninput=()=>{stop();i=+seek.value;draw()}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
