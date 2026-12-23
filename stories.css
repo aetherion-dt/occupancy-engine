@@ -57,3 +57,12 @@ body:has(#story) h1+p{margin:3px 0 8px;font-size:14px}
 #story #bimPanel small{margin-top:4px}#story #spaceInfo:empty{display:none}
 #story .st-line:has(#bimView) button{font-size:13px;padding:5px 8px}
 @media(max-width:600px){#story #bimPanel :is(button,select){min-height:41px}}
+
+#story .orbitKeys button[data-orbit]{
+ min-width:36px;
+ flex:0 0 auto;
+}
+@media(pointer:coarse){
+ #story .orbitKeys button[data-orbit]{min-width:40px;min-height:42px}
+ #story .orbitKeys{row-gap:6px}
+}
