@@ -10,7 +10,9 @@
  <div class="st-line"><a target="_blank" rel="noopener" href="${spec[3]}">원본 출처 ↗</a><button id="stRefresh">다시 확인</button></div></details>`
  const canvas=get('stCanvas'),c=canvas.getContext('2d')
  c.scale(2,2)
- const ink='#143647',teal='#00796e',rust='#ad5425',gray='#637880',pale='#e9f2f2',blue='#286aa0'
+ const light={ink:'#143647',teal:'#00796e',rust:'#ad5425',gray:'#637880',back:'#eef5f5',row:'#cde5e3',gap:'#f1d0b1',track:'#fff',sky:['#f4f8fa','#dbe8ed'],shade:'#25455e33',body:'#00796e',head:'#143647'}
+ const dark={ink:'#e4eff3',teal:'#6fdcc9',rust:'#f3a56c',gray:'#a9bcc7',back:'#10242f',row:'#20414c',gap:'#5b3c27',track:'#2b4553',sky:['#16303d','#0f222d'],shade:'#0007',body:'#1f9c8c',head:'#e4eff3'}
+ let {ink,teal,rust,gray}=light,tones=light
  function rect(x,y,w,h,fill,r=4){c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
  function dot(x,y,r,fill){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=fill;c.fill()}
  function text(s,x,y,size=18,color=ink,bold=600,align='left'){
@@ -86,8 +88,8 @@
    const [u,v,d]=project(x,y,z)
    sceneFaces.push([d,()=>{c.fillStyle=col;c.beginPath();c.arc(u,v,r*zoom,0,Math.PI*2);c.fill()}])
   }
-  const grad=c.createLinearGradient(0,0,0,306);grad.addColorStop(0,'#f4f8fa');grad.addColorStop(1,'#dbe8ed');c.fillStyle=grad;c.fillRect(0,0,520,306)
-  c.save();c.translate(260+v.dx,151+v.dy+(air?59:98)*zoom);c.scale(zoom,.27*zoom);c.filter='blur(12px)';c.fillStyle='#25455e33';c.beginPath();c.arc(0,0,air?150:122,0,Math.PI*2);c.fill();c.restore()
+  const grad=c.createLinearGradient(0,0,0,306);tones.sky.forEach((s,i)=>grad.addColorStop(i,s));c.fillStyle=grad;c.fillRect(0,0,520,306)
+  c.save();c.translate(260+v.dx,151+v.dy+(air?59:98)*zoom);c.scale(zoom,.27*zoom);c.filter='blur(12px)';c.fillStyle=tones.shade;c.beginPath();c.arc(0,0,air?150:122,0,Math.PI*2);c.fill();c.restore()
   if(air){
    const {active,source,pm,ventOn,t}=state
    box(0,-1.57,0,9,.3,5.8,'#d0dee4')
@@ -124,7 +126,7 @@
     for(const x of [-3.3,3.3])for(const z of [-1.55,1.55])box(x,y+.77,z,.08,1.42,.08,'#9bb0ba')
     for(let k=0;k<Math.min(v??0,40);k++){
      const x=(k%10-4.5)*.59,z=(Math.floor(k/10)-1.5)*.7
-     box(x,y+.34,z,.21,.46,.2,teal);dot(x,y+.7,z,3.4,ink)
+     box(x,y+.34,z,.21,.46,.2,tones.body);dot(x,y+.7,z,3.4,tones.head)
     }
     text((i+1)+'F',14,170-y*27.56,16,i===floor?teal:ink)
     text(v===null?'미상':v+'명',505,170-y*27.56,16,v===null?rust:ink,600,'right')
@@ -137,7 +139,8 @@
 
  const set=(id,val)=>get(id).textContent=val
  function repaint(){
-  rect(0,0,520,306,'#eef5f5',0);scene.paint(frame)
+  tones=document.documentElement.dataset.theme==='dark'?dark:light;({ink,teal,rust,gray}=tones)
+  rect(0,0,520,306,tones.back,0);scene.paint(frame)
  }
  function update(){
   root.hidden=scene.hidden?.()||false
@@ -184,6 +187,7 @@
  }
  for(const ev of ['input','click','change'])document.addEventListener(ev,manual,true)
  window.refreshStory=update
+ new MutationObserver(repaint).observe(document.documentElement,{attributeFilter:['data-theme']})
  update()
  switchView(!!bim,!!bim)
  const dataPanel=get('stData')
@@ -235,18 +239,18 @@ function create(){
   text('층별 추정',15,27,18);text('08시',131,27,16,gray);text('12시',242,27,16,gray);text('16시',355,27,16,gray);text('20시',470,27,16,gray,500,'right')
   for(let i=0;i<5;i++){
    const y=42+(4-i)*44,n=currentRows[i]
-   if(floor===i)rect(6,y-3,508,43,'#cde5e3',8)
+   if(floor===i)rect(6,y-3,508,43,tones.row,8)
    text((i+1)+'F',17,y+25,20)
    text(n===null?'미상':n+'명',115,y+25,19,n===null?rust:teal,700,'right')
    for(let j=0;j<48;j++){
     const x=131+j*7.02,v=data[j][i].value
-    rect(x,y+3,6.4,30,v===null?'#f1d0b1':v===0?'#fff':'hsl(174 47% '+(84-52*v/40)+'%)',1)
+    rect(x,y+3,6.4,30,v===null?tones.gap:v===0?'#fff':'hsl(174 47% '+(84-52*v/40)+'%)',1)
     if(v===null)for(let k=0;k<3;k++)line(x,y+12+9*k,x+6,y+5+9*k,rust,1.3)
    }
    const start=previous[i]??n
    const ratio=reduce.matches?1:Math.min(1,(f-movedAt)*3)
    const amount=n===null?0:start+(n-start)*ratio
-   rect(482,y+3,19,30,'#fff');rect(482,y+33-30*amount/40,19,30*amount/40,teal)
+   rect(482,y+3,19,30,tones.track);rect(482,y+33-30*amount/40,19,30*amount/40,teal)
   }
   line(134+t*7.02,36,134+t*7.02,263,ink,2)
   dot(134+t*7.02,36,4,ink)

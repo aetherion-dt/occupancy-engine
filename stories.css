@@ -7,6 +7,7 @@
 #story .st-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #story .st-main{padding:18px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:center}
 #story canvas{width:100%;height:auto;display:block;border-radius:12px;background:#f0f6f6;aspect-ratio:520/306}
+html[data-theme=dark] #story canvas{background:#10242f}
 #story .st-guide{min-width:0}
 #story .st-title{display:block;font-size:21px;line-height:1.32;color:#112f40;font-weight:740;margin:6px 0 12px}
 #story .st-label{font-size:12px;letter-spacing:.06em;color:#00675f;font-weight:700}

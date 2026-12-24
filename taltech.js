@@ -46,7 +46,8 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
   const air=state.pm!=null,val=air?state.pm:state.count
   const color=val==null?'#6a7788':air?'hsl('+Math.max(8,43-Math.floor(val/8))+' 76% 38%)':'#087a72'
   const v=view(),angle=1.31+v.azimuth
-  const key=[idx,selected.id,angle,close,overhead,color,v.scale,v.dx,v.dy,v.elevation].join('/')
+  const night=document.documentElement.dataset.theme==='dark',ink=night?'#e4eff3':'#173c50'
+  const key=[idx,selected.id,angle,close,overhead,color,night,v.scale,v.dx,v.dy,v.elevation].join('/')
   if(key!==cache){
    cache=key;hits=[]
    const ls=idx<0?[0,1,2,3]:[idx]
@@ -87,7 +88,7 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
     }
     shape(a,top,edge)
    }
-   const bg=g.createLinearGradient(0,0,0,306);bg.addColorStop(0,'#f5f9fa');bg.addColorStop(1,'#d9e6eb');g.fillStyle=bg;g.fillRect(0,0,520,306)
+   const bg=g.createLinearGradient(0,0,0,306);bg.addColorStop(0,night?'#16303d':'#f5f9fa');bg.addColorStop(1,night?'#0f222d':'#d9e6eb');g.fillStyle=bg;g.fillRect(0,0,520,306)
    g.save()
    g.strokeStyle='#65899b20';g.lineWidth=.6
    for(let n=-80;n<=80;n+=5){
@@ -98,7 +99,7 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
    g.restore()
    for(const i of ls){
     const l=floors[i],h=z(i)
-    g.save();g.shadowColor='#20364b55';g.shadowBlur=24;g.shadowOffsetY=14
+    g.save();g.shadowColor=night?'#0009':'#20364b55';g.shadowBlur=24;g.shadowOffsetY=14
     l.base.forEach(p=>shape(p.map(v=>map(v,h-.8)),'#889eae'));g.restore()
     l.base.forEach(p=>solid(p,h-.65,.65,'#d4dfe5','#90a5b6','#627e91'))
     for(const r of l.rooms){
@@ -152,15 +153,15 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
   const side=x>260?-1:1,tx=x+side*44,ty=Math.max(50,Math.min(286,y-34))
   c.save();c.strokeStyle=color;c.lineWidth=1.5
   c.beginPath();c.moveTo(x,y);c.lineTo(tx,ty);c.stroke()
-  c.fillStyle='#16374c';c.beginPath();c.roundRect(tx-25,ty-11,50,23,6);c.fill()
+  c.fillStyle='#16374c';c.beginPath();c.roundRect(tx-25,ty-11,50,23,6);c.fill();if(night){c.lineWidth=1;c.strokeStyle='#8fb3c4';c.stroke()}
   c.font='bold 14px system-ui';c.textAlign='center';c.fillStyle='#fff';c.fillText('R'+selected.id,tx,ty+5);c.restore()
   const info=air?val.toFixed(1)+' µg/m³':val==null?text('미상','Unknown','不明'):text(val+'명 추정','Est. '+val+(val===1?' person':' people'),'推定'+val+'人')
   const floor=air?'':state.label.split(' · ').pop().replace(/[^0-9]/g,'')
   const scenario=text('모의 '+floor+'층','Sim. '+floor+'F','仮想'+floor+'階')
   const label=air?state.t+text('분',' min','分')+' · PM₂.₅':scenario+'  ·  '+state.label.split(' · ')[0]
-  c.fillStyle='#f5f9faf5';c.fillRect(0,0,520,33)
-  c.font='bold 16px system-ui';c.fillStyle='#173c50';c.fillText(air?'TalTech  /  '+roomFloor+'  R'+selected.id:text('예시 도면','Sample plan','見本の図面')+'  ·  R'+selected.id,12,22,178)
-  c.fillStyle=color;c.textAlign='right';c.fillText(label+'   '+info,505,22,300);c.textAlign='left'
+  c.fillStyle=night?'#16303df5':'#f5f9faf5';c.fillRect(0,0,520,33)
+  c.font='bold 16px system-ui';c.fillStyle=ink;c.fillText(air?'TalTech  /  '+roomFloor+'  R'+selected.id:text('예시 도면','Sample plan','見本の図面')+'  ·  R'+selected.id,12,22,178)
+  c.fillStyle=!night?color:val==null?'#c3d0d8':'#6fdcc9';c.textAlign='right';c.fillText(label+'   '+info,505,22,300);c.textAlign='left'
   if(!air){
    // Written at the size of the page text, whatever the width of the drawing.
    const size=Math.min(20,13*520/(canvas.clientWidth||520))
@@ -168,7 +169,7 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
    let at=12
    for(const [paint,name] of [['#087a72',text('인원 추정 (점 1개 = 1명)','Estimated (1 dot = 1 person)','推定あり（点1つ＝1人）')],['#6a7788',text('인원 미상','Unknown','人数不明')]]){
     c.fillStyle=paint;c.fillRect(at,295-size*.8,size*.8,size*.8)
-    c.fillStyle='#173c50';c.fillText(name,at+size*1.1,295)
+    c.fillStyle=ink;c.fillText(name,at+size*1.1,295)
     at+=size*2.4+c.measureText(name).width
    }
   }
