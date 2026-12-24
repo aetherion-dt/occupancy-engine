@@ -27,12 +27,13 @@ body{overflow-wrap:anywhere}
 #story .st-nav #stHint{min-height:3em;display:flex;align-items:center;font-size:14px;line-height:1.5}
 #story .bimTools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #story .bimTools :is(button,select){font-size:13px;min-height:40px;white-space:nowrap;text-overflow:ellipsis}
+#story .bimTools select{height:40px}
 
 #rule{border-top:1px solid #879aaa60;margin-top:10px;padding-top:10px;color:var(--ink)}
 #rule .line{gap:6px 12px;min-height:42px}
 #rule h2{margin:0}
 #story #rule label{display:flex;align-items:center;gap:8px;min-height:40px;font-size:14px;color:inherit;cursor:pointer}
-#story #rule select{min-height:40px;font-size:14px}
+#story #rule select{height:40px;min-height:40px;font-size:14px}
 #ruleResult{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 #ruleResult>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:8px 12px;border-radius:10px;background:var(--soft);line-height:1.35}
 #ruleResult span{font-size:14px;font-weight:650}

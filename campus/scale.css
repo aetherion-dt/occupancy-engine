@@ -1,5 +1,6 @@
 #lede{min-height:3em}
 #filters{display:grid;grid-template-columns:minmax(110px,180px) minmax(0,1fr) auto;gap:8px;margin:0 0 12px}
+#building{height:44px}
 #filters input{font:inherit;min-width:0;min-height:44px;padding:6px 12px;border:1px solid #9aaec0;border-radius:8px;color:var(--ink);background:var(--pane)}
 #field{display:grid;grid-template:'map result' auto 'priority result' 1fr/minmax(0,.8fr) minmax(0,1.2fr);gap:20px;align-items:start}
 #map{grid-area:map}#result{grid-area:result}#priority{grid-area:priority}
