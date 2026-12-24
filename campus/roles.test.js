@@ -62,3 +62,5 @@ assert.match(page('roles.css'),/#levels \.due\{/)
 // The clock bar keeps the bottom edge when a role fills less than one screen.
 assert.match(page('roles.css'),/body\{display:flex;flex-direction:column;min-height:100dvh\}/)
 assert.match(page('roles.css'),/#controls\{margin-top:auto;position:sticky/)
+// A control reached with the keyboard stops above that bar, on both pages that share it.
+assert.match(page('roles.css'),/body>:not\(#controls\) :is\([^)]*\[tabindex\]\)\{scroll-margin-bottom:calc\(88px/)
