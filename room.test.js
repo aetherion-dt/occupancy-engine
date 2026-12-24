@@ -301,3 +301,7 @@ const waiting=days.filter((r,k)=>usual.actions[k]&&r.observed===0&&!usual.held.i
 assert.deepEqual(waiting.map(r=>[r.time,r.predicted]),[['14:10:11',0],['19:52:16',0]])
 const view=require('node:fs').readFileSync(require('node:path').join(__dirname,'room-view.js'),'utf8')
 assert.ok(view.indexOf('r.predicted===0?')>0&&view.indexOf('r.predicted===0?')<view.indexOf('추정이 사람이 있다고 봐서'))
+// The sentence under the numbers has room for two lines wherever one of them needs two.
+const css=require('node:fs').readFileSync(require('node:path').join(__dirname,'room.css'),'utf8')
+for(const width of ['max-width:699px','min-width:1080px'])assert(css.includes(`@media(${width}){:is(:lang(en),:lang(ja))>* #insight{min-height:3.1em}}`),width)
+assert(css.includes('@media(max-width:419px){#insight,#signals{min-height:3.1em}}'))

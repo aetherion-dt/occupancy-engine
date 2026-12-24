@@ -241,7 +241,7 @@ try{
   const info=$('insight')
   info.dataset.risk=['dark','waste'].includes(kind)
   info.textContent=gap?tr(`직전 기록과 ${gaps[i]}초 떨어져 있습니다. 그 사이는 알 수 없습니다.`,`${gaps[i]} s since the previous reading. The time in between is unknown.`,`直前の記録から${gaps[i]}秒空いています。その間は分かりません。`):
-   kind==='waste'?lamp.held.includes(i)?tr('방은 비었지만 끄기 전 기다리는 중입니다.','The room is empty and the switch-off delay is still running.','部屋は無人ですが、消灯の猶予中です。'):r.predicted===0?tr('추정도 0명이 됐지만 연속 확인이 끝나지 않아 아직 켜져 있습니다.','The estimate is zero too, but the rule still waits for more zeros in a row, so the lights stay on.','推定も0人になりましたが、連続確認が終わっていないため、まだ点灯しています。'):
+   kind==='waste'?lamp.held.includes(i)?tr('방은 비었지만 끄기 전 기다리는 중입니다.','The room is empty and the switch-off delay is still running.','部屋は無人ですが、消灯の猶予中です。'):r.predicted===0?tr('추정도 0명이 됐지만 연속 확인이 끝나지 않아 아직 켜져 있습니다.','The estimate is zero too, but the rule needs more zeros in a row to switch off.','推定も0人になりましたが、連続確認が終わっていないため、まだ点灯しています。'):
     tr('기록은 0명인데 추정이 사람이 있다고 봐서 켜져 있습니다.','The record says zero, but the estimate still sees someone, so the lights are on.','記録は0人ですが、推定が在室とみなしているため点灯しています。'):
    kind==='dark'?tr('사람이 들어왔지만 아직 재실로 확인되지 않아 꺼져 있습니다.','Someone is inside, but the rule has not confirmed it yet, so the lights are off.','人が入りましたが、まだ在室と確認されていないため消灯しています。'):
    d?tr('인원수는 다르지만 조명은 맞게 켜져 있습니다.','The count is off, but the lights are right.','人数は違いますが、照明の状態は合っています。'):

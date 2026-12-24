@@ -62,6 +62,7 @@ html[data-theme=dark] #ruleBar input:checked+span{background:#7be0ca;color:#0c2a
 #metrics b{font-size:18px}
 #metrics [data-kind=dark] b{color:var(--wrong)}
 #metrics [data-kind=waste] b{color:var(--waste)}
+/* Room for the longest sentence at each width, so that the chart below stays in place. */
 #insight{margin:4px 0 6px;min-height:1.55em;font-size:14px;font-weight:600}
 #insight[data-risk=true]{color:var(--gap)}
 #plot{display:block;width:100%;height:142px;border-radius:10px;background:var(--soft);cursor:crosshair}
@@ -71,6 +72,9 @@ html[data-theme=dark] #ruleBar input:checked+span{background:#7be0ca;color:#0c2a
 #replay nav>*{min-width:0;padding:6px 4px}
 #play,#followPlay{border:0;background:#00675f;color:#fff;font-weight:650}
 #signals{font-size:13px;color:var(--sub)}
+@media(max-width:699px){:is(:lang(en),:lang(ja))>* #insight{min-height:3.1em}}
+@media(min-width:1080px){:is(:lang(en),:lang(ja))>* #insight{min-height:3.1em}}
+@media(max-width:419px){#insight,#signals{min-height:3.1em}}
 
 #study{min-width:0}
 #study table{width:100%;border-collapse:collapse;text-align:right;margin:8px 0;font-size:14px}
