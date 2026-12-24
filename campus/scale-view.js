@@ -207,7 +207,7 @@ el('more').textContent=tr('6개 층 더 보기','Show 6 more','さらに6フロ�
 el('more').onclick=()=>{const i=limit;limit+=6;drawList();el('list').children[i]?.focus()}
 document.querySelector('.keyline').innerHTML=[['one',tr('추정 가능','Estimated','推定可')],['part',tr('일부 신호 누락','Signal missing','一部欠測')],['gap',tr('인원 미상','Unknown','人数不明')],['seen',tr('현장 입력','Entered','現地入力')]].map(([kind,text])=>`<span class="${kind}">${text}</span>`).join('')
 
-el('search').placeholder=tr('층 검색 · C48','Floor · C48','階を検索 · C48')
+el('search').placeholder=tr('층 검색 · C48','Floor · C48','階 · C48')
 el('search').setAttribute('aria-label',tr('층 검색','Search floors','階を検索'))
 el('search').oninput=el('building').onchange=()=>{stop();chosen=null;limit=6;render()}
 el('filters').onsubmit=e=>{e.preventDefault();if(rows.length)choose(rows[position].key)}

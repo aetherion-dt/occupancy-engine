@@ -72,7 +72,9 @@ html[data-theme=dark] .range{background:#2e4757}
 }
 @media(max-width:760px){
  #lede{min-height:4.5em}
- #filters{grid-template-columns:110px minmax(0,1fr) auto}
+ #filters{grid-template-columns:max-content minmax(0,1fr) auto}
+ #filters input{padding-inline:9px}
+ #filters select{padding-inline:8px}
  #map{padding:8px}
  #result{padding:8px 12px 12px}
  #zones{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -81,3 +83,4 @@ html[data-theme=dark] :is(#_ #_,#zones span){color:var(--sub)}
 html[data-theme=dark] :is(#_ #_,#zones .bad){background-color:var(--gapSoft)}
 html[data-theme=dark] :is(#_ #_,#list b){color:var(--ink)}
 html[data-theme=dark] :is(#_ #_,#series){background-color:transparent}
+@media(max-width:360px){#filters{gap:6px}#filters button{padding-inline:8px}#filters input{padding-inline:7px 0}}
