@@ -102,6 +102,17 @@ const campus=(()=>{
    }
    return history.get(slot)
  }
- return {generate,aggregate,zones,buildings,totals,present,diagnose,reconcile}
+ // Entries survive a reload or a visit to another page as plain text. Anything unreadable starts empty.
+ function pack({t,chosen,entered,marks}){
+   return JSON.stringify({t,chosen,entered:[...entered].filter(([,zones])=>zones.size).map(([key,zones])=>[key,[...zones]]),marks:[...marks]})
+ }
+ function unpack(text){
+   try{
+     const {t,chosen,entered,marks}=JSON.parse(text)
+     if(!Number.isInteger(t)||t<0||t>47)throw Error()
+     return {t,chosen:typeof chosen==='string'?chosen:null,entered:new Map(entered.map(([key,zones])=>[key,new Map(zones)])),marks:new Set(marks)}
+   }catch{return {t:null,chosen:null,entered:new Map(),marks:new Set()}}
+ }
+ return {generate,aggregate,zones,buildings,totals,present,diagnose,reconcile,pack,unpack}
 })()
 if(typeof module!=='undefined')module.exports=campus

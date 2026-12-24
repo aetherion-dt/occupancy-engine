@@ -30,9 +30,15 @@ function issue(text){
  return sources[source]+' '+faults[rest.join(' ')]
 }
 
-let t=moment.read(location.search).t
-let snapshot,rows=[],chosen=null,limit=6,position=0,timer=null
-const entered=new Map(),marks=new Set(),days=[]
+// Entries, marks and the place reached stay in this tab, so a change of language or page does not lose them.
+const DAY='occupancy-scale'
+let saved=null
+try{saved=sessionStorage.getItem(DAY)}catch{}
+const kept=campus.unpack(saved),{entered,marks}=kept
+const keep=()=>{try{sessionStorage.setItem(DAY,campus.pack({t,chosen,entered,marks}))}catch{}}
+let t=query.has('at')?moment.read(location.search).t:kept.t??moment.start.t
+let snapshot,rows=[],chosen=kept.chosen,limit=6,position=0,timer=null
+const days=[]
 const slotKey=f=>f.key+'/'+t
 const entries=f=>{if(!entered.has(slotKey(f)))entered.set(slotKey(f),new Map());return entered.get(slotKey(f))}
 const settled=f=>f.unknown>0&&campus.reconcile(f,entries(f)).left===0
@@ -73,6 +79,7 @@ function refresh(){
  render()
 }
 function render(){
+ keep()
  const q=el('search').value.trim().toUpperCase().replace(/[-\s]0?/,'')
  rows=snapshot.floors.filter(f=>(!el('building').value||f.building===el('building').value)&&(!q||f.key===q||String(f.floor)===q||f.building===q))
  position=Math.max(0,rows.findIndex(f=>f.key===chosen))
@@ -139,7 +146,7 @@ function drawFloor(f){
    const ok=n<=+input.dataset.max
    input.setAttribute('aria-invalid',String(input.value!==''&&!ok))
    if(ok)saved.set(input.dataset.zone,n);else saved.delete(input.dataset.zone)
-   tally();drawMap();drawList()
+   keep();tally();drawMap();drawList()
   }
   // Enter moves on, so a whole floor can be typed without touching the mouse.
   input.onkeydown=e=>{
@@ -167,7 +174,7 @@ function drawFloor(f){
   name()
   mark.onclick=()=>{
    if(!marks.delete(slotKey(f)))marks.add(slotKey(f))
-   name();drawList()
+   keep();name();drawList()
   }
  }
  compareBLE(f)

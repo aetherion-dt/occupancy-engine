@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const {zones,generate,aggregate,present,diagnose,reconcile}=require('./scale')
+const {zones,generate,aggregate,present,diagnose,reconcile,pack,unpack}=require('./scale')
 assert.equal(new Set(zones.map(z=>z.id)).size,1800)
 const times=[]
 let count=0
@@ -54,3 +54,10 @@ for(const f of noon.floors){
 }
 times.sort((a,b)=>a-b)
 console.log({count,p50:times[23],p95:times[45]})
+
+// Entries, marks, time and floor come back after a reload. Damaged text starts an empty day.
+const typed={t:30,chosen:'C40',entered:new Map([['C2/17',new Map([['C-2-1',7],['C-2-2',0]])],['A1/3',new Map()]]),marks:new Set(['C2/17'])}
+const back=unpack(pack(typed))
+assert.deepEqual([back.t,back.chosen,[...back.marks]],[30,'C40',['C2/17']])
+assert.deepEqual([...back.entered],[['C2/17',new Map([['C-2-1',7],['C-2-2',0]])]])
+for(const bad of [null,'','{}','[1]','{"t":99,"entered":[],"marks":[]}','{"t":3}'])assert.deepEqual(unpack(bad),{t:null,chosen:null,entered:new Map(),marks:new Set()})
