@@ -85,8 +85,13 @@ html[data-theme=dark] #ruleBar input:checked+span{background:#7be0ca;color:#0c2a
 #rankLinks small{flex-basis:100%}
 button[aria-current=true]{border-color:var(--trace);box-shadow:inset 4px 0 var(--trace)}
 #eventList .fold{margin:0}
-.bucket{display:grid;grid-template-columns:50px minmax(0,1fr) 50px 42px 40px 50px;align-items:center;gap:0 4px;width:100%;padding:6px 4px;border:0;border-bottom:1px solid var(--edge);border-radius:0;background:transparent;font-size:14px;text-align:right}
-div.bucket{font-size:13px;color:var(--sub);min-height:32px}
+.bucket{display:grid;grid-template-columns:60px minmax(0,1fr) 50px 50px 44px 58px;overflow-wrap:normal;align-items:center;gap:0 4px;width:100%;padding:6px 4px;border:0;border-bottom:1px solid var(--edge);border-radius:0;background:transparent;font-size:14px;text-align:right}
+div.bucket{font-size:12px;color:var(--sub);min-height:32px}
+@media(max-width:359px){
+ .bucket{grid-template-columns:53px minmax(0,1fr) 46px 47px 40px 54px;gap:0 2px;font-size:13px}
+ .fold .bucket{grid-template-columns:40px minmax(0,1fr) 48px 48px 34px 50px}
+ #stamp{font-size:18px;white-space:nowrap}
+}
 .bucket span:first-child{text-align:left}
 .track{display:flex;height:14px;background:var(--soft)}
 .track i{background:var(--gap)}
