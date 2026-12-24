@@ -1,632 +1,125 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>실측 기록 재생 · Aetherion</title>
-<style>
-*{box-sizing:border-box}body{margin:auto;max-width:980px;padding:3vw;color:#16334c;background:#fafbf9;font:16px/1.55 system-ui;font-variant-numeric:tabular-nums;word-break:keep-all}
-header,nav,.line{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-header{border-bottom:3px solid;padding-bottom:12px;font-weight:700}h1{font-size:clamp(24px,4vw,36px);margin:18px 0 4px}
-a{color:#14518a}p,small{color:#425969}p{margin:8px 0}small{font-size:14px}
-#metrics{display:grid;grid-template-columns:repeat(3,1fr);padding:16px 0;border-block:1px solid #c1cdd7;margin:14px 0}
-strong{font-size:clamp(24px,4vw,36px);display:block}
-.blue{color:#095a9e}.amber{color:#964400}
-canvas{width:100%;height:170px;display:block}
-input{width:100%;accent-color:#095a9e;height:36px;margin:0}
-button,select{border:1px solid #9caec0;background:white;color:inherit;border-radius:5px;min-height:48px;padding:6px 12px;font:inherit;cursor:pointer}
-#play{background:#154f84;color:white;min-width:90px}
-footer{border-top:1px solid #b0c0cf;margin-top:18px;padding-top:12px}
-:focus-visible{outline:3px solid #b85d00}
-@media(max-width:520px){body{padding:14px;font-size:15px}canvas{height:130px}button,select{padding:5px 7px}#metrics{padding:8px 0}nav{justify-content:start}}
-#analysis{margin-top:18px;border-top:2px solid #16334c}
-h2{font-size:20px;margin:14px 0 6px}
-.bucket{display:grid;grid-template-columns:55px 1fr 40px 40px 40px 55px;align-items:center;text-align:right;width:100%;padding:6px 4px;font-size:14px;border:0;border-bottom:1px solid #cedbe5;border-radius:0}
-.bucket span:first-child{text-align:left}
-.bucket:hover,.bucket:focus-visible{background:#e6f0fa}
-.track{height:14px;display:flex;background:#e6ebef}
-.track i{background:#ad510b}.track b{background:repeating-linear-gradient(130deg,#185b93 0 3px,#79acd4 3px 5px)}
-summary{cursor:pointer;padding:12px 0;color:#14518a}
-@media(max-width:380px){.bucket{grid-template-columns:44px 1fr 34px 33px 33px 44px;font-size:13px}}
-#events{border-top:2px solid #16334c;margin-top:16px}
-#events table{width:100%;border-collapse:collapse;text-align:right;margin:12px 0}
-#events th,#events td{padding:9px 2px;border-bottom:1px solid #ccd7df}
-#events th:first-child{text-align:left}
-#events thead{background:#e7eff6}
-#eventList button{display:block;width:100%;text-align:left;margin:5px 0}
-@media(max-width:500px){#events table{font-size:13px}}
-#eventList summary{min-height:48px;border-bottom:1px solid #cad7df;font-weight:600}
-#eventList details[open]{background:#eef4fa;padding:0 10px 10px}
-#eventList tr.focus{background:#ffebce;font-weight:700}
-#eventList .explain{color:#783c05}
-#eventList details{scroll-margin-top:8px}
-@media(max-width:500px){#eventList summary{font-size:14px}#eventList p{font-size:14px}}
-#cost{border-top:2px solid #16334c;margin-top:18px}
-#cost table{width:100%;text-align:right;border-collapse:collapse;margin:12px 0;font-size:15px}
-#cost th,#cost td{padding:10px 1px;border-bottom:1px solid #cbd6df}
-#cost th:first-child{text-align:left}
-#cost td:last-child{font-weight:bold;color:#095a9e}
-#probe{margin:12px 0;border-block:1px solid #c1cdd7;padding:10px 0}
-#probe summary{cursor:pointer;min-height:44px;color:#15558a;font-weight:bold;padding:10px 0}
-#probe button:disabled{opacity:.6;cursor:default}
-#probeResult{font-weight:600}
-#runs button{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;width:100%;margin:6px 0;text-align:left}
-#runs button span{font-variant-numeric:tabular-nums}
-#gapPlan table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}
-#gapPlan th,#gapPlan td{padding:10px 2px;border-bottom:1px solid #c1cdd7}
-#gapPlan th:first-child{text-align:left}
-#gapCases{margin:10px 0;justify-content:flex-start}
-#timeline{border-block:1px solid #c1cdd7;margin:10px 0;padding:10px 0}
-#timeline table{width:100%;border-collapse:collapse;text-align:center;margin:8px 0;font-size:15px}
-#timeline th,#timeline td{padding:4px 1px}
-#timeline tr[aria-current=true]{background:#e2effa;outline:2px solid #14518a}
-#timeline .different{background:#ffe3bc;color:#773600;font-weight:bold}
-#timeline .gap{border-top:2px dashed #8d5200}
-#timeline button:disabled{opacity:.5;cursor:default}
-@media(max-width:420px){#timeline table{font-size:13px}}
-#priorityChanges button{width:100%;text-align:left;margin:3px 0;min-height:48px}
-#priorityChanges button[aria-current=true]{background:#e2effa;border-color:#14518a}
-#lighting{border-top:2px solid #16334c;margin-top:15px}
-#lighting table{width:100%;text-align:right;border-collapse:collapse;margin:12px 0;font-size:14px}
-#lighting th,#lighting td{padding:8px 2px;border-bottom:1px solid #cad7df}
-#lighting th:first-child{text-align:left}
-#lighting tr:has([aria-pressed=true]){background:#e2effa}
-#lighting button:disabled{opacity:.55}
-#lampState{color:#154f84;font-weight:600}
-#rankLinks button{width:100%;text-align:left;margin:4px 0;line-height:1.6}
-#rankLinks small{display:block}
-
-#viewer{overflow-wrap:anywhere}
-#metrics{padding:8px 0;margin:9px 0;border-bottom:0}
-#metrics strong{line-height:1.25}
-#insight{border-left:4px solid #087365;background:#e7f4ef;color:#124d47;padding:7px 12px;margin:5px 0;font-size:15px;font-weight:600}
-#insight[data-risk=true]{background:#fff0d8;color:#804000;border-color:#af570b}
-#signals{font-size:13px;margin:4px 0}
-#lampState{font-size:14px;margin:3px 0}
-#plot{margin-top:6px;background:#f2f6fa;border-radius:9px;cursor:crosshair}
-#windowInfo{font-size:13px;color:#405668;display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 10px}
-#shortcuts{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-#shortcuts button,#backReplay{min-height:44px;padding:5px 9px;font-size:14px;flex:auto;border-radius:9px;color:#154e76;border-color:#adc4d5}
-#shortcuts button[aria-current=true]{background:#dcecfb;border-color:#175d97}
-#shortcuts button:disabled{opacity:.5}
-#lighting{scroll-margin-top:8px}
-#metrics{scroll-margin-top:8px}
-#plotKey{font-size:13px}
-#plotKey b{color:#924400}
-#plotKey i{color:#145a9e;font-style:normal}
-#plotKey span{color:#526173}
-#policyExplain{font-size:14px}
-@media(max-width:560px){
- h1{font-size:20px;line-height:1.3;margin:10px 0 4px}
- #status,#metrics,#stamp,#position{font-size:13px}
- #metrics strong{font-size:24px}
- #insight{font-size:14px}
- #shortcuts,nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
- nav{grid-template-columns:repeat(4,minmax(0,1fr))}
- nav button,nav select,#play{min-width:0;font-size:13px;padding:4px 2px}
- #shortcuts button{font-size:13px;padding:3px}
- #plot{height:122px}
- #lighting table{table-layout:fixed;font-size:12px}
- #lighting td,#lighting th{overflow-wrap:anywhere;word-break:normal}
-}
-</style>
-<header>AETHERION <a href="index.html">합성 데모로 돌아가기</a></header>
-<h1>한 방의 재실 인원은 어떻게 바뀌었을까?</h1>
-<div id="status" role="status">공개 실측 저장본 연결 중</div>
+<link rel="stylesheet" href="sections.css"><link rel="stylesheet" href="room.css">
+<header class="pageTitle">AETHERION <a href="index.html" data-en="Back to the five-floor demo" data-ja="5フロアのデモに戻る">5개 층 데모로 돌아가기</a></header>
+<h1 class="pageTitle" data-en="Would sensor-based lighting leave someone in the dark?" data-ja="センサーで照明を動かすと、人がいるのに消えることはある？">센서로 조명을 켜고 끄면 사람이 어둠 속에 남을까?</h1>
+<div id="status" role="status" translate="no"></div>
 <main hidden id="viewer">
-<div id="metrics"><div>기록 인원<strong id="actual"></strong></div><div class="blue">조도 기반 추정<strong id="estimate"></strong></div><div class="amber">추정 − 기록<strong id="delta"></strong></div></div>
-<div class="line"><b id="stamp"></b><small id="position"></small></div>
-<div id="insight" translate="no"></div><p id="lampState"></p>
-<div id="shortcuts" translate="no"><button id="example"></button><button id="lightJump"></button><button id="gapJump"></button><button id="toPolicy"></button></div>
-<canvas id="plot" role="img" aria-label="선택 시각 전후의 기록 인원과 추정 인원"></canvas>
-<div id="windowInfo" translate="no"><b id="from"></b><span id="windowStats"></span></div>
-<div id="plotKey" translate="no"></div>
-<input id="seek" type="range" min="0" aria-label="기록 순서">
-<nav><button id="play">재생</button><button id="step">한 건씩</button><button id="diff">다음 오차</button>
-<select id="speed" aria-label="초당 재생 건수"><option value="1">1건/초</option><option value="5" selected>5건/초</option><option value="20">20건/초</option></select></nav><p id="signals"></p>
-<section id="timeline"><div class="line"><b>재실 상태 전환</b><small id="differenceCount"></small></div>
-<table aria-label="선택 시각 전후의 재실 여부"><thead><tr><th>시각</th><th>기록</th><th>즉시</th><th>2회 연속</th><th>3회 연속</th></tr></thead><tbody id="stateRows"></tbody></table>
-<div class="line"><button id="previousState">← 이전 판정 차이</button><button id="nextState">다음 판정 차이 →</button></div>
-<small>파란 테두리는 현재 시각, 주황 칸은 기록과 다른 판정, 점선은 60초 초과 공백입니다. 버튼은 세 방식의 결과가 서로 다른 표본으로 이동합니다. 0명 추정은 공실을 보장하지 않습니다.</small></section>
-<section><h2>우선 확인할 인원 변화</h2>
-<p id="changeSummary"></p><div id="priorityChanges"></div>
-<small>기록 인원이 바뀐 두 표본의 증감을 비교합니다. 추정이 먼저 변한 경우도 포함하므로 미감지로 단정할 수 없습니다. 60초 초과 공백이나 추정 누락은 비교를 보류합니다.</small></section>
-<p id="score"></p>
-<section id="lighting"><h2>소등을 기다리면 무엇이 달라질까?</h2>
-<button id="backReplay" translate="no"></button><p id="policyExplain" translate="no"></p><label>재실 판정 <select id="lampPolicy"><option value="1">즉시</option><option value="2">연속 2회</option><option value="3">연속 3회</option></select></label>
-<p id="lampBase"></p>
-<table><thead><tr><th>소등 유예</th><th>재실 중<br>소등 상태</th><th>부재 중<br>점등 상태</th><th>유예 중<br>점등</th><th>평가<br>제외</th></tr></thead><tbody id="lampRows"></tbody></table>
-<p id="lampNote" role="status"></p>
-<h3>점등 낭비와 이용자 불편 추정</h3>
+<section id="replay" translate="no">
+<div id="ruleBar"><fieldset id="lampPolicy"><legend></legend></fieldset><fieldset id="lampDelay"><legend></legend></fieldset></div>
+<div id="outcome"><button type="button" id="darkCase"></button><button type="button" id="litCase"></button></div>
+<div id="dayBox"><svg id="day" role="img"></svg><input id="seek" type="range" min="0"></div>
+<nav><button type="button" id="play"></button><button type="button" id="step"></button><button type="button" id="diff"></button><button type="button" id="gapJump"></button><select id="speed"><option value="1">1</option><option value="5" selected>5</option><option value="20">20</option></select></nav>
+<div id="dayKey" class="keys"></div>
+<div id="metrics"><time id="stamp"></time><div><small></small><b id="actual"></b></div><div class="blue"><small></small><b id="estimate"></b></div><div><small></small><b id="lamp"></b></div></div>
+<p id="insight"></p>
+<canvas id="plot" role="img"></canvas>
+<div id="windowInfo"><b id="from"></b><span id="windowStats"></span></div>
+<p id="signals"></p>
+</section>
+
+<div id="study" data-tabs="room" data-ko="하루 기록 분석" data-en="Analysis of the day" data-ja="1日の記録の分析">
+<section id="lighting" data-ko="소등 기준" data-en="Switch-off" data-ja="消灯条件">
+<h2>소등을 기다리면 무엇이 달라질까?</h2>
 <label>방 전체 점등 전력 가정 <select id="watts"><option value="50">50 W</option><option value="100" selected>100 W</option><option value="200">200 W</option></select></label>
-<table><thead><tr><th>유예</th><th>부재 점등<br>분:초</th><th>부재 전력량<br>Wh</th><th>재실 소등<br>분:초</th><th>노출<br>인·분</th></tr></thead><tbody id="lightImpact"></tbody></table>
-<p id="impactNote" role="status"></p>
-<h3>시간대별 재실 판정과 점등 낭비</h3>
+<div translate="no"><table id="lampTable"><thead></thead><tbody id="lampRows"></tbody></table>
+<div class="line"><p id="lampNote" role="status"></p><button type="button" id="offCase"></button></div></div>
+<details class="fold" id="hourly"><summary>시간대별 재실 판정과 점등 낭비</summary>
 <div id="hourPickers" class="line"></div>
 <p id="hourSettings" role="status"></p>
 <table><thead><tr><th>구간</th><th>오탐 / 미탐<br>표본 수</th><th>부재 점등<br>분:초</th><th>낭비 추정<br>Wh</th><th>재실 소등<br>분:초</th></tr></thead><tbody id="hourImpact"></tbody></table>
 <small>각 정시부터 다음 정시 전까지 비교합니다. 오탐은 빈 방을 재실로, 미탐은 재실을 빈 방으로 판정한 표본입니다. 부재 점등에는 소등 유예도 포함됩니다. 구간 버튼으로 첫 표본을 확인하세요.</small>
-<h3>시간대별 개선 우선순위</h3>
+<div id="hourCoverage"></div></details>
+<details class="fold" id="compare"><summary>시간대별 개선 우선순위</summary>
 <div class="line"><label>비교 기준 <select id="reference"><option value="3">3회 연속</option><option value="2">2회 연속</option><option value="1">즉시</option></select></label>
 <label>기준 유예 <select id="referenceDelay"><option>0</option><option>1</option><option selected>5</option><option>10</option></select>분</label></div>
-<h4>전체 기록 · 조명 정책 전후 비교</h4>
 <table><thead><tr><th>지표</th><th>기준</th><th>대안</th><th>증감</th></tr></thead><tbody id="pairedImpact"></tbody></table>
 <small id="pairedNote"></small>
 <p id="bounds" role="status"></p>
 <small>절감은 기준에서 대안을 뺀 값입니다. 미상 점등은 켜짐과 꺼짐을 모두 고려하며 60초 초과 공백은 두 정책의 차이가 양방향으로 최대 전력까지 날 수 있다고 가정합니다. 기록 시작부터 끝까지의 보수적 범위이며 신뢰구간은 아닙니다.</small>
 <p id="rankNote" role="status"></p>
 <div id="rankLinks"></div>
-<small>24개 시간대 중 부재 점등이 순감소한 구간을 예상 감소량 순으로 표시합니다. 동률은 이른 순입니다. 두 조건 모두 평가 가능한 시간만 사용하며 재실 중 새로 소등되는 시간이 있으면 순위에서 제외합니다. 오판과 유예는 원인별 순감소 시간이며 음수는 증가입니다. 버튼을 누르면 처음 차이가 난 절감 표본을 재생합니다. 실제 절감 실적은 아닙니다.</small>
-<details><summary>표본 수와 공백 확인</summary><div id="hourCoverage"></div></details>
-<small>앞 표본의 기록 인원과 모의 점등 상태가 다음 관측까지 유지된다고 가정합니다. 60초 초과 간격과 시작 상태 미상은 제외하며 마지막 표본은 연장하지 않습니다. 인·분은 소등 시간에 재실 인원을 곱한 값입니다. 전력량과 불편 정도를 직접 측정한 결과는 아닙니다.</small>
-<div class="line"><button id="darkCase">재실 중 소등 보기</button><button id="litCase">부재 중 점등 보기</button><button id="offCase">소등 시점 보기</button></div>
-<small>유예시간을 눌러 재생에 적용하세요. 표는 표본 수이며 유예 중 점등은 다른 열과 겹칠 수 있습니다. 소등 상태에는 입실 직후 점등 지연도 포함됩니다.</small>
-<details><summary>모의 조명 규칙과 한계</summary>초기 소등에서 재실 판정 시 점등합니다. 부재 판정부터 유예시간이 지난 첫 관측에 소등하며 재실 복귀 시 취소합니다. 미상은 동작을 보류하고 평가에서 제외합니다. 결측과 60초 초과 공백 뒤에는 유예시간을 다시 셉니다. 원본 조도값을 고정한 사후 비교로 조명 변경이 센서에 미치는 영향과 실제 전력량은 알 수 없습니다. 장치를 제어하지 않습니다.</details></section>
-<details id="probe"><summary>조도 센서 하나를 빼면 판정이 달라질까?</summary>
-<label>계산에서 제외할 센서 <select id="channel"><option value="0">조도 1</option><option value="1">조도 2</option><option value="2">조도 3</option><option value="3">조도 4</option></select></label>
-<label style="display:block;margin-top:8px">비교 시간대 <select id="probeHour"><option value="">하루 전체</option></select></label>
-<small>원본 시각 기준입니다. 시간대 선택은 아래 비교와 사례 이동에만 적용됩니다.</small>
-<p id="probeResult"></p><p id="impact" role="status"></p>
-<div class="line"><button id="fixedCase">다음 개선 사례</button><button id="newCase">다음 악화 사례</button></div>
-<p>오판 방향 전환 · 전후 모두 틀렸지만 기록 인원을 기준으로 오차의 방향이 바뀐 경우입니다.</p>
-<div class="line"><button id="toUnder"></button><button id="toOver"></button></div>
-<small>나머지 세 조도값으로 같은 기준과의 거리를 다시 계산합니다. 개선은 오판이 정답으로, 악화는 정답이 오판으로 바뀐 경우입니다. 이 비교만으로 센서 고장을 판단할 수 없습니다. 위 그래프는 네 센서를 모두 사용합니다.</small></details>
-<small>원본 시각 기준 · 시간대 미기재 · 약 30초 간격의 자료를 행 순서대로 재생합니다. 그래프 가로축은 관측 순서입니다. 실시간 연결이나 합성 보간은 없습니다.</small>
-<section id="counts"><h2>기록 인원별로 얼마나 틀렸을까?</h2>
+<small>24개 시간대 중 부재 점등이 순감소한 구간을 예상 감소량 순으로 표시합니다. 동률은 이른 순입니다. 두 조건 모두 평가 가능한 시간만 사용하며 재실 중 새로 소등되는 시간이 있으면 순위에서 제외합니다. 오판과 유예는 원인별 순감소 시간이며 음수는 증가입니다. 버튼을 누르면 처음 차이가 난 절감 표본을 재생합니다. 실제 절감 실적은 아닙니다.</small></details>
+<details class="fold"><summary>모의 조명 규칙과 한계</summary>
+<p>초기 소등에서 재실 판정 시 점등합니다. 부재 판정부터 유예시간이 지난 첫 관측에 소등하며 재실 복귀 시 취소합니다. 미상은 동작을 보류하고 평가에서 제외합니다. 결측과 60초 초과 공백 뒤에는 유예시간을 다시 셉니다. 원본 조도값을 고정한 사후 비교로 조명 변경이 센서에 미치는 영향과 실제 전력량은 알 수 없습니다. 장치를 제어하지 않습니다.</p>
+<p>앞 표본의 기록 인원과 모의 점등 상태가 다음 관측까지 유지된다고 가정합니다. 60초 초과 간격과 시작 상태 미상은 제외하며 마지막 표본은 연장하지 않습니다. 인·분은 소등 시간에 재실 인원을 곱한 값입니다. 전력량과 불편 정도를 직접 측정한 결과는 아닙니다.</p></details>
+</section>
+
+<section id="counts" data-ko="인원 오차" data-en="Count errors" data-ja="人数誤差">
+<h2>기록 인원별로 얼마나 틀렸을까?</h2>
 <p id="split"></p>
-<div class="bucket"><span>기록</span><span>오류율</span><span>표본</span><span>오류</span><span></span><span>오차</span></div>
+<div class="bucket"><span>기록</span><span></span><span>오류율</span><span>표본</span><span>오류</span><span>오차</span></div>
 <div id="byCount"></div>
-<small>오류율은 인원수가 다른 표본의 비율이며 오차는 평균 절대오차(명)입니다. 각 행을 누르면 첫 오류로, 오류가 없으면 첫 표본으로 이동합니다.</small></section>
-<section id="analysis"><h2>오류가 몰린 15분</h2>
-<p id="totals"></p><small>오류 건수가 많은 상위 3개 구간입니다. 시작 시각부터 15분씩 집계하며 동률은 이른 순입니다.</small>
-<div id="peaks"></div>
-<h2>같은 방향의 오판이 이어진 구간</h2>
-<p>기본 추정의 첫 오류부터 마지막 오류까지 관측된 길이가 긴 순서입니다. 정상 판정, 방향 전환, 결측 또는 60초 초과 공백에서 끊습니다. 한 건만 있으면 지속 시간은 알 수 없습니다.</p>
-<label>오판 방향 <select id="runFilter"><option value="0">전체</option><option value="-1">과소 추정</option><option value="1">과대 추정</option></select></label>
-<small>구간을 누르면 마지막 표본에서 직전 기록을 볼 수 있습니다.</small>
-<div id="runs"></div>
-<h2>몇 분 뒤에 점검하면 어떤 오류를 놓칠까?</h2>
-<p>위에서 선택한 방향의 오판을 기록 인원과 사후 대조합니다. 같은 구간에서 기준 시간에 도달한 첫 표본에 한 번만 표시합니다. 실제 경보는 발송하지 않습니다.</p>
-<label>연속 오판 기준 <select id="delayLimit"><option value="0">즉시</option><option value="5" selected>5분</option><option value="15">15분</option><option value="30">30분</option></select></label>
-<label style="display:block;margin-top:8px">하루 점검 한도 <select id="budget"><option value="Infinity">제한 없음</option><option value="1">1회</option><option value="2">2회</option><option value="3">3회</option><option value="4">4회</option></select></label>
-<p id="delaySummary" role="status"></p>
-<small>선택한 방향에서 기준 도달 순서로 한 번씩 배정합니다. 기준 도달 전 오류는 대기, 끝내 도달하지 않은 구간은 기준 미달입니다. 배정과 한도 초과는 도달 시점부터의 표본만 셉니다. 실제 해결 건수는 아닙니다.</small>
-<div id="delayLinks" class="line"></div>
-<h2>기록 공백을 다르게 보면 점검 배정도 바뀔까?</h2>
-<p>선택한 방향과 대기시간, 점검 한도를 그대로 적용합니다. 기본은 60초를 넘으면 끊고, 아래 가정은 90초까지 같은 방향의 오류를 이어 봅니다.</p>
-<div id="gapPlan" role="status"></div>
-<small>구간을 이으면 한 번의 점검에 묶이는 표본이 늘 수 있습니다. 관측 사이의 상태는 알 수 없으며 실제 오류가 줄었다는 뜻은 아닙니다. 아래 시각을 누르면 공백 직후로 이동합니다.</small>
-<div id="gapCases" class="line"></div>
+<small>오류율은 인원수가 다른 표본의 비율이며 오차는 평균 절대오차(명)입니다. 각 행을 누르면 첫 오류로, 오류가 없으면 첫 표본으로 이동합니다.</small>
+<p id="score"></p>
 <h2>시간대별 추정 오차</h2>
 <small>막대는 각 구간 표본 대비 <span class="amber">과대(주황)</span>와 <span class="blue">과소(파란 사선)</span> 비율입니다. 마지막 열은 평균 절대오차(명)입니다. 행을 누르면 첫 오류로 이동합니다. 오류가 없으면 첫 기록으로 이동합니다.</small>
-<div id="hours"></div><details><summary>오류가 없는 시간대 보기</summary><div id="quiet"></div></details></section>
-<section id="events"><h2>첫 입실과 마지막 퇴실 · 전환 비교</h2>
-<p>기록상 0명에서 재실로 바뀐 때가 입실, 반대가 퇴실입니다. 방 안에서 인원만 달라진 경우는 제외합니다.</p>
+<div id="hours"></div><details><summary>오류가 없는 시간대 보기</summary><div id="quiet"></div></details>
+<details class="fold" id="analysis"><summary>오류가 몰린 15분</summary>
+<p id="totals"></p><small>오류 건수가 많은 상위 3개 구간입니다. 시작 시각부터 15분씩 집계하며 동률은 이른 순입니다.</small>
+<div id="peaks"></div></details>
+<details class="fold" id="changes"><summary>우선 확인할 인원 변화</summary>
+<p id="changeSummary"></p><div id="priorityChanges"></div>
+<small>기록 인원이 바뀐 두 표본의 증감을 비교합니다. 추정이 먼저 변한 경우도 포함하므로 미감지로 단정할 수 없습니다. 60초 초과 공백이나 추정 누락은 비교를 보류합니다.</small></details>
+<details class="fold" id="probe"><summary>조도 센서 하나를 빼면 판정이 달라질까?</summary>
+<div class="line"><label>계산에서 제외할 센서 <select id="channel"><option value="0">조도 1</option><option value="1">조도 2</option><option value="2">조도 3</option><option value="3">조도 4</option></select></label>
+<label>비교 시간대 <select id="probeHour"><option value="">하루 전체</option></select></label></div>
+<p id="probeResult"></p><p id="impact" role="status"></p>
+<div class="pair"><button type="button" id="fixedCase">다음 개선 사례</button><button type="button" id="newCase">다음 악화 사례</button></div>
+<p>오판 방향 전환 · 전후 모두 틀렸지만 기록 인원을 기준으로 오차의 방향이 바뀐 경우입니다.</p>
+<div class="pair"><button type="button" id="toUnder"></button><button type="button" id="toOver"></button></div>
+<small>나머지 세 조도값으로 같은 기준과의 거리를 다시 계산합니다. 개선은 오판이 정답으로, 악화는 정답이 오판으로 바뀐 경우입니다. 이 비교만으로 센서 고장을 판단할 수 없습니다. 위 그래프는 네 센서를 모두 사용합니다.</small></details>
+</section>
+
+<section id="events" data-ko="입실·퇴실" data-en="Arrivals" data-ja="入退室">
+<h2>첫 입실과 마지막 퇴실 · 전환 비교</h2>
 <label>선행 감지 허용 <select id="lead"><option value="0">없음</option><option value="30">30초까지</option></select></label>
 <table><thead><tr><th>확인 방식</th><th>입실 평균</th><th>퇴실 평균</th><th>미감지</th><th>허위 전환</th></tr></thead><tbody id="eventRows"></tbody></table>
-<small>같은 방향의 첫 전환을 기록 후 120초까지 한 번만 연결합니다. 다음 기록 전환부터는 제외합니다. 평균은 연결된 건만 계산하며 음수는 선행입니다. 연결되지 않은 추정은 허위 전환으로 집계합니다.</small>
 <p id="eventNote" role="status"></p>
 <label>상세 보기 <select id="confirm"><option value="1">즉시</option><option value="2">연속 2회</option><option value="3">연속 3회</option></select></label>
-<div id="eventList"></div><small>행을 펼쳐 직전 표본부터 판정 구간까지 확인하세요. 기록 간격이 60초를 넘으면 공백으로 표시합니다. 간격만으로 센서 장애를 확정하지 않습니다. 위 재생 그래프는 원래의 즉시 추정값을 유지합니다.</small></section>
-<section id="cost"><h2>확인을 기다리는 동안의 오판 비용</h2>
+<div id="eventList"></div>
+<small>기록상 0명에서 재실로 바뀐 때가 입실, 반대가 퇴실입니다. 같은 방향의 첫 전환을 기록 후 120초까지 한 번만 연결합니다. 다음 기록 전환부터는 제외합니다. 평균은 연결된 건만 계산하며 음수는 선행입니다. 연결되지 않은 추정은 허위 전환으로 집계합니다.</small>
+<section id="timeline"><div class="line"><h2>재실 상태 전환</h2><small id="differenceCount"></small></div>
+<table aria-label="선택 시각 전후의 재실 여부"><thead><tr><th>시각</th><th>기록</th><th>즉시</th><th>2회 연속</th><th>3회 연속</th></tr></thead><tbody id="stateRows"></tbody></table>
+<div class="pair"><button type="button" id="previousState">← 이전 판정 차이</button><button type="button" id="nextState">다음 판정 차이 →</button></div>
+<small>파란 테두리는 현재 시각, 주황 칸은 기록과 다른 판정, 점선은 60초 초과 공백입니다. 버튼은 세 방식의 결과가 서로 다른 표본으로 이동합니다. 0명 추정은 공실을 보장하지 않습니다.</small></section>
+<details class="fold" id="cost"><summary>확인을 기다리는 동안의 오판 비용</summary>
 <p>빈 방을 재실로 본 오탐과 사람이 있는데 빈 방으로 본 미탐에 각각 표본당 가중치를 적용합니다.</p>
 <div class="line"><label>오탐 <select id="fpCost"><option value="1">1점</option><option value="5">5점</option><option value="10">10점</option></select></label>
 <label>미탐 <select id="fnCost"><option value="1">1점</option><option value="5">5점</option><option value="10">10점</option></select></label>
-<button id="resetCost">동일 가중치</button></div>
+<button type="button" id="resetCost">동일 가중치</button></div>
 <table><thead><tr><th>확인 방식</th><th>오탐</th><th>미탐</th><th>제외</th><th>합계</th></tr></thead><tbody id="costRows"></tbody></table>
 <p id="costNote" role="status"></p>
-<small>연속 확인 중에는 직전 상태를 유지합니다. 결측 또는 60초 초과 공백은 연속 횟수를 초기화합니다. 복구 후 직전 상태와 다르면 재확인 전까지 미상입니다. 재실 여부만 비교하며 인원수 차이와 전환 시각의 허용 범위는 반영하지 않습니다. 미상은 제외합니다. 실제 금액이나 시간당 비용이 아닌 표본별 모의 점수입니다.</small></section>
-</main>
-<footer><b>공개 기록과 계산 방법</b>
+<small>연속 확인 중에는 직전 상태를 유지합니다. 결측 또는 60초 초과 공백은 연속 횟수를 초기화합니다. 복구 후 직전 상태와 다르면 재확인 전까지 미상입니다. 재실 여부만 비교하며 인원수 차이와 전환 시각의 허용 범위는 반영하지 않습니다. 미상은 제외합니다. 실제 금액이나 시간당 비용이 아닌 표본별 모의 점수입니다.</small></details>
+</section>
+
+<section id="review" data-ko="점검 계획" data-en="Checks" data-ja="点検計画">
+<h2>몇 분 뒤에 점검하면 어떤 오류를 놓칠까?</h2>
+<div id="plan"><label>오판 방향 <select id="runFilter"><option value="0">전체</option><option value="-1">과소 추정</option><option value="1">과대 추정</option></select></label>
+<label>연속 오판 기준 <select id="delayLimit"><option value="0">즉시</option><option value="5" selected>5분</option><option value="15">15분</option><option value="30">30분</option></select></label>
+<label>하루 점검 한도 <select id="budget"><option value="Infinity">제한 없음</option><option value="1">1회</option><option value="2">2회</option><option value="3">3회</option><option value="4">4회</option></select></label></div>
+<p id="delaySummary" role="status"></p>
+<div id="delayLinks" class="stackList"></div>
+<small>선택한 방향에서 기준 도달 순서로 한 번씩 배정합니다. 기준 도달 전 오류는 대기, 끝내 도달하지 않은 구간은 기준 미달입니다. 배정과 한도 초과는 도달 시점부터의 표본만 셉니다. 실제 해결 건수는 아닙니다.</small>
+<h2>같은 방향의 오판이 이어진 구간</h2>
+<div id="runs" class="stackList"></div>
+<small>기본 추정의 첫 오류부터 마지막 오류까지 관측된 길이가 긴 순서입니다. 정상 판정, 방향 전환, 결측 또는 60초 초과 공백에서 끊습니다. 한 건만 있으면 지속 시간은 알 수 없습니다.</small>
+<details class="fold" id="gapFold"><summary>기록 공백을 다르게 보면 점검 배정도 바뀔까?</summary>
+<p>선택한 방향과 대기시간, 점검 한도를 그대로 적용합니다. 기본은 60초를 넘으면 끊고, 아래 가정은 90초까지 같은 방향의 오류를 이어 봅니다.</p>
+<div id="gapPlan" role="status"></div>
+<small>구간을 이으면 한 번의 점검에 묶이는 표본이 늘 수 있습니다. 관측 사이의 상태는 알 수 없으며 실제 오류가 줄었다는 뜻은 아닙니다. 아래 시각을 누르면 공백 직후로 이동합니다.</small>
+<div id="gapCases" class="line"></div></details>
+</section>
+
+<section id="method" data-ko="자료·방법" data-en="Data" data-ja="データ">
+<h2>공개 기록과 계산 방법</h2>
 <p>12월 22일의 1,462건에서 재실 인원별로 조도 센서 4개의 평균을 구했습니다. 23일의 각 조도 벡터와 거리가 가장 가까운 평균의 인원을 추정값으로 사용합니다. 기록 인원은 평가에만 쓰며 CO₂는 참고용입니다.</p>
+<p>원본 시각 기준 · 시간대 미기재 · 약 30초 간격의 자료를 행 순서대로 재생합니다. 그래프 가로축은 관측 순서입니다. 실시간 연결이나 합성 보간은 없습니다.</p>
 <p>별도 단일 실험실의 비교 예시입니다. 5층 합성 데모의 계수기 모델이나 다른 건물의 성능을 검증하지 않습니다.</p>
-<small>Singh, A. &amp; Chaudhari, S. (2018). <a href="https://doi.org/10.24432/C5P605">Room Occupancy Estimation</a> · UCI Machine Learning Repository · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. 2017년 12월 22~23일의 시각·조도·CO₂·인원 열을 추출하고 날짜 형식을 변환했습니다.</small></footer>
-<script src="room-data.js"></script><script src="room.js"></script>
-<script>
-const $=id=>document.getElementById(id)
-async function startReplay(){
-try{
- const rows=globalThis.roomRecords
- const data=roomReplay(rows)
- const verified=await roomReplay.matchesSnapshot(rows,globalThis.crypto?.subtle)
- if(verified===false){
-   $('status').textContent='기록 불일치 · 기준 저장본과 값이 달라 재생과 평가를 중단했습니다. 원본 room-data.js를 복원하세요.'
-   return
- }
- const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- const seek=$('seek'),canvas=$('plot')
- const lang=(new URLSearchParams(location.search).get('lang')||document.documentElement.lang).split('-')[0]
- const tr=(ko,en,ja)=>lang==='en'?en:lang==='ja'?ja:ko
- const errors=data.flatMap((r,k)=>r.observed!==r.predicted?[k]:[])
- const gaps=data.map((r,k)=>k?roomReplay.seconds(r.time)-roomReplay.seconds(data[k-1].time):0)
- const breaks=gaps.flatMap((d,k)=>d>60?[k]:[])
- let timer=null,i=errors[0]??0
- $('example').textContent=tr('첫 인원 오차','First count error','最初の人数誤差')
- $('lightJump').textContent=tr('빈방 점등','Lit while empty','不在時点灯')
- $('gapJump').textContent=tr('다음 기록 공백','Next gap','次の記録の空白')
- $('toPolicy').textContent=tr('조명 정책 비교 ↓','Lighting policies ↓','照明方針の比較 ↓')
- $('backReplay').textContent=tr('선택한 시각으로 ↑','Back to replay ↑','選択時刻に戻る ↑')
- $('policyExplain').textContent=tr('선택한 재실 판정과 소등 유예를 하루 기록에 적용합니다. 빈방 점등과 재실 중 소등을 함께 비교하세요. 실제 장치는 제어하지 않습니다.','Compare lights left on in an empty room with darkness while occupied across the recorded day. Settings simulate lighting only.','選んだ判定と消灯猶予を1日の記録に適用し、不在時点灯と在室時消灯を比較します。実際の機器は制御しません。')
- $('plotKey').innerHTML=tr('━ 기록 · <i>┄ 추정</i> · <b>주황 오차</b> · <span>▧ 60초 초과 공백</span>','━ Recorded · <i>┄ Estimate</i> · <b>Orange: error</b> · <span>▧ Gap &gt;60 s</span>','━ 記録 · <i>┄ 推定</i> · <b>橙：誤差</b> · <span>▧ 60秒超の空白</span>')
- function selectSample(k){if(k!=null){stop();i=k;draw()}}
- $('example').disabled=!errors.length
- $('example').onclick=()=>selectSample(errors[0])
- $('gapJump').disabled=!breaks.length
- $('gapJump').onclick=()=>selectSample(breaks.find(k=>k>i)??breaks[0])
- $('toPolicy').onclick=()=>{stop();$('lampPolicy').focus({preventScroll:true});$('lighting').scrollIntoView({block:'start'})}
- $('backReplay').onclick=()=>jumpTo({first:i})
- canvas.translate=false
- canvas.setAttribute('aria-label',tr('선택 시각 전후 최대 90개 관측. 가로축은 기록 순서입니다.','Up to 90 observations around the selection, in record order.','選択時刻前後の最大90件。横軸は記録順です。'))
- seek.max=data.length-1
- const hourPicker=$('probeHour')
- for(let h=0;h<24;h++){
-   const hh=String(h).padStart(2,'0')
-   hourPicker.add(new Option(hh+':00–'+hh+':59',String(h)))
- }
- function probeResult(){
-   const r=data[i]
-   $('probeResult').textContent=`${r.time} · 기록 ${r.observed}명 · 기존 ${r.predicted}명 → 제외 후 ${r.without[+$('channel').value]}명`
- }
- function probe(){
-   const j=+$('channel').value,h=hourPicker.value===''?null:Number(hourPicker.value)
-   const s=roomReplay.sensitivity(data,h)[j]
-   probeResult()
-   $('impact').textContent=`${h===null?'하루':h+'시대'} ${s.count}건 · 인원 오판 ${s.errors}건 → 제외 후 ${s.afterErrors}건 · 개선 ${s.corrected.length}건 · 악화 ${s.introduced.length}건`
-   $('toUnder').textContent='과대 → 과소 '+s.overToUnder.length+'건'
-   $('toOver').textContent='과소 → 과대 '+s.underToOver.length+'건'
-   for(const [id,indices] of [['fixedCase',s.corrected],['newCase',s.introduced],
-     ['toUnder',s.overToUnder],['toOver',s.underToOver]]){
-     $(id).disabled=!indices.length
-     $(id).onclick=()=>{stop();i=indices.find(index=>index>i)??indices[0];draw()}
-   }
- }
- $('probe').ontoggle=()=>{if($('probe').open){stop();probe()}}
- hourPicker.onchange=()=>{
-   stop()
-   if(hourPicker.value!==''){
-     const first=data.findIndex(r=>Number(r.time.slice(0,2))===Number(hourPicker.value))
-     if(first>=0)i=first
-   }
-   probe();draw()
- }
- $('channel').onchange=()=>{stop();probe()}
- const timeline=roomReplay.timeline(data)
- const differences=timeline.differences
- $('differenceCount').textContent='판정 차이 '+differences.length+' / '+data.length+'건'
- const changes=roomReplay.changeReview(data)
- const reasons={flat:'추정 그대로',opposite:'반대 방향',size:'변화량 차이',unknown:'비교 보류'}
- const flagged=changes.filter(c=>c.kind!=='same')
- const held=flagged.filter(c=>c.kind==='unknown').length
- $('changeSummary').textContent=`기록 변화 ${changes.length}건 중 증감 불일치 ${flagged.length-held}건 · 비교 보류 ${held}건`
- const targets=flagged.map(({index,kind})=>{
-   const button=document.createElement('button')
-   const a=data[index-1],b=data[index]
-   button.textContent=`${b.time} · ${reasons[kind]} · 기록 ${a.observed}→${b.observed}명`+
-     (kind==='unknown'?'':` · 추정 ${a.predicted}→${b.predicted}명`)
-   button.onclick=()=>jumpTo({first:index})
-   $('priorityChanges').append(button)
-   return {index,button}
- })
- function moveState(forward){
-   const target=forward?differences.find(j=>j>i):differences.slice().reverse().find(j=>j<i)
-   if(target===undefined)return
-   stop();i=target;draw()
-   const source=$(forward?'nextState':'previousState')
-   if(source.disabled)$(forward?'previousState':'nextState').focus({preventScroll:true})
- }
- $('previousState').onclick=()=>moveState(false)
- $('nextState').onclick=()=>moveState(true)
- function stateTable(){
-   const first=Math.max(0,Math.min(i-2,data.length-5))
-   const label=v=>v===null?'미상':v?'재실':'0명'
-   $('stateRows').innerHTML=timeline.rows.slice(first,first+5).map((r,k)=>
-     `<tr aria-current="${first+k===i}" class="${r.gap>60?'gap':''}"><th scope="row">${r.time}</th><td>${label(r.recorded)}</td>${r.states.map(v=>`<td class="${v!==null&&r.recorded!==null&&v!==r.recorded?'different':''}">${label(v)}</td>`).join('')}</tr>`).join('')
-   $('previousState').disabled=!differences.some(j=>j<i)
-   $('nextState').disabled=!differences.some(j=>j>i)
- }
- let lamp,impacts,confirmed
- const hourLabels=['A','B','C']
- const pickers=hourLabels.map((label,j)=>{
-   const wrap=document.createElement('label')
-   wrap.textContent=label+' '
-   const select=document.createElement('select')
-   for(let h=0;h<24;h++)select.add(new Option(h+'시',h))
-   select.value=[14,15,19][j]
-   select.onchange=drawImpact
-   wrap.append(select)
-   $('hourPickers').append(wrap)
-   return select
- })
- function rankImpact(){
-   const base=roomReplay.lighting(data,+$('reference').value,+$('referenceDelay').value)
-   const {before,after}=roomReplay.compareLighting(data,base,lamp)
-   const watts=+$('watts').value
-   const row=(label,key,factor=1,digits=0)=>{
-     const a=before[key],b=after[key]
-     const format=n=>(n*factor).toFixed(digits)
-     return `<tr><th>${label}</th><td>${format(a)}</td><td>${format(b)}</td><td>${b>a?'+':''}${format(b-a)}</td></tr>`
-   }
-   $('pairedImpact').innerHTML=before.assessed?
-     row('부재 점등 초','vacantLit')+row('낭비 Wh','vacantLit',watts/3600,2)+
-     row('재실 소등 초','occupiedDark')+row('불편 인·분','personSeconds',1/60,2):
-     '<tr><td colspan="4">공통 평가 구간 없음</td></tr>'
-   $('pairedNote').textContent=`공통 평가 ${before.assessed}초 · 제외 ${before.excluded}초 · ${watts} W 가정. 증감은 대안에서 기준을 뺀 값입니다. 증가한 시간대도 포함합니다.`
-   const same=$('reference').value===$('lampPolicy').value&&+$('referenceDelay').value===lamp.minutes
-   const range=roomReplay.savingsBounds(data,base,lamp,same)
-   const wh=seconds=>(seconds*watts/3600).toFixed(2)
-   const verdict=range.low>0?'절감 유지':range.high<0?'낭비 증가':range.low===range.high?'차이 없음':'절감 여부 불확실'
-   $('bounds').textContent=`부재 점등 절감 범위 · ${wh(range.low)} ~ ${wh(range.high)} Wh · ${verdict} (판정·인원 미상 ${range.missing}초, 기록 공백 ${range.gaps}초)`
-   const ranked=roomReplay.rankWaste(data,base,lamp)
-   const eligible=ranked.filter(h=>!h.extraDark)
-   const blocked=ranked.filter(h=>h.extraDark)
-   $('rankNote').textContent=`선택 대안 · ${$('lampPolicy').selectedOptions[0].textContent} 판정, ${lamp.minutes}분 유예. 개선 후보 ${eligible.length}개 시간대`+
-     (blocked.length?' · 재실 소등 증가로 제외 '+blocked.map(h=>h.hour+'시대').join(', '):'')
-   const list=$('rankLinks')
-   list.replaceChildren()
-   eligible.forEach((h,j)=>{
-     const b=document.createElement('button')
-     b.innerHTML=`<b>${j+1}순위 · ${h.hour}시대 · ${(h.saved*+$('watts').value/3600).toFixed(2)} Wh 감소</b><small>${h.saved}초 감소 · 오판 ${h.wrong}초 / 유예 ${h.grace}초 · 평가 제외 ${h.excluded}초</small>`
-     b.onclick=()=>jumpTo(h)
-     list.append(b)
-   })
-   if(!eligible.length)list.textContent='이 조건에서는 우선 확인할 절감 구간이 없습니다.'
- }
- $('reference').onchange=$('referenceDelay').onchange=rankImpact
- function drawImpact(){
-   rankImpact()
-   const watts=+$('watts').value
-   const duration=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
-   const hourly=pickers.map(select=>roomReplay.hourImpact(data,lamp,confirmed,+select.value))
-   $('hourSettings').textContent=`${$('lampPolicy').selectedOptions[0].textContent} 판정 · 유예 ${lamp.minutes}분 · ${watts} W`
-   $('hourImpact').innerHTML=hourly.map((x,j)=>`<tr><th><button aria-label="${pickers[j].value}시 첫 표본 보기" ${x.first===null?'disabled':''}>${hourLabels[j]}</button></th><td>${x.count>x.unknown?x.falseOccupied+' / '+x.falseEmpty:'—'}</td><td>${x.assessed?duration(x.vacantLit):'—'}</td><td>${x.assessed?(x.vacantLit*watts/3600).toFixed(2):'—'}</td><td>${x.assessed?duration(x.occupiedDark):'—'}</td></tr>`).join('')
-   Array.from($('hourImpact').querySelectorAll('button')).forEach((b,j)=>b.onclick=()=>jumpTo(hourly[j]))
-   $('hourCoverage').innerHTML=hourly.map((x,j)=>`<p>${hourLabels[j]} · ${x.count}건 중 미상 ${x.unknown}건 · 평가 ${x.assessed}초 · 제외 ${x.excluded}초 · 부재 중 유예 ${x.heldLit}초</p>`).join('')
-   $('lightImpact').innerHTML=impacts.map(p=>
-     `<tr style="background:${p.minutes===lamp.minutes?'#e2effa':'transparent'}"><th>${p.minutes}분</th><td>${duration(p.vacantLit)}</td><td>${(p.vacantLit*watts/3600).toFixed(2)}</td><td>${duration(p.occupiedDark)}</td><td>${(p.personSeconds/60).toFixed(2)}</td></tr>`).join('')
-   const p=impacts.find(item=>item.minutes===lamp.minutes)
-   $('impactNote').textContent=`${p.minutes}분 유예 · 부재 중 점등 ${p.vacantLit}초 중 재실 오판 ${p.vacantLit-p.heldLit}초, 소등 유예 ${p.heldLit}초. 평가 ${p.assessed}초 · 제외 ${p.excluded}초.`
- }
- $('watts').onchange=drawImpact
- function showLighting(minutes){
-   const required=+$('lampPolicy').value
-   const plans=[0,1,5,10].map(m=>roomReplay.lighting(data,required,m))
-   confirmed=plans[0].actions
-   lamp=plans.find(p=>p.minutes===minutes)
-   impacts=plans.map(p=>({minutes:p.minutes,...roomReplay.lightImpact(data,p)}))
-   $('lightJump').disabled=!lamp.lit.length
-   $('lightJump').onclick=()=>selectSample(lamp.lit.find(k=>k>i)??lamp.lit[0])
-   drawImpact()
-   $('lampBase').textContent=`유예 전 재실 판정 · 빈 방을 재실로 ${plans[0].lit.length}건, 재실을 빈 방으로 ${plans[0].dark.length}건 / 전체 ${data.length}건`
-   $('lampRows').innerHTML=plans.map(p=>`<tr><th><button aria-pressed="${p===lamp}" data-delay="${p.minutes}">${p.minutes?p.minutes+'분':'즉시'}</button></th><td>${p.dark.length}</td><td>${p.lit.length}</td><td>${p.held.length}</td><td>${p.excluded}</td></tr>`).join('')
-   $('lampNote').textContent=`${minutes}분 유예 · 모의 소등 전환 ${lamp.off.length}회 · 유예 전보다 부재 중 점등 ${lamp.lit.length-plans[0].lit.length}건 증가`
-   for(const [id,indices] of [['darkCase',lamp.dark],['litCase',lamp.lit],['offCase',lamp.off]]){
-     $(id).disabled=!indices.length
-     $(id).onclick=()=>jumpTo({first:indices.find(k=>k>i)??indices[0]})
-   }
- }
- $('lampRows').onclick=e=>{
-   const b=e.target.closest('button')
-   if(!b)return
-   stop();showLighting(+b.dataset.delay);draw()
-   $('lampRows').querySelector('[aria-pressed=true]').focus({preventScroll:true})
- }
- $('lampPolicy').onchange=()=>{stop();showLighting(lamp.minutes);draw()}
- showLighting(0)
- function draw(){
-   const action=lamp.actions[i]
-   $('lampState').textContent=`모의 조명 · ${$('lampPolicy').selectedOptions[0].textContent} 판정 · 유예 ${lamp.minutes}분 · ${action===null?'미상으로 보류':lamp.held.includes(i)?'소등 유예 중':action?'점등':'소등'}`
-   for(const {index,button} of targets)button.setAttribute("aria-current",String(i===index))
-   stateTable()
-   if($('probe').open)probeResult()
-   const r=data[i],d=r.predicted-r.observed
-   seek.value=i
-   seek.setAttribute('aria-valuetext',r.time)
-   $('stamp').textContent='2017-12-23 · '+r.time
-   $('position').textContent=(i+1)+' / '+data.length+'건'
-   $('actual').textContent=r.observed+'명'
-   $('estimate').textContent=r.predicted+'명'
-   $('delta').textContent=(d>0?'+':'')+d+'명'
-   $('signals').textContent='조도 1–4  ·  '+r.lights.join(' / ')+'　CO₂ '+r.ppm+' ppm'
-   $('score').textContent='현재까지 평균 절대오차 '+(r.sum/(i+1)).toFixed(3)+'명 · 하루 전체 '+(data.at(-1).sum/data.length).toFixed(3)+'명'
-   const gap=gaps[i]>60
-   const info=$('insight')
-   info.dataset.gap=gap
-   info.dataset.risk=action!==null&&action!==(r.observed>0)
-   const decision=action===null?tr('판정 보류','Decision deferred','判定保留'):
-     action&&r.observed===0?tr('빈방에 모의 조명이 켜졌습니다.','Simulated lights are on in an empty room.','無人の部屋で模擬照明が点灯しています。'):
-     !action&&r.observed>0?tr('사람이 있지만 모의 조명은 꺼져 있습니다.','Simulated lights are off despite occupancy.','在室中ですが模擬照明は消灯しています。'):
-     d?tr('인원은 다르지만 점등 여부는 재실 기록과 맞습니다.','The count differs, but lighting matches recorded occupancy.','人数に差がありますが、点灯状態は在室記録と一致します。'):
-     tr('인원과 모의 점등 상태가 기록과 맞습니다.','Count and simulated lighting match the record.','人数と模擬点灯状態は記録と一致します。')
-   info.textContent=gap?tr('직전 기록과 '+gaps[i]+'초 간격입니다. 그 사이는 미상입니다.',gaps[i]+' s since the prior reading. Occupancy in between is unknown.','前の記録から'+gaps[i]+'秒。間の在室状況は不明です。'):decision
-   canvas.setAttribute('aria-description',r.time+' · '+info.textContent)
-   $('example').setAttribute('aria-current',String(i===errors[0]))
-   $('gapJump').setAttribute('aria-current',String(gap))
-   $('lightJump').setAttribute('aria-current',String(lamp.lit.includes(i)))
-   const start=Math.max(0,Math.min(i-44,data.length-90))
-   const windowRows=data.slice(start,start+90),current=i-start
-   $('from').textContent=windowRows[0].time+' – '+windowRows.at(-1).time
-   const n=windowRows.filter(a=>a.observed!==a.predicted).length
-   const skip=gaps.slice(start+1,start+windowRows.length).filter(v=>v>60).length
-   $('windowStats').textContent=tr('오차 ','Errors ','誤差 ')+n+'/'+windowRows.length+tr(' · 공백 ',' · Gaps ',' · 空白 ')+skip
-   const w=canvas.clientWidth,h=canvas.clientHeight,ratio=devicePixelRatio
-   canvas.width=w*ratio;canvas.height=h*ratio
-   const c=canvas.getContext('2d')
-   c.scale(ratio,ratio)
-   const dx=(w-32)/89,x=j=>w-8-(windowRows.length-1-j)*dx,y=v=>h-12-v*(h-24)/3
-   c.font='13px system-ui'
-   for(let v=0;v<=3;v++){
-     c.fillStyle='#425969';c.fillText(v,2,y(v)+4)
-     c.fillStyle='#d5dfe5';c.fillRect(20,y(v),w-20,1)
-   }
-   windowRows.forEach((a,j)=>{
-     if(a.observed!==a.predicted){c.fillStyle='#ffe2b9';c.fillRect(x(j)-dx/2,0,dx,h)}
-     if(j&&gaps[start+j]>60){
-       c.strokeStyle='#667687';c.beginPath()
-       for(let y=0;y<h;y+=6){c.moveTo(x(j-1),y+5);c.lineTo(x(j),y)}
-       c.stroke()
-     }
-   })
-   c.fillStyle='#0c5260';c.fillRect(x(current)-1,0,2,h)
-   if(d!==0){
-     c.strokeStyle='#ac5000';c.lineWidth=3
-     c.beginPath();c.moveTo(x(current),y(r.observed));c.lineTo(x(current),y(r.predicted));c.stroke()
-   }
-   canvas.onclick=e=>{
-     const j=Math.round((e.clientX-canvas.getBoundingClientRect().left-x(0))/dx)
-     selectSample(start+Math.min(windowRows.length-1,Math.max(0,j)))
-   }
-   for(const key of ['observed','predicted']){
-     c.strokeStyle=c.fillStyle=key==='observed'?'#18334a':'#006cc5'
-     c.lineWidth=key==='observed'?4:2
-     c.setLineDash(key==='observed'?[]:[5,3])
-     c.beginPath()
-     windowRows.forEach((a,j)=>{if(!j||gaps[start+j]>60)c.moveTo(x(j),y(a[key]));else{c.lineTo(x(j),y(windowRows[j-1][key]));c.lineTo(x(j),y(a[key]))}})
-     c.stroke()
-     c.beginPath();c.arc(x(current),y(r[key]),key==='observed'?6:4,0,Math.PI*2)
-     c.setLineDash([]);c.lineWidth=1.4;c.strokeStyle='#fff';c.fill();c.stroke()
-   }
- }
- const {hours,peaks}=roomReplay.profile(data)
- const total=k=>hours.reduce((s,h)=>s+h[k],0)
- $('totals').textContent=`평가일 ${data.length}건 중 오류 ${total('errors')}건 · 과대 ${total('over')}건 · 과소 ${total('under')}건`
- const counts=roomReplay.byCount(data)
- const occupied=data.length-counts[0].count
- $('split').textContent=`빈 방 ${counts[0].count}건 중 오류 ${counts[0].errors}건 · 재실 ${occupied}건 중 오류 ${total('errors')-counts[0].errors}건. 인원 오차는 입퇴실 감지 오류와 다릅니다.`
- function jumpTo(g){
-   stop();i=g.error??g.first;draw();seek.focus({preventScroll:true})
-   $('metrics').scrollIntoView({block:'start',behavior:'instant'})
- }
- function showRuns(){
-   const sign=Number($('runFilter').value)
-   const plans=[60,90].map(gap=>roomReplay.plan(data,sign,+$('delayLimit').value,+$('budget').value,gap))
-   const {runs:filtered,hits,waiting,skipped,accepted,deferred,covered,overflow}=plans[0]
-   const samples=filtered.reduce((n,g)=>n+g.last-g.first+1,0)
-   $('gapPlan').innerHTML=`<table><thead><tr><th>연결 한계</th><th>오류 구간</th><th>배정</th><th>한도 초과</th></tr></thead><tbody>${plans.map((p,k)=>`<tr><th>${k?'90초':'60초'}</th><td>${p.runs.length}개</td><td>${p.accepted.map(h=>data[h.index].time).join('<br>')||'없음'}</td><td>${p.deferred.length}구간<br>${p.overflow}표본</td></tr>`).join('')}</tbody></table>`
-   const cases=$('gapCases')
-   cases.replaceChildren()
-   const starts=new Set(plans[1].runs.map(g=>g.first))
-   for(const g of filtered.filter(g=>!starts.has(g.first)).sort((a,b)=>a.first-b.first)){
-     const seconds=roomReplay.seconds(data[g.first].time)-roomReplay.seconds(data[g.first-1].time)
-     const button=document.createElement('button')
-     button.textContent=data[g.first].time+' · '+seconds+'초 공백'
-     button.onclick=()=>jumpTo(g)
-     cases.append(button)
-   }
-   if(!cases.childElementCount)cases.textContent='두 기준에서 구간 경계가 같습니다.'
-   $('delaySummary').textContent=`전체 ${filtered.length}구간 중 기준 도달 ${hits.length}개 · 배정 ${accepted.length}개 · 한도 초과 ${deferred.length}개. 오류 ${samples}건 중 대기 ${waiting}건 · 기준 미달 ${skipped}건 · 배정 ${covered}건 · 한도 초과 ${overflow}건`
-   const links=$('delayLinks')
-   links.replaceChildren()
-   for(const hit of [...accepted,...deferred]){
-     const {index,delay}=hit
-     const button=document.createElement('button')
-     button.textContent=`${accepted.includes(hit)?'배정':'한도 초과'} · ${data[index].time} 보기 · ${Math.floor(delay/60)}분 ${delay%60}초 후`
-     button.onclick=()=>jumpTo({first:index})
-     links.append(button)
-   }
-   if(!hits.length)links.textContent='기준을 충족한 구간이 없습니다.'
-   const list=$('runs')
-   list.replaceChildren()
-   for(const g of filtered){
-     const b=document.createElement('button')
-     const duration=g.span?Math.floor(g.span/60)+'분 '+g.span%60+'초':'단일 표본'
-     b.innerHTML=`<span>${data[g.first].time}–${data[g.last].time}</span><b class="${g.sign<0?'blue':'amber'}">${g.sign<0?'과소':'과대'} · ${g.last-g.first+1}건 · ${duration}</b>`
-     b.onclick=()=>jumpTo({first:g.last})
-     list.append(b)
-   }
-   if(!list.childElementCount)list.textContent='해당 방향의 오류가 없습니다.'
- }
- $('budget').onchange=$('delayLimit').onchange=$('runFilter').onchange=showRuns
- showRuns()
- for(const g of counts){
-   const button=document.createElement('button')
-   button.className='bucket'
-   button.disabled=!g.count
-   button.innerHTML=`<span>${g.n}명</span><span>${g.count?(100*g.errors/g.count).toFixed(1)+'%':'—'}</span><span>${g.count}</span><span class="amber">${g.errors}</span><span></span><span>${g.mae?.toFixed(3)??'—'}</span>`
-   button.setAttribute('aria-label',`기록 ${g.n}명, 표본 ${g.count}건 중 오류 ${g.errors}건, 평균 절대오차 ${g.mae?.toFixed(3)??'없음'}`)
-   button.onclick=()=>jumpTo(g)
-   $('byCount').append(button)
- }
- function buckets(id,groups){
-   const root=$(id)
-   root.innerHTML='<div class="bucket"><span>시작</span><span>오류율</span><span>표본</span><span>과대</span><span>과소</span><span>오차</span></div>'
-   for(const g of groups){
-     const button=document.createElement('button')
-     button.className='bucket'
-     button.disabled=!g.count
-     button.setAttribute('aria-label',`${g.label} 시작, 표본 ${g.count}, 과대 ${g.over}, 과소 ${g.under}, 평균 절대오차 ${g.mae?.toFixed(3)??'없음'}`)
-     button.innerHTML=`<span>${g.label}</span><span class="track"><i style="width:${100*g.over/(g.count||1)}%"></i><b style="width:${100*g.under/(g.count||1)}%"></b></span><span>${g.count}</span><span class="amber">${g.over}</span><span class="blue">${g.under}</span><span>${g.mae?.toFixed(3)??'—'}</span>`
-     button.onclick=()=>jumpTo(g)
-     root.append(button)
-   }
- }
- buckets('peaks',peaks.slice(0,3))
- buckets('hours',hours.filter(h=>h.errors))
- buckets('quiet',hours.filter(h=>!h.errors))
- function showEvents(){
-   const modes=[1,2,3].map(n=>roomReplay.transitions(data,n,+$('lead').value))
-   const delay=v=>v===null?'—':v+'초'
-   $('eventRows').innerHTML=modes.map((m,j)=>`<tr><th>${j?j+1+'회 연속':'즉시'}</th><td>${delay(m.entry)}</td><td>${delay(m.exit)}</td><td>${m.misses}건</td><td>${m.unmatched.length}건</td></tr>`).join('')
-   const current=modes[+$('confirm').value-1]
-   const flagged=current.matches.filter(m=>m.gaps.length).length
-   $('eventNote').textContent=`기록 전환 ${current.matches.length}건 · 미감지 ${current.misses}건 · 기록 후 120초 내 시간 공백 ${flagged}구간. 미감지와 시간 공백은 별도로 집계합니다.`
-   const list=$('eventList')
-   const opened=new Set(Array.from(list.querySelectorAll('details[open]'),p=>p.dataset.time))
-   list.replaceChildren()
-   function link(event,label){
-     const b=document.createElement('button')
-     b.textContent=label
-     b.onclick=()=>{stop();i=event.index;draw();seek.focus({preventScroll:true});$('metrics').scrollIntoView({block:'start',behavior:'instant'})}
-     list.append(b)
-   }
-   for(const m of current.matches){
-     const {event,hit,delay:d}=m
-     const panel=document.createElement('details')
-     panel.dataset.time=event.time
-     panel.open=opened.has(event.time)
-     const cause={
-       matched:'같은 방향 전환이 허용 시간 안에 확인됐습니다.',
-       early:`판정 기준 밖 · ${m.early?.time}에 이미 전환했습니다. 선행 30초 허용 시 연결됩니다.`,
-       missing:'추정값 누락 · 신호 상태를 확인하세요.',
-       gap:'시간 공백과 미감지가 겹칩니다. 직접 원인은 확인할 수 없습니다.',
-       miss:'허용 시간 내 일치하는 전환이 없습니다.'
-     }[m.cause]
-     const evidence=m.gaps.map(g=>`${g.from} → ${g.to} (${g.gap}초)`).join(', ')
-     panel.innerHTML=`<summary>${event.entry?'입실':'퇴실'} ${event.time} · ${hit?delay(d):'미감지'}${m.gaps.length?' · 시간 공백':''}</summary>
-       <p>${cause}</p><p class="explain">${evidence?'기록 간격 '+evidence:'60초 초과 공백 없음'} · 추정 누락 ${m.missing}건</p>
-       <table><thead><tr><th>원본 시각</th><th>기록</th><th>즉시 추정</th><th>간격</th></tr></thead><tbody>${m.samples.map((r,k)=>`<tr class="${r.time===event.time?'focus':''}"><th>${r.time}</th><td>${r.observed}명</td><td>${r.predicted===null?'미상':r.predicted+'명'}</td><td>${k?(Date.parse('2017-12-23T'+r.time+'Z')-Date.parse('2017-12-23T'+m.samples[k-1].time+'Z'))/1000+'초':'—'}</td></tr>`).join('')}</tbody></table>`
-     list.append(panel)
-     link(hit??event,'재생에서 '+(hit??event).time+' 보기')
-     panel.append(list.lastChild)
-   }
-   for(const e of current.unmatched)link(e,`허위 전환 · ${e.entry?'입실':'퇴실'} ${e.time}`)
- }
- $('lead').onchange=$('confirm').onchange=showEvents
- showEvents()
- function showCosts(){
-   const fp=+$('fpCost').value,fn=+$('fnCost').value
-   const rows=roomReplay.costs(data,fp,fn)
-   $('costRows').innerHTML=rows.map(r=>`<tr><th>${r.n===1?'즉시':r.n+'회 연속'}</th><td>${r.falseOccupied}</td><td>${r.falseEmpty}</td><td>${r.unknown}</td><td>${r.score}점</td></tr>`).join('')
-   $('costNote').textContent=`하루 ${data.length}건 중 2회 연속 확인의 합계는 오탐 ${rows[1].falseOccupied}건 × ${fp}점 + 미탐 ${rows[1].falseEmpty}건 × ${fn}점 = ${rows[1].score}점입니다.`
- }
- $('fpCost').onchange=$('fnCost').onchange=showCosts
- $('resetCost').onclick=()=>{$('fpCost').value=$('fnCost').value='1';showCosts()}
- showCosts()
- function stop(){clearInterval(timer);timer=null;$('play').textContent='재생'}
- function next(){if(i<data.length-1)i++;draw();if(i===data.length-1)stop()}
- function play(){if(timer)return stop();if(i===data.length-1){i=0;draw()}
-   timer=setInterval(next,1000/Number($('speed').value));$('play').textContent='일시정지'}
- $('play').onclick=play
- $('step').onclick=()=>{stop();next()}
- $('diff').disabled=!errors.length
- $('diff').onclick=()=>selectSample(errors.find(k=>k>i)??errors[0])
- $('speed').onchange=()=>{if(timer){stop();play()}}
- seek.oninput=()=>{stop();i=+seek.value;draw()}
- document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
- function reduce(){stop();if(reduced.matches)$('speed').value='1'}
- reduced.onchange=reduce;reduce()
- $('viewer').hidden=false
- $('status').textContent='실측 저장본 · 실시간 아님 · '+(verified?'4,241건 기준값 일치':'형식만 확인 · 이 환경에서 기준값 대조 불가')
- draw();window.addEventListener('resize',draw)
-}catch{
- $('viewer').hidden=true
- $('status').textContent='저장본 연결 실패 · 파일 누락 또는 형식 오류입니다. room-data.js와 room.js를 확인한 뒤 새로고침하세요. 합성값으로 대체하지 않습니다.'
-}
-}
-startReplay()
-</script></html>
+<p id="verified" translate="no"></p>
+</section>
+</div>
+</main>
+<footer><small>Singh, A. &amp; Chaudhari, S. (2018). <a href="https://doi.org/10.24432/C5P605">Room Occupancy Estimation</a> · UCI Machine Learning Repository · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. 2017년 12월 22~23일의 시각·조도·CO₂·인원 열을 추출하고 날짜 형식을 변환했습니다.</small></footer>
+<div class="controls" data-follow="#metrics" translate="no"><button type="button" id="followPlay"></button><output id="followRead"></output><button type="button" id="toChart" data-up></button></div>
+<script src="room-data.js"></script><script src="room.js"></script><script src="sections.js"></script><script src="room-view.js"></script></html>

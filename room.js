@@ -225,6 +225,18 @@ roomReplay.reviewBudget=function(runs,hits,limit){
  return {accepted,deferred,covered:after(accepted),overflow:after(deferred)}
 }
 
+roomReplay.confirms=[1,2,3]
+roomReplay.waits=[0,1,5,10]
+// Read a shared address: at=11:49 or at=11:49:16 opens the first reading from that time on.
+roomReplay.asked=function(search,data){
+ const query=new URLSearchParams(search)
+ const number=(key,allowed,usual)=>query.get(key)&&allowed.includes(Number(query.get(key)))?Number(query.get(key)):usual
+ const time=query.get('at')||''
+ const from=/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(time)?roomReplay.seconds(time.padEnd(8,':00')):null
+ const index=from===null?-1:data.findIndex(r=>roomReplay.seconds(r.time)>=from)
+ return {required:number('rule',roomReplay.confirms,2),wait:number('delay',roomReplay.waits,5),index:index<0?null:index}
+}
+
 // Change only the allowed gap. No observations are added between timestamps.
 roomReplay.plan=function(data,sign,minutes,limit,maxGap=60){
  const runs=roomReplay.errorRuns(data,maxGap).filter(g=>!sign||g.sign===sign)

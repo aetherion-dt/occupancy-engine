@@ -275,3 +275,9 @@ assert.equal(bounds(null,null,2).low,0)
 assert.equal(bounds(true,false,null).low,0)
 assert.equal(bounds(true,false,null).high,30)
 assert.equal(replay.savingsBounds(days,rankBase,rankBase,true).high,0)
+
+// Shared addresses open a reading and a lighting rule. Anything unreadable falls back.
+assert.deepEqual(replay.asked('?at=11:49&rule=3&delay=0',days),{required:3,wait:0,index:1370})
+assert.equal(days[replay.asked('?at=15:26:46',days).index].time,'15:26:46')
+assert.deepEqual(replay.asked('',days),{required:2,wait:5,index:null})
+for(const bad of ['at=25:00','at=11','at=23:59:59','rule=4&delay=7','rule=&delay='])assert.deepEqual(replay.asked('?'+bad,days),{required:2,wait:5,index:null})
