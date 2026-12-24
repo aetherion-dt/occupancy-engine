@@ -2,9 +2,11 @@
 
 [Live demo](https://labs.atrn.ai/demo/occupancy-engine/) · [English guide](https://labs.atrn.ai/occupancy-engine/) · [한국어](https://labs.atrn.ai/ko/occupancy-engine/) · [日本語](https://labs.atrn.ai/ja/occupancy-engine/)
 
-Explore how missing signals change floor occupancy estimates. Play a synthetic working day at 15-minute intervals, inspect conflicting observations, and export a four-sample JSON window. The guided demo uses Korean controls. Select **자동 시연** for a four-step replay. Striped cells mean unknown. A zero estimate alone cannot establish vacancy.
+Explore how missing signals change floor occupancy estimates. Play a synthetic working day at 15-minute intervals, inspect conflicting observations, and export a four-sample JSON window. The guided demo uses Korean controls. Select **자동 시연** for a three-step replay. Striped slots mean unknown. Red bars mark people whose floor was counted as zero. A zero estimate alone cannot establish vacancy.
 
-Open the overlapping gaps panel to compare five floors across 48 quarter-hour slots. At 14:45 the synthetic example has unknown counts on 3F, 4F and 5F. Select a floor to inspect the estimates around the gap. A missing count stays unknown even when another floor has a reading of zero.
+The first screen keeps the chart, the detection rule and the daily result together. Turn on **움직임 결측 시 0명 보류** to see false zeros fall from 7 to 5 while unknown slots rise from 60 to 64. Floors, gaps, the daily report, rule tests and files are in tabs below. Add `#gaps`, `#day`, `#rules` or `#files` to the address to open one directly.
+
+Open the **미상 구간** tab to compare five floors across 48 quarter-hour slots. At 14:45 the synthetic example has unknown counts on 3F, 4F and 5F. Select a floor to inspect the estimates around the gap. A missing count stays unknown even when another floor has a reading of zero.
 
 Choose a floor and tap the timeline to inspect the estimate beside the simulated headcount. Hatched intervals have no estimate. Step by 15 minutes or replay the day. Inspect the missing-signal interval before using a zero count to change the lights.
 
@@ -24,7 +26,7 @@ The external library link opens a separate public source. No library measurement
 
 ![복합 장애 시나리오의 12시 15분 화면. 3층은 두 계수기가 0명이지만 움직임이 감지돼 미상이며, 청소 순서는 4층, 5층, 1층이다.](docs/occupancy.png)
 
-**화면 읽기** · 3층의 합성 정답은 13명이다. 두 계수기가 모두 0을 보고했지만 움직임이 감지돼 판정을 보류했다. 주황색 사선으로 표시한 2층과 3층은 청소 순서에서 빠진다. 차트의 막대는 합성 정답, 파란 점은 추정값, 주황색 사선은 미상 구간이다. 0명 추정은 0선의 파란 점으로 표시한다.
+**화면 읽기** · 3층의 합성 정답은 13명이다. 두 계수기가 모두 0을 보고했지만 움직임이 감지돼 판정을 보류했다. 주황색 사선으로 표시한 2층과 3층은 청소 순서에서 빠진다. 차트의 막대는 합성 인원, 초록 점은 추정값, 주황색 사선은 미상 구간이다. 사람이 있는데 0명으로 추정한 시간은 막대를 붉게 칠한다.
 
 ## [BLE lighting receivers](https://labs.atrn.ai/demo/occupancy-engine/campus/scale.html?role=desk)
 

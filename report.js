@@ -86,6 +86,24 @@ const report=(()=>{
       r.peak??'',r.peakAt??'',r.unknown,r.complete,r.gaps.map(g=>time(g.start)+'–'+time(g.end)+' '+g.reason).join(' | ')])]
       .map(row=>row.map(s=>'"'+String(s).replaceAll('"','""')+'"').join(',')).join('\r\n')
   }
-  return {time,validate,windowAt,summarize,unknownRuns,overlaps,review,csv}
+  // Drawing coordinates of the day curve: 48 slots across, 0 to 40 people up.
+  const x=t=>27+6.4*t,y=n=>79-1.8*n
+  // The estimate says nobody is there while people are.
+  const missed=({truth,value})=>value===0&&truth>0
+  // Each slot gets an estimate point or an unknown band, never both.
+  function curve(series,t){
+    let path='',points='',bars=''
+    series.forEach((slot,i)=>{
+      const {truth,value}=slot
+      if(value===null)bars+=`<rect x="${x(i)-3.2}" y="5" width="6.4" height="75" fill="url(#missingBand)"/>`
+      else{
+        path+=(series[i-1]?.value==null?'M':'L')+x(i)+' '+y(value)
+        points+=`<circle cx="${x(i)}" cy="${y(value)}" r="${i===t?4:1.6}" fill="var(--${missed(slot)?'wrong':'trace'})"/>`
+      }
+      bars+=`<rect x="${x(i)-2}" y="${y(truth)}" width="4" height="${truth*1.8}" fill="var(--${missed(slot)?'wrong':'reference'})"/>`
+    })
+    return `${bars}<path d="${path}" stroke="var(--trace)" stroke-width="2" fill="none"/>${points}`
+  }
+  return {time,validate,windowAt,summarize,unknownRuns,overlaps,review,csv,missed,curve,x,y}
 })()
 if(typeof module!=='undefined') module.exports=report

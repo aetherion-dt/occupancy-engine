@@ -4,8 +4,7 @@
  const spec=['재실','사람이 없는 층과 신호가 끊긴 층을 구별해 보세요.','만하임대 도서관 · 좌석 점유율','https://www.bib.uni-mannheim.de/en/locations/available-seats/','도서관이 게시한 좌석 점유율입니다. 실제 인원과 다를 수 있으며 원본 관측 시각은 미제공입니다.']
  root.innerHTML=` <div class="st-nav"><b id="stStep"></b><span id="stHint" role="status"></span><button id="stBack">이전</button><button id="stNext" class="live">0명 오판 확인</button><button id="stAuto">자동 시연</button></div>
 <div id="stSensor" class="st-strip"></div><div class="st-main"><div><canvas id="stCanvas" width="1040" height="612" role="img" aria-label="${spec[0]} 모의 시각화"></canvas><div id="stControls" class="st-line"></div></div>
- <div class="st-guide"><div class="st-label">${spec[0]}　/　가상 체험</div><div class="st-title">${spec[1]}</div>
- <div id="stRead" class="st-kpi"></div><div id="stWhy" class="st-note"></div><div class="st-line" id="stActions"></div></div></div>
+ <div class="st-guide"><div id="stWhy" class="st-note"></div><div class="st-line" id="stActions"></div></div></div>
  <details id="stData"><summary><span>${spec[2]}</span><span id="stState">외부 자료</span></summary>
  <div class="st-fine" id="stStamp"></div><div id="stPlot"></div><div class="st-fine">${spec[4]}</div>
  <div class="st-line"><a target="_blank" rel="noopener" href="${spec[3]}">원본 출처 ↗</a><button id="stRefresh">다시 확인</button></div></details>`
@@ -164,7 +163,7 @@
  }
  function advanceTour(){take((step+1)%scene.steps.length)}
  get('stBack').disabled=true;set('stStep','가이드')
- set('stHint','3층에서 센서가 놓친 사람이 몇 명인지 확인하세요.')
+ set('stHint','붉은 막대는 사람이 있는데 센서가 0명으로 읽은 시간입니다. 버튼을 눌러 11시 3층부터 확인하세요.')
  get('stNext').onclick=()=>{halt();advanceTour()}
  get('stBack').onclick=()=>{halt();take(Math.max(0,step-1))}
  get('stAuto').onclick=()=>{
@@ -226,10 +225,6 @@ function create(){
   get('stLost').disabled=data.every(a=>a.every(v=>v.value!==null))
   get('stPeak').disabled=peak(floor)<0
   Array.from(get('stRanks').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===floor)))
-  const v=currentRows[floor],prior=data[t-1]?.[floor].value,delta=v-prior
-  const diff=prior==null||v==null?'직전과 비교 보류':delta===0?'직전과 동일':'15분 전보다 '+Math.abs(delta)+'명 '+(delta>0?'증가':'감소')
-  set('stRead',report.time(t)+' · '+(floor+1)+'층 · '+(v===null?'미상':v+'명 추정'))
-  set('stWhy',diff+'. '+(v===null?'신호가 불완전합니다. 빈 층으로 처리하지 않습니다.':v===0?'0명 추정만으로 공실을 확정할 수 없습니다.':'짙은 칸일수록 추정 인원이 많습니다.')+' 층별 시간표를 누르면 해당 시각으로 이동합니다.')
  }
  function paint(f){
   if(showingBim)return bim.render(c,{t,series:data.map(row=>row[floor].value),first:report.time(0),last:report.time(data.length-1),count:data[t][floor].value,label:report.time(t)+' · 가상 '+(floor+1)+'층'},f)
@@ -263,7 +258,7 @@ function create(){
  return {motion:true,paint,update:values,steps:[
  ['11시 3층 · 모의 인원 9명, 계수기는 0명입니다. 움직임 정보도 끊겼습니다. 이대로 소등하면 9명이 불편해집니다.',()=>example(false)],
  ['같은 시각 · 0명 대신 미상으로 표시합니다. 미상은 빈 공간이 아니라 추가 확인이 필요한 곳입니다.',()=>example(true)],
- [`5개 층 하루 비교 · 잘못된 0명 판정 ${baseline.misses}건 → ${guarded.misses}건. 미상은 ${baseline.unknown}건 → ${guarded.unknown}건입니다. 아래에서 다른 층을 선택해 보세요.`,()=>example(true)]
+ [`5개 층 하루 비교 · 잘못된 0명 ${baseline.misses}건 → ${guarded.misses}건, 미상 ${baseline.unknown}건 → ${guarded.unknown}건. 다른 층도 눌러 보세요.`,()=>example(true)]
  ]}
 }
 

@@ -37,9 +37,7 @@
 #story .st-strip button{min-height:34px;padding:5px 10px;color:#174b6f;border-color:#b4cbd9}
 #story .st-strip .st-label{color:#2a6387;letter-spacing:0}
 
-body:has(#story){padding-top:12px}
 body:has(#story) h1{font-size:clamp(23px,2.2vw,31px);margin:8px 0 0;letter-spacing:-.8px}
-body:has(#story) header{padding-bottom:5px;font-size:13px;border-width:1px}
 body:has(#story) h1+p{margin:3px 0 8px;font-size:14px}
 #story{margin-top:8px;font-size:14px}
 #story .st-nav{padding:8px 12px;gap:6px}

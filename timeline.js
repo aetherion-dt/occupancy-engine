@@ -2,6 +2,7 @@
  const root=document.documentElement
  const lang=['ko','en','ja'].indexOf(new URLSearchParams(location.search).get('lang')||root.lang)
  const tr=(ko,en,ja)=>[ko,en,ja][lang]??ko
+ const say=text=>window.labLocale?.text(text)??text
  const theme=document.createElement('button')
  theme.translate=false
  theme.id='themeSwitch'
@@ -18,20 +19,41 @@
  const panel=document.createElement('div')
  panel.id='timeline'
  panel.lang=root.lang
- const estimate=tr('추정','Estimate','推定'),truth=tr('합성 정답','Simulated count','合成人数'),unknown=tr('미상','Unknown','不明')
+ const estimate=tr('추정','Estimate','推定'),truth=tr('실제 인원(합성)','Present (simulated)','在室人数（合成）'),unknown=tr('미상','Unknown','不明')
+ const wrong=tr('놓친 사람','People missed','見逃した人')
  panel.innerHTML=`
  <div class="now"><time id="moment"></time><b id="reading"></b><span id="actual"></span></div>
+ <div class="keys"><span class="estimateKey">${estimate}</span><span>${truth}</span><span class="wrongKey">${wrong}</span><span class="gapKey">${unknown}</span></div>
  <div class="trace"><svg id="curve" viewBox="0 0 336 105" role="img"></svg></div>
- <div class="keys"><span>● ${estimate}</span><span>▮ ${truth}</span><span>▧ ${unknown}</span></div>
  <div id="transport"><button id="earlier" aria-label="${tr('15분 전','Back 15 minutes','15分前')}">−15</button><button id="later" aria-label="${tr('15분 후','Forward 15 minutes','15分後')}">+15</button></div>`
  for(const node of panel.querySelectorAll('.now,.trace,.keys,button'))node.translate=false
  const guide=document.querySelector('.st-guide')
  guide.prepend(panel)
  panel.querySelector('#transport').prepend(el('stRun'))
- panel.querySelector('.keys').before(el('stControls'))
- guide.insertBefore(el('stRanks'),panel.nextSibling)
- guide.insertBefore(el('stActions'),el('stRanks').nextSibling)
- const review=document.createElement('div')
+ panel.querySelector('#transport').append(el('stPeak'),el('stLost'))
+ panel.querySelector('#transport').before(el('stControls'))
+ panel.append(el('stRanks'))
+ guide.append(el('rule'))
+ el('stActions').remove()
+ el('stWhy').translate=false
+ // The library page is background reading, so it belongs with the files.
+ const library=el('stData')
+ library.className='fold'
+ el('files').append(library)
+
+ // The day's totals sit next to the rule that changes them.
+ const total=data.length*data[0].length
+ window.renderRule=(chosen,base)=>{
+   const tile=(name,note,now,before)=>{
+     const d=now-before
+     const change=d?tr('기본 규칙보다 ','vs basic rule ','基本の規則より ')+(d>0?'+':'−')+Math.abs(d):tr('기본 규칙과 같음','Same as basic rule','基本の規則と同じ')
+     return `<div><span>${name}</span><b>${now}</b><small>${note}</small><small class="change">${change}</small></div>`
+   }
+   el('ruleResult').innerHTML=tile(tr('잘못된 0명','False zeros','誤った0人'),tr('사람이 있는데 0명','People there, shown as 0','在室中なのに0人'),chosen.misses,base.misses)+
+     tile(unknown,tr(`하루 ${total}구간 중`,`of ${total} slots a day`,`1日${total}区間のうち`),chosen.unknown,base.unknown)
+ }
+
+ const review=document.createElement('section')
  review.id='runReview'
  review.translate=false
  review.lang=['ko','en','ja'][lang]||'ko'
@@ -40,8 +62,7 @@
  review.innerHTML=`<label for="runChoice">${heading} <span>${order}</span></label>
  <select id="runChoice"></select><div id="runEdges" role="status"></div>
  <div>${tr('종료 시각 제외 · 0명은 추정값, —는 기록 밖','End excluded · 0 is an estimate · — outside record','終了時刻を除く · 0人は推定値、—は記録外')}</div>`
- el('stActions').before(review)
- const choice=el('runChoice'),edges=el('runEdges')
+ const choice=review.querySelector('select'),edges=review.querySelector('#runEdges')
  let lastDay,runs=[]
  const duration=g=>g.minutes+tr('분',' min','分')
  const summary=g=>`${g.f+1}F · ${report.time(g.start)}–${report.time(g.end)} · ${duration(g)}`
@@ -79,21 +100,22 @@
    floor=f
    el('tick').value=t
    draw()
+   showMoment()
  }
- const matrix=document.createElement('details')
+ const matrix=document.createElement('section')
  matrix.id='overlap'
  matrix.translate=false
  matrix.lang=review.lang
  const title=tr('두 층 이상 미상','Unknown on 2+ floors','2フロア以上が不明')
  const prompt=tr('동시 미상 시각 선택','Choose an overlap','同時不明の時刻を選択')
- matrix.innerHTML=`<summary></summary>
- <select aria-label="${prompt}"></select>
+ matrix.innerHTML=`<h2></h2>
  <div class="mapKey">${tr('합성 · 15분 간격','Simulation · 15 min','合成 · 15分間隔')}
- <span>▧ ${unknown}</span><span>■ ${estimate} &gt; 0</span><span>□ 0</span></div>
+ <span class="gap">${unknown}</span><span class="positive">${estimate} &gt; 0</span><span class="zero">0</span></div>
  <div class="mapRows"></div>
  <div class="mapAxis"><span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span></div>
+ <select aria-label="${prompt}"></select>
  <div class="slotRead"></div><div class="slotFloors"></div>`
- el('stActions').after(matrix)
+ el('gapTools').append(matrix,review)
  const mapRows=matrix.querySelector('.mapRows'),times=matrix.querySelector('select')
  const buttons=Array.from({length:5},(_,f)=>{
    const b=document.createElement('button')
@@ -116,7 +138,7 @@
    if(mappedDay!==daily){
      mappedDay=daily
      overlaps=report.overlaps(data)
-     matrix.querySelector('summary').textContent=title+' · '+overlaps.length+tr('시점',' slots','時点')
+     matrix.querySelector('h2').textContent=title+' · '+overlaps.length+tr('시점',' slots','時点')
      times.replaceChildren(new Option(overlaps.length?prompt:tr('동시 미상 없음','No overlaps','同時不明なし'),''),
        ...overlaps.map(x=>new Option(report.time(x.t)+' · '+x.floors.map(f=>(f+1)+'F').join(' / '),x.t)))
      times.options[0].disabled=true
@@ -155,34 +177,45 @@
    const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(curve.getScreenCTM().inverse())
    move(Math.round((p.x-27)/6.4))
  }
- const x=i=>27+6.4*i,y=n=>79-1.8*n
+
+ // A list below the fold changes the moment. Point at the bar that shows it.
+ const bar=el('toChart').closest('.controls')
+ el('toChart').textContent=tr('차트 ↑','Chart ↑','グラフ ↑')
+ let flash
+ window.showMoment=()=>{
+   bar.classList.add('changed')
+   clearTimeout(flash)
+   flash=setTimeout(()=>bar.classList.remove('changed'),900)
+ }
+ const {x,y}=report
  window.renderTimeline=()=>{
    const t=+el('tick').value,series=data.map(row=>row[floor]),r=series[t]
    const time=report.time(t)
    el('moment').textContent=time
-   el('reading').textContent=(floor+1)+'F · '+(r.value===null?unknown:estimate+' '+r.value)
-   el('actual').textContent=truth+' '+r.truth
+   const state=r.value===null?'unknown':report.missed(r)?'wrong':'known'
+   const people=n=>n+tr('명','','人')
+   for(const id of ['reading','followRead']){
+     el(id).textContent=(floor+1)+'F · '+(r.value===null?unknown:people(r.value)+tr(' 추정',' estimated',' 推定'))
+     el(id).dataset.state=state
+   }
+   el('actual').textContent=truth+' '+people(r.truth)
+   el('stWhy').textContent=state==='unknown'?say(r.reason)+tr('. 빈 층으로 처리하지 않고 확인이 필요한 시간으로 남깁니다.','. The floor is not treated as empty. It stays on the list to check.','。無人とは扱わず、確認が必要な時間として残します。'):
+     state==='wrong'?tr(`실제로는 ${r.truth}명이 있습니다. 이 값만 믿고 불을 끄면 안 되는 순간입니다.`,`${r.truth} people are there. Turning the lights off on this reading would be wrong.`,`実際には${r.truth}人がいます。この値だけで消灯してはいけない場面です。`):
+     r.value===0?tr('이 순간은 실제로도 비어 있습니다. 센서 값만으로는 빈 층인지 확정할 수 없습니다.','The floor is empty here, but the sensors alone cannot prove it.','この時点は実際に無人ですが、センサーだけでは確定できません。'):
+     say(r.reason)+tr(' 기준으로 추정했습니다.',' gave this estimate.','を基に推定しました。')
    el('earlier').disabled=t===0
    el('later').disabled=t===47
    el('stRun').textContent=timer?tr('정지','Stop','停止'):tr('재생','Play','再生')
    slider.setAttribute('aria-valuetext',time)
+   el('tick').setAttribute('aria-valuetext',time)
    curve.setAttribute('aria-label',[time,el('reading').textContent,el('actual').textContent].join(', '))
    const active=showRuns(t)
    showMap(t)
    const focus=active?`<rect x="${x(active.start)-3.2}" y="4" width="${6.4*(active.end-active.start)}" height="77" stroke="var(--gap)" stroke-width="1.5" fill="none"/>`:''
    const grid=[0,20,40].map(n=>`<path d="M23 ${y(n)}H332" stroke="currentColor" opacity=".2"/><text x="1" y="${y(n)+4}">${n}</text>`).join('')
    const labels=[0,16,32,47].map(i=>`<text x="${i===47?332:x(i)}" y="100" text-anchor="${i===47?'end':'middle'}">${report.time(i)}</text>`).join('')
-   let path='',markers=''
-   const bars=series.map(({truth,value},i)=>{
-     if(value!==null){
-       path+=(series[i-1]?.value==null?'M':'L')+x(i)+' '+y(value)
-       markers+=`<circle cx="${x(i)}" cy="${y(value)}" r="${i===t?4:1.6}" fill="var(--trace)"/>`
-     }
-     return (value===null?`<rect x="${x(i)-3.2}" y="5" width="6.4" height="75" fill="url(#missingBand)"/>`:'')+
-      `<rect x="${x(i)-2}" y="${y(truth)}" width="4" height="${truth*1.8}" fill="var(--reference)"/>`
-   }).join('')
-   curve.innerHTML=`<defs><pattern id="missingBand" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke="var(--gap)" stroke-width="2"/></pattern></defs>${grid}${labels}${bars}<path d="${path}" stroke="var(--trace)" stroke-width="2" fill="none"/>${markers}${focus}`
+   curve.innerHTML=`<defs><pattern id="missingBand" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke="var(--gap)" stroke-width="2"/></pattern></defs>${grid}${labels}${report.curve(series,t)}${focus}`
    el('timeline').style.setProperty('--cursor',(x(t)/336*100)+'%')
  }
- renderTimeline()
+ refresh()
 })()

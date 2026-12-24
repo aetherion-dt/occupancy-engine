@@ -86,7 +86,7 @@ nodes.mode.value='stress'
 nodes.ttl.value='30'
 nodes.hold.checked=true
 nodes.hold.onchange()
-assert.match(nodes.note.textContent,/선택 정책 · 잘못된 0명 2건 .*31.3%/)
+assert.match(nodes.note.innerHTML,/선택 정책<\/th><td>2건<\/td>.*31.3%/)
 
 const {compareLowCounts}=require('./engine')
 const snapshot=structuredClone(current)
@@ -242,9 +242,21 @@ nodes.hold.checked=false
 nodes.tick.value=17
 nodes.mode.onchange()
 vm.runInContext('floor=2;draw()',context)
-const unknownSlots=simulate('stress').filter(rows=>rows[2].value===null).length
-assert.equal((nodes.detail.innerHTML.match(/fill="url\(#hatch\)"/g)||[]).length,unknownSlots)
-assert.equal((nodes.detail.innerHTML.match(/<circle /g)||[]).length,48-unknownSlots)
+{
+ const {curve,missed}=require('./report')
+ const marks=(html,pattern)=>(html.match(pattern)||[]).length
+ for(const scenario of ['stress','loss','clean'])for(let f=0;f<5;f++){
+   const series=simulate(scenario).map(rows=>rows[f]),drawn=curve(series,17)
+   const unknown=series.filter(r=>r.value===null).length
+   assert.equal(marks(drawn,/url\(#missingBand\)/g),unknown)
+   assert.equal(marks(drawn,/<circle /g),48-unknown)
+   // People counted as zero stand out. An unknown slot is not one of those errors.
+   assert.equal(marks(drawn,/<rect [^>]*var\(--wrong\)/g),series.filter(r=>r.value===0&&r.truth>0).length)
+ }
+ assert.equal(simulate('stress').flat().filter(missed).length,7)
+ assert.equal(missed({truth:3,value:null}),false)
+ assert.equal(missed({truth:0,value:0}),false)
+}
 assert.match(nodes.detail.innerHTML,/추정 보류/)
 nodes.tick.value=18
 nodes.tick.oninput()
