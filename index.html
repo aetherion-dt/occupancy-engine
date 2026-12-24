@@ -23,19 +23,26 @@ input[type=checkbox]{width:20px;height:20px;margin:0;flex:none}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 32px;align-items:start}
 .floor{width:100%;display:grid;grid-template-columns:32px 1fr 84px;align-items:center;gap:8px;text-align:left;background:none;border:0;border-bottom:1px solid #d1dbe3;border-radius:0;min-height:46px}
 .floor b:last-child{text-align:right}
+.floor:lang(en){grid-template-columns:32px 1fr 112px}
 .floor[aria-pressed=true]{box-shadow:inset 4px 0 #006d63;background:#e6f3f1}
 .floor i{display:block;height:14px;border-radius:3px;background:linear-gradient(90deg,#1f7f77 var(--w),#e2e8ed var(--w))}
 .floor.warn i,.key{background:repeating-linear-gradient(125deg,#ffeccd 0 4px,#b96917 4px 6px)}
 #floors{margin-bottom:10px}
 .warn{color:#854406}
-p.warn{border-left:3px solid #bc6916;background:#fff3df;padding:8px 12px;font-size:14px;margin:0 0 10px}
+#detail p{border-left:3px solid #7fa7a2;background:#eef4f6;padding:8px 12px;font-size:14px;margin:0 0 10px}
+#detail p.warn{border-color:#bc6916;background:#fff3df}
+#detail h2:lang(en){min-height:3.2em}
+/* All three sentences share one cell, so the longest one sets the height and nothing below moves. */
+#detail .oneOf{display:grid}
+#detail .oneOf>*{grid-area:1/1;display:flex;align-items:center}
+#detail .oneOf>:not(.on){visibility:hidden}
 .readings{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 12px}
 .readings div{padding:8px;border-radius:8px;background:#eef4f6;min-width:0}
 .readings dt{font-size:12px;color:#4d6273}
 .readings dd{margin:0;font-weight:700}
 .legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px;font-weight:600}
 .key{display:inline-block;width:16px;height:12px;margin-right:5px}
-#queue{border-top:1px solid #c9d5dd;padding-top:12px;margin-top:14px}
+#queue{border-top:1px solid #c9d5dd;padding-top:12px;margin-top:14px;min-height:125px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);margin:4px 0 12px;gap:6px;color:#45586c;font-size:14px}
 #scores div:nth-child(2) strong{color:#904605}
 #note tr:last-child{background:#e6f3f1}
@@ -77,6 +84,10 @@ summary{cursor:pointer;padding:8px 0;color:#174e87;font-weight:650}
  body{padding-left:12px;padding-right:12px}
  table{font-size:13px}th,td{padding:8px 3px}
  .readings{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .readings dd{font-size:14px}
+ #queue{min-height:144px}
+ #queue:lang(en){min-height:168px}
+ #detail h2:lang(en){font-size:15px}
  .stats{font-size:13px}strong{font-size:21px}
  .picks{grid-template-columns:repeat(2,minmax(0,1fr))}
  #gapList{grid-template-columns:minmax(0,1fr)}
@@ -260,11 +271,12 @@ function draw(){
  const held=document.activeElement?.classList.contains('floor')
  el('floors').innerHTML=rows.map(({value:v},i)=>`<button class="floor ${v===null?'warn':''}" aria-pressed="${floor===i}" onclick="floor=${i};draw()"><b>${i+1}F</b><i style="--w:${v*2.5}%"></i><b>${v===null?'미상':v===0?'0명 추정':v+'명'}</b></button>`).reverse().join('')
  if(held)el('floors').querySelector('[aria-pressed=true]').focus({preventScroll:true})
- const caution=r.value===null
-   ? '미상 · 재실 여부를 확인할 수 없어 청소 순서에서 보류합니다.'
-   : r.value===0 ? '0명 추정 · 움직임이 없는 사람과 빈 층을 구분할 수 없습니다. 현장 확인이 필요합니다.' : ''
+ const meanings=[['warn','미상 · 재실 여부를 확인할 수 없어 청소 순서에서 보류합니다.'],
+  ['warn','0명 추정 · 움직임이 없는 사람과 빈 층을 구분할 수 없습니다. 현장 확인이 필요합니다.'],
+  ['','재실 추정 · 청소 순서에 넣고 인원이 적은 층부터 방문합니다.']]
+ const meaning=r.value===null?0:r.value===0?1:2
  const reading=(name,value)=>`<div><dt>${name}</dt><dd>${value}</dd></div>`
- el('detail').innerHTML=`<h2>${floor+1}F · ${r.reason}</h2>${caution?`<p class="warn">${caution}</p>`:''}<dl class="readings">`+
+ el('detail').innerHTML=`<h2>${floor+1}F · ${r.reason}</h2><div class="oneOf">${meanings.map(([kind,text],i)=>`<p class="${kind}${i===meaning?' on':''}">${text}</p>`).join('')}</div><dl class="readings">`+
   reading('출입 잔여',r.gate??'—')+reading('CCTV',r.camera??'—')+reading('CO₂',r.ppm==null?'—':r.ppm+' ppm')+
   reading('움직임',r.motion===null?'—':r.motion?'감지':'없음')+reading('최근 감지',r.age===null?'기록 없음':r.age===0?'현재':r.age+'분 전')+`</dl>
  <div class="legend"><span style="color:#445c74">▮ 합성 정답 ${r.truth}명</span><span style="color:#0753a2">● ${r.value===null?'추정 보류':'추정 '+r.value+'명'}</span></div>`

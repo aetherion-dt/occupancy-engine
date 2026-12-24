@@ -152,6 +152,9 @@
  }
  const start=()=>{if(!anim)anim=requestAnimationFrame(animate)}
  new IntersectionObserver(([e])=>{visible=e.isIntersecting;start()}).observe(canvas)
+ // On a phone the drawing starts below the first screen, so the demo runs while any part of this block is in sight.
+ let inSight=true
+ new IntersectionObserver(([e])=>{inSight=e.isIntersecting}).observe(root)
  document.addEventListener('visibilitychange',start);reduce.addEventListener('change',start)
  function halt(){clearInterval(interval);interval=null;set('stAuto','자동 시연')}
  function take(i){
@@ -170,7 +173,7 @@
   if(interval)return halt()
   take(0);set('stAuto','시연 정지')
   interval=setInterval(()=>{
-   if(document.hidden||!visible)return halt()
+   if(document.hidden||!inSight)return halt()
    advanceTour();if(step===scene.steps.length-1)halt()
   },3300)
  }

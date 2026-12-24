@@ -158,17 +158,21 @@ for(const index of [4,5]){
 }
 nodes.tick.value=17
 nodes.mode.onchange()
-assert.match(nodes.detail.innerHTML,/미상 · 재실 여부/)
+const meaning=()=>/<p class="[^"]*\bon">([^<]*)/.exec(nodes.detail.innerHTML)[1]
+assert.match(meaning(),/미상 · 재실 여부/)
 assert.doesNotMatch(nodes.queue.innerHTML,/3F/)
 nodes.tick.value=18
 nodes.tick.oninput()
-assert.match(nodes.detail.innerHTML,/0명 추정 · 움직임/)
+assert.match(meaning(),/0명 추정 · 움직임/)
 nodes.ttl.value='15'
 nodes.ttl.onchange()
-assert.match(nodes.detail.innerHTML,/미상 · 재실 여부/)
+assert.match(meaning(),/미상 · 재실 여부/)
 assert.doesNotMatch(nodes.queue.innerHTML,/3F/)
 vm.runInContext('floor=0;draw()',context)
-assert.doesNotMatch(nodes.detail.innerHTML,/미상 · 재실 여부|0명 추정 · 움직임/)
+assert.doesNotMatch(meaning(),/미상 · 재실 여부|0명 추정 · 움직임/)
+assert.match(meaning(),/재실 추정 · 청소 순서에 넣고/)
+// The other sentences only reserve their height, so the cleaning order below stays in place.
+assert.equal(nodes.detail.innerHTML.match(/<p class=/g).length,3)
 
 // The browser must show the independent experiment, even after replay changes.
 const displayed=[...nodes.waitRows.innerHTML.matchAll(/<td>([^<]+)<\/td>/g)].map(m=>m[1])
@@ -390,4 +394,11 @@ assert.doesNotMatch(csv,/changes|delta/)
      slot?.floors.forEach(f=>assert.equal(rows[f].value,null))
    })
  }
+}
+
+// On a phone the drawing starts below the first screen. The demo must watch the whole block, not the drawing.
+{
+ const story=fs.readFileSync('story.js','utf8')
+ assert.match(story,/inSight=e\.isIntersecting\}\)\.observe\(root\)/)
+ assert.match(story,/interval=setInterval\(\(\)=>\{\s*if\(document\.hidden\|\|!inSight\)return halt\(\)/)
 }
