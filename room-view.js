@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id)
 const query=new URLSearchParams(location.search)
 const lang=(query.get('lang')||document.documentElement.lang).slice(0,2)
 const tr=(ko,en,ja)=>lang==='en'?en:lang==='ja'?ja:ko
-for(const node of document.querySelectorAll('h1[data-en],header [data-en]')){
+for(const node of document.querySelectorAll('h1[data-en],header [data-en],.onward [data-en]')){
  node.translate=false
  if(lang==='en'||lang==='ja')node.textContent=node.dataset[lang]
 }

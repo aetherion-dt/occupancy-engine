@@ -281,3 +281,15 @@ assert.deepEqual(replay.asked('?at=11:49&rule=3&delay=0',days),{required:3,wait:
 assert.equal(days[replay.asked('?at=15:26:46',days).index].time,'15:26:46')
 assert.deepEqual(replay.asked('',days),{required:2,wait:5,index:null})
 for(const bad of ['at=25:00','at=11','at=23:59:59','rule=4&delay=7','rule=&delay='])assert.deepEqual(replay.asked('?'+bad,days),{required:2,wait:5,index:null})
+
+// Runs keep every second of the day once and never guess inside a gap.
+const spans=replay.intervals(days)
+assert.equal(spans[0][0],replay.seconds(days[0].time))
+assert.equal(spans.at(-1)[1],replay.seconds(days.at(-1).time))
+assert.ok(spans.every((r,i)=>r[1]>r[0]&&(!i||r[0]===spans[i-1][1])))
+assert.ok(spans.some(r=>r[2]===null)&&spans.every(r=>(r[2]===null)===(r[3]===null)))
+const spent=test=>spans.filter(test).reduce((n,r)=>n+r[1]-r[0],0)
+assert.deepEqual([spent(r=>r[3]>0),spent(r=>r[3]===0),spent(r=>r[3]===null)].map(n=>n>0),[true,true,true])
+assert.deepEqual(replay.intervals([{time:'10:00:00',predicted:1,observed:2},{time:'10:00:30',predicted:1,observed:2},
+ {time:'10:01:00',predicted:0,observed:0},{time:'10:03:00',predicted:0,observed:0},{time:'10:03:30',predicted:0,observed:0}]),
+ [[36000,36060,1,2],[36060,36180,null,null],[36180,36210,0,0]])

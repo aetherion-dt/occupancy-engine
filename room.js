@@ -405,3 +405,15 @@ roomReplay.savingsBounds=function(data,base,trial,samePolicy=false){
  }
  return {known,low:samePolicy?0:low,high:samePolicy?0:high,missing,gaps}
 }
+
+// Runs of [from, to, estimated, recorded] in seconds of the day. A gap between samples is unknown on both sides.
+roomReplay.intervals=function(data,longest=60){
+ const runs=[]
+ data.slice(1).forEach((row,k)=>{
+   const from=roomReplay.seconds(data[k].time),to=roomReplay.seconds(row.time),gap=to-from>longest
+   const next=[from,to,gap?null:data[k].predicted,gap?null:data[k].observed],last=runs.at(-1)
+   if(last&&last[2]===next[2]&&last[3]===next[3])last[1]=to
+   else runs.push(next)
+ })
+ return runs
+}

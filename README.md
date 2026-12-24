@@ -54,7 +54,7 @@ Addresses carry the moment. `campus/index.html?role=field&at=12:30&floor=3` open
 
 Would sensor-based lighting leave someone in the dark? [room.html](room.html) applies a lighting rule to one measured day in one room. Choose how many readings confirm that someone is inside and how long to wait before switching off. With two readings and five minutes, the lights stay off for 30 seconds after someone walks in at 11:49 and burn in an empty room for 11 min 14 s. The strip shows the whole day. Press either result to jump to the moment.
 
-The tabs hold the switch-off comparison, count errors, arrivals, a check plan and the data notes. Open **인원 오차** and choose the two-person row to inspect the first count error at 12:49. An address such as `room.html?at=15:26:46&rule=3&delay=0#events` opens one reading, rule and tab. Run `node room.test.js` to reproduce the comparison. The separate five-floor simulation uses synthetic inputs.
+The tabs hold the switch-off comparison, count errors, arrivals, a check plan and the data notes. Open **인원 오차** and choose the two-person row to inspect the first count error at 12:49. An address such as `room.html?at=15:26:46&rule=3&delay=0#events` opens one reading, rule and tab. Run `node room.test.js` to reproduce the comparison. `node export-day.js` writes the same day as runs of estimate and count, with every gap over 60 seconds left unknown. [Room Intelligence](https://labs.atrn.ai/demo/room-intelligence/index.html#measured) uses those runs to test when a booked but empty room can be released. The separate five-floor simulation uses synthetic inputs.
 
 ![At 12:49 the room record shows two people and the light-based estimate shows one](docs/room.png)
 
