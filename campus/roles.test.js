@@ -48,3 +48,17 @@ for(let t=0;t<48;t++){
 assert.deepEqual(moment.read('?at=07:45&floor=9&mode=x&ttl=5&hold=yes'),moment.start)
 assert.deepEqual(moment.read('?at=20:00'),moment.start)
 assert.deepEqual(moment.read(''),moment.start)
+
+// Every floor counted in the sentence is marked on the board, whatever the reason.
+for(let t=0;t<48;t++){
+ const list=review(day[t])
+ assert.deepEqual(floors(list.filter(x=>x.due)).sort(),floors(pending(list)).sort())
+}
+assert.deepEqual(floors(review(day[36]).filter(x=>x.due)),[1,5])
+assert.equal(visited[2].due,false)
+const page=file=>require('node:fs').readFileSync(require('node:path').join(__dirname,file),'utf8')
+assert.match(page('roles-view.js'),/x\.due\?' due':''/)
+assert.match(page('roles.css'),/#levels \.due\{/)
+// The clock bar keeps the bottom edge when a role fills less than one screen.
+assert.match(page('roles.css'),/body\{display:flex;flex-direction:column;min-height:100dvh\}/)
+assert.match(page('roles.css'),/#controls\{margin-top:auto;position:sticky/)

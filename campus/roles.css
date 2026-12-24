@@ -28,7 +28,8 @@ main{display:block}
 #stack .cap span{font-size:13px;color:#c5d6df}
 #levels{display:grid;gap:6px;margin:12px 0;flex:1}
 #levels button{display:grid;grid-template-columns:32px minmax(0,1fr) 76px;align-items:center;gap:10px;width:100%;min-height:48px;padding:5px 10px;text-align:right;font-size:14px;font-weight:650;color:#e7f6fe;background:#ffffff0a;border:1px solid #ffffff2b}
-#levels button[aria-pressed=true]{border-color:#60ded1;background:#125363;box-shadow:inset 3px 0 #60ded1}
+#levels button[aria-pressed=true]{border-color:#60ded1;background:#125363}
+#levels button[aria-pressed=true]:not(.due){box-shadow:inset 3px 0 #60ded1}
 #levels b{text-align:left}
 #levels span{white-space:nowrap}
 #levels i{display:grid;grid-template-columns:repeat(20,1fr);gap:4px 3px;height:24px;align-items:center;justify-items:center}
@@ -38,12 +39,14 @@ main{display:block}
 #levels .visited .lit{background:#9fd0ff}
 #levels .unknown i{border-radius:4px;background:repeating-linear-gradient(120deg,#ffca8299 0 2px,transparent 2px 8px)}
 #levels .unknown em{visibility:hidden}
-#levels :is(.unknown,.zero) span{color:#ffd9a6}
+#levels .due{box-shadow:inset 5px 0 #ffca82}
+#levels .due span{color:#ffd9a6}
 #levels .visited span{color:#bfe0ff}
 .keyline{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#d5e3ea}
 .keyline span::before{content:"";display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:50%;background:#66e4cf}
 .keyline .crowd::before{background:#ffca82}
 .keyline .seen::before{background:#9fd0ff}
+.keyline .due::before{width:5px;height:13px;border-radius:0;background:#ffca82;vertical-align:-2px}
 .keyline .gap::before{border-radius:2px;background:repeating-linear-gradient(120deg,#ffca82 0 2px,transparent 2px 4px)}
 
 .answer{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-height:46px}
@@ -121,8 +124,10 @@ html[data-theme=dark] .meter i{background:linear-gradient(90deg,var(--gap) var(-
 .nextStep{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1 1 100%;min-height:48px;margin-top:6px;padding:8px 16px;border-radius:12px;background:#064f50;color:#fff;font-weight:600;text-decoration:none}
 .scope{margin:14px 0;font-size:13px;color:var(--sub)}
 
-/* One clock for every role. It stays at the bottom edge while the page scrolls. */
-#controls{position:sticky;z-index:6;bottom:0;display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:12px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border:1px solid var(--edge);border-radius:14px 14px 0 0;background:var(--pane);box-shadow:0 -6px 18px #1a3a4c1c}
+/* One clock for every role. It stays at the bottom edge while the page scrolls, and also when a role fills less than one screen. */
+body{display:flex;flex-direction:column;min-height:100dvh}
+body>*{flex:none}
+#controls{margin-top:auto;position:sticky;z-index:6;bottom:0;display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:12px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border:1px solid var(--edge);border-radius:14px 14px 0 0;background:var(--pane);box-shadow:0 -6px 18px #1a3a4c1c}
 #play{min-width:96px;border:0;background:#00675f;color:#fff;font-weight:650}
 #controls #clock{min-width:56px;font-size:20px;font-weight:700}
 #tick{width:100%;min-height:36px;margin:0;accent-color:#00786b;cursor:pointer}
@@ -141,18 +146,20 @@ body.guest #favorite{display:none}
  #stack,#panel{padding:10px 12px}
  .field #panel{grid-row:1}
  #levels{gap:4px;margin:8px 0}
+ #panel>p:not(.chartTitle){min-height:4.65em}
  #levels button{min-height:42px;padding:4px 8px;grid-template-columns:26px minmax(0,1fr) 70px;gap:8px}
  #levels em{width:6px;height:6px}
  #levels i{height:18px;gap:3px 2px}
  .readings{gap:4px}
- .readings div{padding:6px}
- .readings dd{font-size:14px}
+ .readings div{padding:6px 4px}
+ .readings dd{font-size:14px;letter-spacing:-.02em}
  .wide{display:none}
  th,td{padding-inline:4px}
  #options>*{min-height:48px;padding-inline:10px}
- #controls{margin:0 -12px;border-radius:14px 14px 0 0}
+ #controls{margin:auto -12px 0;border-radius:14px 14px 0 0}
 }
 @media(max-width:359px){
+ .readings{grid-template-columns:repeat(2,minmax(0,1fr))}
  #entryLinks a{padding-inline:0;font-size:12px}
  #levels button{font-size:13px;gap:6px}
  #levels em{width:5px;height:5px}
@@ -178,5 +185,5 @@ html[data-theme=dark] :is(#_ #_,.nextStep span){color:#fff}
 html[data-theme=dark] :is(#_ #_,#analysis a:not(.nextStep)){color:var(--ink)}
 html[data-theme=dark] :is(#_ #_ #_,#levels button){background-color:#ffffff0a!important;border-color:#ffffff2b!important}
 html[data-theme=dark] :is(#_ #_ #_ #_,#levels button[aria-pressed=true]){background-color:#125363!important;border-color:#60ded1!important}
-html[data-theme=dark] :is(#_ #_ #_,#levels :is(.unknown,.zero) span){color:#ffd9a6!important}
+html[data-theme=dark] :is(#_ #_ #_,#levels .due span){color:#ffd9a6!important}
 html[data-theme=dark] :is(#_ #_ #_,#levels .visited span){color:#bfe0ff!important}

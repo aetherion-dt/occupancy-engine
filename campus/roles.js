@@ -3,6 +3,7 @@
 const roles=(()=>{
  const crowd=20
  const signals=['gate','camera','motion','ppm']
+ const urgency=['unknown','zero','partial','busy']
  const lost=row=>signals.filter(k=>row[k]===null)
  // A count taken on site stands beside the sensor estimate and never replaces it.
  function review(rows,visits=[]){
@@ -10,12 +11,11 @@ const roles=(()=>{
    const visit=visits[floor]??null
    const kind=visit!==null?'visited':row.value===null?'unknown':row.value===0?'zero':
      lost(row).length?'partial':row.value>=crowd?'busy':'clear'
-   return {floor,kind,row,visit,count:visit??row.value,lost:lost(row)}
+   return {floor,kind,row,visit,count:visit??row.value,lost:lost(row),due:urgency.includes(kind)}
   })
  }
- const urgency=['unknown','zero','partial','busy']
  function pending(list){
-  return list.filter(x=>urgency.includes(x.kind))
+  return list.filter(x=>x.due)
    .sort((a,b)=>urgency.indexOf(a.kind)-urgency.indexOf(b.kind)||a.floor-b.floor)
  }
  // Send people only to floors with a usable count. A zero nobody confirmed goes last.

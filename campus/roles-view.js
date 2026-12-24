@@ -71,12 +71,12 @@ for(let i=4;i>=0;i--){
  el('levels').append(b)
  board[i]=b
 }
-document.querySelector('.keyline').innerHTML=[['one',tr('추정 1명','1 person','推定1人')],['crowd',tr('20명 이상','20 or more','20人以上')],['gap',unknown],['seen',tr('현장 확인','Checked on site','現地確認')]]
+document.querySelector('.keyline').innerHTML=[['one',tr('추정 1명','1 person','推定1人')],['crowd',tr('20명 이상','20 or more','20人以上')],['gap',unknown],['seen',tr('현장 확인','Checked on site','現地確認')],['due',tr('확인할 층','To check','確認する階')]]
  .map(([kind,text])=>`<span class="${kind}">${text}</span>`).join('')
 function drawBoard(list){
  for(const x of list){
   const b=board[x.floor]
-  b.className=x.kind
+  b.className=x.kind+(x.due?' due':'')
   b.setAttribute('aria-pressed',x.floor===now.floor)
   b.lastChild.textContent=value(x)
   b.querySelectorAll('em').forEach((dot,k)=>dot.classList.toggle('lit',k<x.count))
@@ -96,7 +96,7 @@ function drawDesk(list){
  el('lede').textContent=due.length?tr(`${report.time(now.t)} · 확인할 층이 ${due.length}곳 있습니다. 미상인 층은 비어 있다는 뜻이 아닙니다.`,`${report.time(now.t)} · ${due.length} ${due.length===1?'floor needs':'floors need'} a check. Unknown does not mean empty.`,`${report.time(now.t)} · 確認が必要な階は${due.length}か所です。不明は無人という意味ではありません。`):
   tr(`${report.time(now.t)} · 지금 확인할 층이 없습니다.`,`${report.time(now.t)} · No floor needs a check right now.`,`${report.time(now.t)} · 今すぐ確認が必要な階はありません。`)
  const act=x.kind==='visited'?`<button type="button" data-undo>${tr('현장 기록 지우기','Clear on-site count','現地の記録を消す')}</button>`:
-  roles.pending([x]).length?`<a class="act" href="${address('field')}">${tr('현장에서 확인하기 →','Check on site →','現地で確認する →')}</a>`:''
+  x.due?`<a class="act" href="${address('field')}">${tr('현장에서 확인하기 →','Check on site →','現地で確認する →')}</a>`:''
  el('panel').innerHTML=`<div class="answer ${x.kind}"><b>${F(x.floor)}</b><strong>${value(x)}</strong>${act}</div><p>${why(x)}</p><dl class="readings">${readings(x.row)}</dl>${day(x.floor)}`
  const undo=el('panel').querySelector('[data-undo]')
  if(undo)undo.onclick=()=>{record(x.floor,null);draw();el('panel').querySelector('.act')?.focus()}
