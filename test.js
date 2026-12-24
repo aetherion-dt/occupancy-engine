@@ -402,3 +402,9 @@ assert.doesNotMatch(csv,/changes|delta/)
  assert.match(story,/inSight=e\.isIntersecting\}\)\.observe\(root\)/)
  assert.match(story,/interval=setInterval\(\(\)=>\{\s*if\(document\.hidden\|\|!inSight\)return halt\(\)/)
 }
+// The drawing is a sample plan. Its own floor names never stand alone beside a simulated floor.
+{
+ const plan=require('node:fs').readFileSync(require('node:path').join(__dirname,'taltech.js'),'utf8')
+ assert(plan.includes("text('예시 도면','Sample plan','見本の図面')")&&!plan.includes("'BIM  ·  '"))
+ assert(plan.includes('o.text=planFloor(o.value)')&&plan.includes("text('인원 미상','Unknown','人数不明')"))
+}

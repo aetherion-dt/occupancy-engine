@@ -7,6 +7,7 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
  panel.innerHTML='<div class="bimTools"><select aria-label="BIM 층" id="bLevel"><option value="-1">전체 4개 층</option>'+names.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')+'</select><select id="bRoom" aria-label="BIM 공간"></select><button id="bZoom">공간 확대</button></div><div id="bRead"></div><small>실제 IFC 경계 · 선택 공간에 실험값을 대입한 예시입니다. 현장 실측이나 기류 해석이 아닙니다. <a href="BIM-NOTICE.md" target="_blank" rel="noopener">TalTech · CC BY 4.0</a></small>'
  const lang=(new URLSearchParams(location.search).get('lang')||document.documentElement.lang).split('-')[0]
  const text=(ko,en,ja)=>lang==='en'?en:lang==='ja'?ja:ko
+ const planFloor=i=>text('도면 '+names[i],'Plan '+names[i],'図面 '+names[i])
  const plan=document.createElement('button')
  plan.type='button';plan.id='bPlan';plan.setAttribute('translate','no')
  panel.querySelector('.bimTools').append(plan)
@@ -25,8 +26,10 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
   if(idx<0)overhead=false
   plan.textContent=overhead?text('입체 보기','3D view','立体表示'):text('위에서 보기','Top view','真上から見る')
   plan.setAttribute('aria-pressed',String(overhead))
+  // The floors of the drawing are not the simulated floors, so each one is named as part of the drawing.
+  for(const o of level.options)if(+o.value>=0)o.text=planFloor(o.value)
   level.value=idx
-  room.replaceChildren(...floors.flatMap((l,i)=>i===idx||idx<0?l.rooms.map(r=>new Option(names[i]+' · R'+r.id+' · '+Math.round(r.area)+'㎡',r.id)):[]))
+  room.replaceChildren(...floors.flatMap((l,i)=>i===idx||idx<0?l.rooms.map(r=>new Option((idx<0?planFloor(i)+' · ':'')+'R'+r.id+' · '+Math.round(r.area)+'㎡',r.id)):[]))
   room.value=selected.id
   zoom.textContent=close?'층 전체':'공간 확대'
  }
@@ -156,8 +159,19 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
   const scenario=text('모의 '+floor+'층','Sim. '+floor+'F','仮想'+floor+'階')
   const label=air?state.t+text('분',' min','分')+' · PM₂.₅':scenario+'  ·  '+state.label.split(' · ')[0]
   c.fillStyle='#f5f9faf5';c.fillRect(0,0,520,33)
-  c.font='bold 16px system-ui';c.fillStyle='#173c50';c.fillText((air?'TalTech  /  ':'BIM  ·  ')+roomFloor+'  R'+selected.id,12,22,178)
+  c.font='bold 16px system-ui';c.fillStyle='#173c50';c.fillText(air?'TalTech  /  '+roomFloor+'  R'+selected.id:text('예시 도면','Sample plan','見本の図面')+'  ·  R'+selected.id,12,22,178)
   c.fillStyle=color;c.textAlign='right';c.fillText(label+'   '+info,505,22,300);c.textAlign='left'
+  if(!air){
+   // Written at the size of the page text, whatever the width of the drawing.
+   const size=Math.min(20,13*520/(canvas.clientWidth||520))
+   c.font='600 '+size+'px system-ui'
+   let at=12
+   for(const [paint,name] of [['#087a72',text('인원 추정 (점 1개 = 1명)','Estimated (1 dot = 1 person)','推定あり（点1つ＝1人）')],['#6a7788',text('인원 미상','Unknown','人数不明')]]){
+    c.fillStyle=paint;c.fillRect(at,295-size*.8,size*.8,size*.8)
+    c.fillStyle='#173c50';c.fillText(name,at+size*1.1,295)
+    at+=size*2.4+c.measureText(name).width
+   }
+  }
   const on=v=>v?text('가동','on','稼働中'):text('정지','off','停止中')
   const area=selected.area.toFixed(1)+' m²'
   const density=(selected.area/Math.max(1,val)).toFixed(1)
@@ -165,7 +179,7 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
    val===0?text('0명 추정 · 빈 공간인지 확인하세요','Estimated zero · Check that the room is empty','推定0人 · 無人か確認してください'):
    text('모두 이 방에 있으면 1인당 '+density+' m²',density+' m² per person if everyone is in this room','全員がこの部屋にいる場合、1人あたり'+density+' m²')
   const next=area+' · '+(air?text('후드 ','Hood ','フード')+on(state.active)+' · '+text('환기 ','Ventilation ','換気')+on(state.ventOn):
-   text('가상 '+floor+'층 → 도면 '+roomFloor,'Simulated floor '+floor+' → BIM '+roomFloor,'仮想'+floor+'階 → 図面 '+roomFloor)+' · '+assessment)
+   text('모의 '+floor+'층 → 도면 '+roomFloor,'Simulated floor '+floor+' → Plan '+roomFloor,'仮想'+floor+'階 → 図面 '+roomFloor)+' · '+assessment)
   if(read.textContent!==next)read.textContent=next
  }
  function pickAt(x,y){
