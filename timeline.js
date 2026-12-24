@@ -187,9 +187,12 @@
    clearTimeout(flash)
    flash=setTimeout(()=>bar.classList.remove('changed'),900)
  }
+ el('roleLink').textContent=tr('관리실·현장·방문객에게는 이 순간이 어떻게 보일까요? →','See this moment as the control desk, staff on site or a visitor →','管理室・現場・来訪者にはこの時点がどう見える？ →')
  const {x,y}=report
  window.renderTimeline=()=>{
    const t=+el('tick').value,series=data.map(row=>row[floor]),r=series[t]
+   const query=new URLSearchParams(location.search)
+   el('roleLink').href='campus/index.html'+moment.write({t,floor,mode:el('mode').value,ttl:+el('ttl').value,hold:el('hold').checked},query.has('lang')?{lang:query.get('lang')}:{})
    const time=report.time(t)
    el('moment').textContent=time
    const state=r.value===null?'unknown':report.missed(r)?'wrong':'known'
@@ -217,5 +220,12 @@
    curve.innerHTML=`<defs><pattern id="missingBand" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke="var(--gap)" stroke-width="2"/></pattern></defs>${grid}${labels}${report.curve(series,t)}${focus}`
    el('timeline').style.setProperty('--cursor',(x(t)/336*100)+'%')
  }
+ // An address can carry the floor, time and rule from the role views.
+ const opening=moment.read(location.search)
+ floor=opening.floor
+ el('tick').value=opening.t
+ el('mode').value=opening.mode
+ el('ttl').value=opening.ttl
+ el('hold').checked=opening.hold
  refresh()
 })()

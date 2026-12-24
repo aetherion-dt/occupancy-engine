@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const {zones,generate,aggregate}=require('./scale')
+const {zones,generate,aggregate,present,diagnose,reconcile}=require('./scale')
 assert.equal(new Set(zones.map(z=>z.id)).size,1800)
 const times=[]
 let count=0
@@ -29,5 +29,28 @@ const first=s=>s.floors.find(f=>f.key==='A1').zones[0]
 assert.equal(first(s).value,2)
 assert.equal(first(aggregate([...inputs,{...e,value:3}],1)).value,null)
 assert.equal(first(aggregate([],1)).value,null)
+
+// A floor that loses both counters everywhere is one fault, not eighteen.
+const noon=aggregate(generate(17),17)
+const at=key=>noon.floors.find(f=>f.key===key)
+assert.deepEqual(noon.floors.filter(f=>diagnose(f).scope==='floor').map(f=>f.key),['C2','C21','C40'])
+assert.deepEqual(diagnose(at('B4')),{scope:'zones',causes:[{reason:'인원수 충돌',count:1},{reason:'동일 시각 상충',count:1}]})
+assert.equal(diagnose(noon.floors.find(f=>!f.unknown)).scope,'none')
+
+// Entered counts close the range one zone at a time. Blank and impossible entries stay unknown.
+const blind=at('C2'),counts=new Map()
+assert.deepEqual(reconcile(blind,counts),{low:blind.known,high:blind.upper,left:18})
+counts.set(blind.zones[0].id,0)
+assert.deepEqual(reconcile(blind,counts),{low:0,high:158,left:17})
+for(const bad of [-1,11,1.5,NaN,'3']){
+ counts.set(blind.zones[0].id,bad)
+ assert.equal(reconcile(blind,counts).left,18)
+}
+for(const f of noon.floors){
+ const all=new Map(f.zones.map(z=>[z.id,present(zones.find(x=>x.id===z.id),17)]))
+ const done=reconcile(f,all)
+ assert.equal(done.left,0)
+ assert.equal(done.low,done.high)
+}
 times.sort((a,b)=>a-b)
 console.log({count,p50:times[23],p95:times[45]})

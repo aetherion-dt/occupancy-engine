@@ -36,13 +36,19 @@ The [shared adapter](https://github.com/aetherion-dt/building-gym/blob/main/ligh
 
 ## [Occupancy and missing signals](https://labs.atrn.ai/demo/occupancy-engine/campus/scale.html?role=desk)
 
-Play 48 quarter-hour snapshots or select a time in the chart. Read the estimated occupancy range alongside the number of floors with missing signals. The trend follows the current filter and uses synthetic inputs.
+The map draws one bar for each of 100 floors. The hatched share of a bar has no count. Tap a floor, search for one such as `C48`, or follow the priority list. The bar at the bottom moves through 48 quarter-hour snapshots and shows unknown zones for the floors on screen.
 
-Advance the clock in 15-minute steps. Check which floors have incomplete signals before interpreting the estimated headcount.
+At 12:15 floors C2, C21 and C40 lost both counters in all 18 zones, so the page points to the floor network first. Type on-site counts into the empty zones or fill in the simulated ones. The range narrows from 0–168 to 77 people while the sensor records stay unchanged. Press Enter to move to the next zone.
 
 This interactive example uses simulated operations. It sends no commands to building equipment. · 재실 추정과 관측 누락
 
 [![Occupancy and missing signals](docs/campus.jpg)](https://labs.atrn.ai/demo/occupancy-engine/campus/scale.html?role=desk)
+
+## [Five floors by role](https://labs.atrn.ai/demo/occupancy-engine/campus/) · 역할별 화면
+
+The same moment looks different to the control desk, staff on site, the owner, a tenant and a visitor. At 12:15 floor 3 is unknown. The desk sends someone to check, the on-site view records 13 people, and visitors then see the floor in their list. At 12:30 both counters read zero while 17 simulated people are there, so visitors are not sent to that floor first. On-site counts stay in the browser tab and never overwrite a sensor estimate.
+
+Addresses carry the moment. `campus/index.html?role=field&at=12:30&floor=3` opens the on-site view and `index.html?at=12:30&floor=3#gaps` opens the same point in the analysis page.
 
 ## Recorded room occupancy replay · 실측 기록 재생
 

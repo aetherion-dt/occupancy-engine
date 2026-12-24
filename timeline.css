@@ -79,7 +79,7 @@ html[data-theme=dark] body{background:#0d1c27;color:var(--ink)}
 [data-theme=dark] :is(header,small,label,p,strong,summary,a,time,th,td,dt,h2,h3,output,.legend span){color:var(--ink)!important}
 [data-theme=dark] :is(#story .st-nav *,#story #bRead,#story #stWhy,#story .orbitHint){color:var(--ink)!important}
 [data-theme=dark] :is(button,select){background:var(--pane)!important;color:var(--ink)!important;border-color:#607e90!important}
-[data-theme=dark] :is(section,table,tr,td,th,details){border-color:#46647a}
+[data-theme=dark] :is(section,table,tr,td,th,details,.roleLink){border-color:#46647a}
 [data-theme=dark] thead{background:#1f3a4a}
 [data-theme=dark] :is(#story,#story button,#story select,#story .st-nav){background:var(--pane)!important;color:var(--ink)!important;border-color:#607e90!important}
 [data-theme=dark] :is(button[aria-pressed=true],button:hover,.controls button:first-child){background:#03645e!important}
