@@ -76,7 +76,7 @@ html[data-theme=dark] #ruleBar input:checked+span{background:#7be0ca;color:#0c2a
 #study table{width:100%;border-collapse:collapse;text-align:right;margin:8px 0;font-size:14px}
 #study :is(th,td){padding:8px 4px;border-bottom:1px solid var(--edge);vertical-align:middle}
 #study th:first-child{text-align:left}
-#study thead th{font-size:13px;line-height:1.35;color:var(--sub);vertical-align:bottom}
+#study thead th{overflow-wrap:normal;word-break:keep-all;font-size:13px;line-height:1.35;color:var(--sub);vertical-align:bottom}
 #lampRows td small{display:block}
 #lampTable{table-layout:fixed}
 #lampRows button{min-width:64px;padding:6px 8px}
@@ -137,6 +137,7 @@ footer{margin:20px 0 0;padding:12px 0 24px;border-top:1px solid var(--edge)}
  #study table{font-size:13px}
  #study :is(th,td){padding:8px 2px}
 }
+@media(max-width:345px){#study thead th{font-size:12px;letter-spacing:-.03em}}
 @media(prefers-reduced-motion:reduce){.followBar.changed{animation:none}}
 
 /* Outrank the shared dark skin, which would paint sections, status lines and table heads as separate boxes. */
