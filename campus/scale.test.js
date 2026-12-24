@@ -61,3 +61,10 @@ const back=unpack(pack(typed))
 assert.deepEqual([back.t,back.chosen,[...back.marks]],[30,'C40',['C2/17']])
 assert.deepEqual([...back.entered],[['C2/17',new Map([['C-2-1',7],['C-2-2',0]])]])
 for(const bad of [null,'','{}','[1]','{"t":99,"entered":[],"marks":[]}','{"t":3}'])assert.deepEqual(unpack(bad),{t:null,chosen:null,entered:new Map(),marks:new Set()})
+
+// The list keeps the length the visitor chose, whatever rank the chosen floor reaches.
+const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'scale-view.js'),'utf8')
+const nodes={},el=id=>nodes[id]??={set innerHTML(v){this.rows=v.split('<button').length-1},children:[]}
+const state={el,rows:noon.floors,position:78,limit:6,tr:ko=>ko,place:f=>f.key,settled:()=>false,unknownText:String,marks:new Set(),slotKey:f=>f.key,choose(){}}
+require('node:vm').runInNewContext(source.slice(source.indexOf('function drawList'),source.indexOf('function drawFloor'))+';drawList()',state)
+assert.deepEqual([nodes.list.rows,state.limit,nodes.more.hidden,nodes.rank.textContent],[6,6,false,'확인 순위 79 / 100'])

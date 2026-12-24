@@ -105,7 +105,6 @@ function render(){
  drawFloor(rows[position])
 }
 function drawList(){
- limit=Math.max(limit,position+1)
  el('list').innerHTML=rows.slice(0,limit).map((f,i)=>`<button type="button" data-key="${f.key}" aria-pressed="${i===position}"><b>${place(f)}</b><span class="${settled(f)?'visited':f.unknown?'gap':''}">${settled(f)?tr('현장 입력 완료','Entered on site','現地入力済み'):unknownText(f.unknown)}</span><small>${marks.has(slotKey(f))?tr('✓ 점검함','✓ Checked','✓ 点検済み'):tr(`일부 누락 ${f.partial}`,`${f.partial} partial`,`一部欠測${f.partial}`)}</small></button>`).join('')
  for(const b of el('list').children)b.onclick=()=>choose(b.dataset.key)
  el('more').hidden=limit>=rows.length
