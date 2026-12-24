@@ -4,7 +4,7 @@
 #field{display:grid;grid-template:'map result' auto 'priority result' 1fr/minmax(0,.8fr) minmax(0,1.2fr);gap:20px;align-items:start}
 #map{grid-area:map}#result{grid-area:result}#priority{grid-area:priority}
 #map{padding:12px;border-radius:16px;background:linear-gradient(160deg,#103648,#153043);color:#fff}
-#towers{display:block;width:100%;max-width:480px;margin:auto;cursor:pointer;touch-action:pan-y;font:600 11px system-ui;fill:#fff}
+#towers{display:block;width:100%;max-width:480px;margin:auto;cursor:pointer;touch-action:pan-y;font:600 12px system-ui;fill:#fff}
 #towers .known{fill:#4fb8ab}
 #towers .some{fill:#ffe0a3}
 #towers{--gap:#ff8f4d;--seen:#9fd0ff}

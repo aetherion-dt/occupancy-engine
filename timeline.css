@@ -14,7 +14,7 @@ body{overflow-wrap:anywhere}
 .keys .gapKey::before{background:repeating-linear-gradient(125deg,transparent 0 2px,var(--gap) 2px 4px);box-shadow:inset 0 0 0 1px var(--gap)}
 #timeline .trace{position:relative}
 #timeline .trace::after{content:"";position:absolute;left:var(--cursor);top:3%;height:76%;width:2px;background:currentColor;pointer-events:none;transition:left .32s ease}
-#story #curve{display:block;width:100%;margin:0;cursor:crosshair;font:11px system-ui;fill:currentColor}
+#story #curve{display:block;width:100%;margin:0;cursor:crosshair;font:12px system-ui;fill:currentColor}
 /* The thumb centre sits on the same slot as the cursor line in the chart. */
 #story #stControls #stTick{accent-color:var(--trace);min-height:36px;margin:0 0 0 calc(8.04% - 8px);width:calc(89.5% + 16px)}
 #story :is(#transport,#stRanks){display:flex;gap:6px;margin-top:6px}

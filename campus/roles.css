@@ -62,7 +62,7 @@ main{display:block}
 .readings dd{margin:0;font-weight:700;font-size:15px}
 .readings .lost{background:var(--gapSoft);color:var(--gap)}
 .chartTitle{margin:10px 0 0;font-size:13px;color:var(--sub)}
-.dayChart{display:block;width:100%;font:11px system-ui;fill:currentColor}
+.dayChart{display:block;width:100%;font:12px system-ui;fill:currentColor}
 
 .scene{display:block;width:100%;max-width:460px;margin:4px 0 8px}
 .scene .room{fill:var(--soft);stroke:var(--edge)}
