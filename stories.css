@@ -1,4 +1,4 @@
-#story{font:15px/1.55 system-ui;color:#193847;letter-spacing:-.01em;background:#fff;border:1px solid #d7e2e5;border-radius:16px;margin:14px auto 20px;overflow:hidden;text-align:left;max-width:1100px;word-break:keep-all}
+#story{font:15px/1.55 system-ui;color:#193847;letter-spacing:-.01em;background:#fff;border:1px solid #d7e2e5;border-radius:16px;margin:14px auto 20px;overflow:hidden;text-align:left;max-width:1240px;word-break:keep-all}
 #story *{box-sizing:border-box}
 #story [hidden]{display:none!important}
 #story button,#story select{font:600 14px/1.4 system-ui;color:#194a4b;border-radius:9px;border:1px solid #acc8cc;background:white;min-height:40px;padding:8px 12px;cursor:pointer;max-width:100%;width:auto;margin:0;white-space:normal}
