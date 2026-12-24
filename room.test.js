@@ -293,3 +293,11 @@ assert.deepEqual([spent(r=>r[3]>0),spent(r=>r[3]===0),spent(r=>r[3]===null)].map
 assert.deepEqual(replay.intervals([{time:'10:00:00',predicted:1,observed:2},{time:'10:00:30',predicted:1,observed:2},
  {time:'10:01:00',predicted:0,observed:0},{time:'10:03:00',predicted:0,observed:0},{time:'10:03:30',predicted:0,observed:0}]),
  [[36000,36060,1,2],[36060,36180,null,null],[36180,36210,0,0]])
+
+// A lit empty room has three reasons. Here the estimate already reads zero and only waits for a second reading,
+// so the page must not say that the estimate still sees someone.
+const usual=replay.lighting(days,2,5)
+const waiting=days.filter((r,k)=>usual.actions[k]&&r.observed===0&&!usual.held.includes(k))
+assert.deepEqual(waiting.map(r=>[r.time,r.predicted]),[['14:10:11',0],['19:52:16',0]])
+const view=require('node:fs').readFileSync(require('node:path').join(__dirname,'room-view.js'),'utf8')
+assert.ok(view.indexOf('r.predicted===0?')>0&&view.indexOf('r.predicted===0?')<view.indexOf('추정이 사람이 있다고 봐서'))
