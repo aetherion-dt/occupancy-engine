@@ -223,6 +223,7 @@ function refresh(){
 }
 el('mode').value=now.mode;el('ttl').value=now.ttl;el('hold').checked=now.hold
 el('mode').onchange=el('ttl').onchange=el('hold').onchange=()=>{pause();refresh()}
+el('analysis').setAttribute('aria-label',tr('같은 순간 분석','Analyse this moment','この時点を分析'))
 el('tick').setAttribute('aria-label',tr('관측 시각','Observation time','観測時刻'))
 el('tick').oninput=()=>{pause();now.t=+el('tick').value;draw()}
 el('play').onclick=()=>{

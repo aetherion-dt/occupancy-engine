@@ -20,7 +20,7 @@
 <label><span data-en="Sensor faults" data-ja="センサーの状態">센서 상황</span> <select id="mode"><option value="stress" data-en="Multiple faults" data-ja="複合障害">복합 장애</option><option value="mixed" data-en="Missing and conflicting" data-ja="欠測と矛盾">누락과 충돌</option><option value="clean" data-en="Baseline noise" data-ja="通常のノイズ">기본 잡음</option><option value="loss" data-en="All counters down" data-ja="全カウンター停止">전체 계수 중단</option><option value="bias" data-en="3F miscounted" data-ja="3階の誤計数">3층 동시 오계수</option></select></label>
 <label><span data-en="Motion stays valid for" data-ja="動きの有効時間">감지 유효시간</span> <select id="ttl"><option value="0" data-en="Now only" data-ja="現在のみ">현재만</option><option value="15" data-en="15 min" data-ja="15分">15분</option><option value="30" data-en="30 min" data-ja="30分">30분</option></select></label>
 <label><input type="checkbox" id="hold"> <span data-en="Hold zero when motion is missing" data-ja="動きの欠測時は0人判定を保留">움직임 결측 시 0명 보류</span></label></div></details>
-<nav id="analysis" aria-label="같은 순간 분석" translate="no"></nav>
+<nav id="analysis" translate="no"></nav>
 <p class="scope" data-en="Synthetic five-floor experiment. Not connected to real bookings, locations or access rights. On-site counts stay in this browser tab." data-ja="5フロアの合成実験です。実際の予約、位置情報、入室権限とは連携しません。現地の記録はこのタブだけに残ります。">5개 층 합성 실험입니다. 실제 예약·위치·접근 권한과 연동되지 않습니다. 현장 기록은 이 브라우저 탭에만 남습니다.</p>
 </main>
 <section id="controls" translate="no"><button id="play"></button><time id="clock"></time><input type="range" id="tick" min="0" max="47" value="17"></section>
