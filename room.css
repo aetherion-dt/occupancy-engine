@@ -102,6 +102,7 @@ summary{min-height:44px;cursor:pointer}
 #plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #plan label{display:grid;gap:4px;font-size:13px}
 #gapCases{justify-content:flex-start}
+.onward a{display:inline-flex;align-items:center;min-height:44px}
 footer{margin:20px 0 0;padding:12px 0 24px;border-top:1px solid var(--edge)}
 .controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 12px}
 #followPlay{min-width:48px}
@@ -127,3 +128,12 @@ footer{margin:20px 0 0;padding:12px 0 24px;border-top:1px solid var(--edge)}
  #study :is(th,td){padding:8px 2px}
 }
 @media(prefers-reduced-motion:reduce){.followBar.changed{animation:none}}
+
+/* Outrank the shared dark skin, which would paint sections, status lines and table heads as separate boxes. */
+html[data-theme=dark] :is(#_ #_,main,main section,main nav,#status,#metrics,table,thead,tbody,tr,th,td){background-color:transparent}
+html[data-theme=dark] :is(#_ #_ #_,#metrics>div){background-color:transparent!important}
+html[data-theme=dark] :is(#_ #_,#stamp){color:var(--ink)}
+html[data-theme=dark] :is(#_ #_,#insight[data-risk=true],#followRead[data-risk=true]){color:var(--gap)}
+html[data-theme=dark] :is(#_ #_,#lampRows tr[aria-current=true],#stateRows [aria-current=true]){background-color:var(--soft)}
+html[data-theme=dark] :is(#_ #_,#ruleBar span){color:var(--ink)}
+html[data-theme=dark] :is(#_ #_,#ruleBar input:checked+span){color:#0c2a2c}

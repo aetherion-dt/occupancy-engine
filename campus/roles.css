@@ -13,7 +13,9 @@ html[data-theme=dark] :focus-visible{outline-color:#ffca83}
 [hidden]{display:none!important}
 main{display:block}
 
-#entryLinks{margin:0 0 10px}
+#entryLinks{margin:0 0 10px;padding-inline:0}
+#entryLinks a:first-child{margin-left:4px}
+#entryLinks a:last-child{margin-right:4px}
 #entryLinks a{display:grid;place-items:center;min-height:44px;padding:6px 4px;border-radius:9px;color:#1d4356;font:650 14px/1.2 system-ui;text-align:center;text-decoration:none}
 #entryLinks a:hover{background:#ffffffa6}
 #entryLinks a[aria-current]{background:#00675f;color:#fff}
@@ -28,6 +30,7 @@ main{display:block}
 #levels button{display:grid;grid-template-columns:32px minmax(0,1fr) 76px;align-items:center;gap:10px;width:100%;min-height:48px;padding:5px 10px;text-align:right;font-size:14px;font-weight:650;color:#e7f6fe;background:#ffffff0a;border:1px solid #ffffff2b}
 #levels button[aria-pressed=true]{border-color:#60ded1;background:#125363;box-shadow:inset 3px 0 #60ded1}
 #levels b{text-align:left}
+#levels span{white-space:nowrap}
 #levels i{display:grid;grid-template-columns:repeat(20,1fr);gap:4px 3px;height:24px;align-items:center;justify-items:center}
 #levels em{width:8px;height:8px;border-radius:50%;background:#ffffff24}
 #levels .lit{background:#66e4cf}
@@ -92,12 +95,11 @@ main{display:block}
 #options .out{border-style:dashed;color:var(--sub)}
 #options .out i{background:linear-gradient(90deg,#c98a3a var(--w),#dbe5e9 var(--w))}
 #options .out.gap i{background:repeating-linear-gradient(125deg,transparent 0 4px,var(--gap) 4px 6px)}
-html[data-theme=dark] :is(#options i,.meter i){--rest:#2e4757}
 html[data-theme=dark] #options i{background:linear-gradient(90deg,var(--trace) var(--w),#2e4757 var(--w))}
 
 #summary{margin-top:20px}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:4px 8px;border-bottom:1px solid var(--edge);text-align:right}
+th,td{padding:4px 8px;border-bottom:1px solid var(--edge);text-align:right;overflow-wrap:normal}
 th:first-child{text-align:left}
 thead th{padding-block:8px;background:var(--soft);font-weight:650}
 .wide{text-align:left!important;color:var(--sub)}
@@ -120,9 +122,9 @@ html[data-theme=dark] .meter i{background:linear-gradient(90deg,var(--gap) var(-
 .scope{margin:14px 0;font-size:13px;color:var(--sub)}
 
 /* One clock for every role. It stays at the bottom edge while the page scrolls. */
-#controls{position:sticky;z-index:6;bottom:0;display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:12px;margin:0 -8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border:1px solid var(--edge);border-radius:14px 14px 0 0;background:var(--pane);box-shadow:0 -6px 18px #1a3a4c1c}
+#controls{position:sticky;z-index:6;bottom:0;display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:12px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border:1px solid var(--edge);border-radius:14px 14px 0 0;background:var(--pane);box-shadow:0 -6px 18px #1a3a4c1c}
 #play{min-width:96px;border:0;background:#00675f;color:#fff;font-weight:650}
-#clock{min-width:56px;font-size:20px;font-weight:700}
+#controls #clock{min-width:56px;font-size:20px;font-weight:700}
 #tick{width:100%;min-height:36px;margin:0;accent-color:#00786b;cursor:pointer}
 
 body:is(.staff,.guest) :is(#deck,#summary){display:none}
@@ -139,7 +141,7 @@ body.guest #favorite{display:none}
  #stack,#panel{padding:10px 12px}
  .field #panel{grid-row:1}
  #levels{gap:4px;margin:8px 0}
- #levels button{min-height:42px;padding:4px 8px;grid-template-columns:26px minmax(0,1fr) 68px;gap:8px}
+ #levels button{min-height:42px;padding:4px 8px;grid-template-columns:26px minmax(0,1fr) 70px;gap:8px}
  #levels em{width:6px;height:6px}
  #levels i{height:18px;gap:3px 2px}
  .readings{gap:4px}
@@ -150,3 +152,31 @@ body.guest #favorite{display:none}
  #options>*{min-height:48px;padding-inline:10px}
  #controls{margin:0 -12px;border-radius:14px 14px 0 0}
 }
+@media(max-width:359px){
+ #entryLinks a{padding-inline:0;font-size:12px}
+ #levels button{font-size:13px;gap:6px}
+ #levels em{width:5px;height:5px}
+ #summary table{font-size:13px}
+ tbody button{min-width:42px}
+}
+
+/* Outrank the shared dark skin of the hosting site: one page background, and the colours that carry meaning stay. */
+html[data-theme=dark] :is(#_ #_,main,main section,main article,#panel,#summary,#analysis,#filters,#detail,#priority,#chart,#quality,.fold,th,#pager button){background-color:transparent}
+html[data-theme=dark] :is(#_ #_,thead th){background-color:var(--soft)}
+html[data-theme=dark] :is(#_ #_,#deck,#result,#best,#controls){background-color:var(--pane)}
+html[data-theme=dark] :is(#_ #_,tr.chosen){background-color:var(--soft)}
+html[data-theme=dark] :is(#_ #_,#entryLinks){background-color:#1b3342}
+html[data-theme=dark] :is(#_ #_,#entryLinks a){color:#dcebf4}
+html[data-theme=dark] :is(#_ #_,#entryLinks a[aria-current]){background-color:#7be0ca;color:#0c2a2c}
+html[data-theme=dark] :is(#_ #_,#lede,.tally,.fold label,#settings span,#clock,#timeNow){color:var(--ink)}
+html[data-theme=dark] :is(#_ #_,.answer>strong){color:var(--trace)}
+html[data-theme=dark] :is(#_ #_,.answer:is(.unknown,.zero)>strong,td:is(.unknown,.zero)){color:var(--gap)}
+html[data-theme=dark] :is(#_ #_,.answer.busy>strong,td.busy){color:var(--busy)}
+html[data-theme=dark] :is(#_ #_,.answer.visited>strong,td.visited){color:var(--seen)}
+html[data-theme=dark] :is(#_ #_,.act){background-color:#00675f;color:#fff}
+html[data-theme=dark] :is(#_ #_,.nextStep span){color:#fff}
+html[data-theme=dark] :is(#_ #_,#analysis a:not(.nextStep)){color:var(--ink)}
+html[data-theme=dark] :is(#_ #_ #_,#levels button){background-color:#ffffff0a!important;border-color:#ffffff2b!important}
+html[data-theme=dark] :is(#_ #_ #_ #_,#levels button[aria-pressed=true]){background-color:#125363!important;border-color:#60ded1!important}
+html[data-theme=dark] :is(#_ #_ #_,#levels :is(.unknown,.zero) span){color:#ffd9a6!important}
+html[data-theme=dark] :is(#_ #_ #_,#levels .visited span){color:#bfe0ff!important}

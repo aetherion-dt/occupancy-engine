@@ -16,14 +16,18 @@
 .followBar.on{visibility:visible;opacity:1;transform:none}
 body.hasFollowBar{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 html:has(.followBar.on){scroll-padding-bottom:104px}
-html[data-theme=dark] .followBar{background:#142837;border-color:#46647a}
+html[data-theme=dark] :is(#_ #_,.followBar){background-color:#142837;border-color:#46647a}
 html[data-theme=dark] .tabBar{background:#1b3342}
 html[data-theme=dark] .tabBar button[role=tab]{background:transparent!important;color:#dcebf4!important}
 html[data-theme=dark] .tabBar button[role=tab][aria-selected=true]{background:#7be0ca!important;color:#0c2a2c!important}
 html[data-theme=dark] .fold{border-color:#46647a}
+html[data-theme=dark] :is(#_ #_ #_,summary){background-color:transparent!important}
 @media(max-width:480px){
  .tabBar{gap:2px;padding:3px}
  .tabBar button[role=tab]{padding:6px 3px;font-size:13px}
+}
+@media(max-width:359px){
+ .tabBar button[role=tab]{padding-inline:1px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.followBar{transition:none}}
 /* The shared site header already names the page. Keep the title for assistive technology only. */

@@ -15,11 +15,12 @@ class Node{
  closest(tag){for(let n=this;n;n=n.parentElement)if(n.tag===tag)return n;return null}
  walk(){return [this,...this.children.flatMap(n=>n.walk())]}
  scrollIntoView(){this.scrolls++}
+ getBoundingClientRect(){return {top:this.tag==='div'&&this.className==='tabBar'?barTop:900}}
  dispatchEvent(){}
  addEventListener(k,f){this.events[k]=f}
  focus(){document.activeElement=this}
 }
-let document
+let document,barTop=900,went=[]
 function open({hash='',lang='ko',saved={}}={}){
  const body=new Node('body'),root=new Node('div','',{tabs:'main',ko:'분석',en:'Analysis',ja:'分析'})
  const [one,two,three]=[['one','하나'],['two','둘'],['three','셋']].map(([id,ko])=>new Node('div',id,{ko,en:id,ja:id+'章'}))
@@ -31,13 +32,13 @@ function open({hash='',lang='ko',saved={}}={}){
   activeElement:null,documentElement:{lang,scrollHeight:2000},body,readyState:'complete',
   createElement:tag=>new Node(tag),
   getElementById:id=>body.walk().find(n=>n.id===id)??null,
-  querySelectorAll:q=>q==='[data-tabs]'?[root]:[],
+  querySelectorAll:q=>q==='[data-tabs]'?[root]:q==='details.fold[id]'?[outer]:[],
   querySelector:()=>null
  }
  const listeners={},location={pathname:'/demo/',search:'',hash}
  const window={}
  vm.runInNewContext(source,{
-  window,document,location,Event:class{},URLSearchParams,decodeURIComponent,scrollY:0,innerHeight:800,scrollTo(){},
+  window,document,location,Event:class{},URLSearchParams,decodeURIComponent,scrollY:0,innerHeight:800,scrollTo:to=>went.push(to.top),
   sessionStorage:{getItem:k=>saved[k]??null,setItem:(k,v)=>{saved[k]=v}},
   history:{state:null,replaceState:(a,b,url)=>{location.hash=url}},
   addEventListener:(k,f)=>{listeners[k]=f}
@@ -58,6 +59,16 @@ assert.deepEqual(page.tabs.map(t=>t.tabIndex),[0,-1,-1])
 page.tabs[2].onclick()
 assert.deepEqual(shown(page),[false,false,true])
 assert.equal(page.location.hash,'#three')
+
+// A fold that was left open opens again, and closing it is remembered too.
+const kept={},fold=open({saved:kept}).outer
+assert.equal(fold.open,false)
+fold.open=true
+fold.events.toggle()
+assert.equal(open({saved:kept}).outer.open,true)
+fold.open=false
+fold.events.toggle()
+assert.equal(open({saved:kept}).outer.open,false)
 assert.deepEqual(shown(open({saved:page.saved})),[false,false,true])
 
 // An address inside a closed fold opens the tab and every fold around the target.
@@ -69,6 +80,10 @@ page.location.hash='#one'
 page.listeners.hashchange()
 assert.deepEqual(shown(page),[true,false,false])
 assert.equal(page.bar.scrolls,1)
+// A tab bar on the first screen keeps the title above it in view.
+barTop=150
+page.window.openSection('three')
+assert.deepEqual([page.bar.scrolls,went],[1,[0]])
 assert.equal(page.window.openSection('missing'),false)
 for(const hash of ['#unknown','#%E0%A4%A'])assert.deepEqual(shown(open({hash})),[true,false,false])
 
