@@ -22,11 +22,13 @@ html[data-theme=dark] :focus-visible{outline-color:#ffca83}
 #status{font-size:14px;color:var(--sub);margin-bottom:8px}
 
 #viewer{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+/* Keep the width while the record is checked, so the header of the site that hosts the page can align with it. */
+#viewer[aria-busy=true]{visibility:hidden}
 #replay{min-width:0}
 #ruleBar{display:grid;gap:6px}
-#ruleBar fieldset{display:flex;gap:3px;min-width:0;margin:0;padding:3px;border:0;border-radius:10px;background:#e4eef0}
-html[data-theme=dark] #ruleBar fieldset{background:#1b3342}
-#ruleBar legend{float:left;flex:0 0 112px;display:grid;align-content:center;padding:0 8px;font-size:13px;font-weight:650;line-height:1.3;color:var(--sub)}
+#ruleBar>div{display:flex;gap:3px;min-width:0;padding:3px;border-radius:10px;background:#e4eef0}
+html[data-theme=dark] #ruleBar>div{background:#1b3342}
+#ruleBar b{flex:0 0 112px;display:grid;align-content:center;padding:0 8px;font-size:13px;font-weight:650;line-height:1.3;color:var(--sub)}
 #ruleBar label{position:relative;display:grid;flex:1;min-width:0;cursor:pointer}
 #ruleBar input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 #ruleBar span{display:grid;place-items:center;min-height:40px;padding:4px;border-radius:8px;font-size:14px;font-weight:650;line-height:1.2;text-align:center}
@@ -64,6 +66,7 @@ html[data-theme=dark] #ruleBar input:checked+span{background:#7be0ca;color:#0c2a
 #plot{display:block;width:100%;height:142px;border-radius:10px;background:var(--soft);cursor:crosshair}
 #windowInfo{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;font-size:13px;color:var(--sub);margin:4px 0}
 #replay nav{display:grid;grid-template-columns:1.2fr repeat(4,minmax(0,1fr));gap:6px;margin:2px 0 8px}
+#replay nav select{height:auto}
 #replay nav>*{min-width:0;padding:6px 4px}
 #play,#followPlay{border:0;background:#00675f;color:#fff;font-weight:650}
 #signals{font-size:13px;color:var(--sub)}
@@ -123,7 +126,7 @@ footer{margin:20px 0 0;padding:12px 0 24px;border-top:1px solid var(--edge)}
  #replay{position:sticky;top:calc(var(--labs-clearance,0px) + 12px)}
 }
 @media(max-width:560px){
- #ruleBar legend{flex-basis:92px;padding:0 4px;font-size:12px}
+ #ruleBar b{flex-basis:92px;padding:0 4px;font-size:12px}
  #outcome button{grid-template-columns:minmax(0,1fr);padding:7px 10px}
  #day{height:84px}
  #plot{height:122px}

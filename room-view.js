@@ -62,7 +62,7 @@ try{
  }
  const watts=()=>+$('watts').value
  for(const [id,legend,values,name] of [['lampPolicy',tr('사람이 있다고 보는 기준','Count as occupied','在室とみなす条件'),confirms,confirmName],['lampDelay',tr('끄기 전 기다림','Wait before off','消灯までの猶予'),waits,waitName]]){
-  $(id).querySelector('legend').textContent=legend
+  $(id+'Name').textContent=legend
   $(id).insertAdjacentHTML('beforeend',values.map(v=>`<label><input type="radio" name="${id}" value="${v}"><span>${name(v)}</span></label>`).join(''))
   $(id).onchange=e=>{
    stop()
@@ -460,7 +460,7 @@ try{
  seek.oninput=()=>{stop();i=+seek.value;draw()}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)$('speed').value='1'
- $('viewer').hidden=false
+ $('viewer').removeAttribute('aria-busy')
  $('status').textContent=tr('한 방의 2017년 12월 23일 실측 기록입니다. 조명은 이 기록에 규칙을 적용한 모의 결과입니다.','A measured record of one room on 23 December 2017. The lights are simulated by applying the rule to it.','1室の2017年12月23日の実測記録です。照明はこの記録に規則を当てはめた模擬結果です。')
  $('verified').textContent=verified?tr('저장본 4,241건이 기준값과 일치합니다.','All 4,241 stored readings match the reference copy.','保存版4,241件は基準値と一致しています。'):tr('형식만 확인했습니다. 이 환경에서는 기준값과 대조할 수 없습니다.','Only the format was checked. The reference comparison is not available here.','形式のみ確認しました。この環境では基準値と照合できません。')
  stop();theme();showRuns();showEvents();showCosts();setRule()
