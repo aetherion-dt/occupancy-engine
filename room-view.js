@@ -46,7 +46,7 @@ try{
   const now=impacts[waits.indexOf(wait)]
   const tile=(id,name,seconds,cases)=>{
    $(id).disabled=!cases.length
-   $(id).innerHTML=`<span>${name}</span><b>${length(seconds)}</b><small>${cases.length?tr(`${cases.length}건 · 다음 보기 →`,`${cases.length} reading${cases.length===1?'':'s'} · next →`,`${cases.length}件 · 次を見る →`):tr('해당 기록 없음','None','該当なし')}</small>`
+   $(id).innerHTML=`<span>${name}</span><b>${length(seconds)}</b><small>${cases.length?tr(`${cases.length}건 · 다음 보기 →`,`${cases.length} case${cases.length===1?'':'s'} · next →`,`${cases.length}件 · 次を見る →`):tr('해당 기록 없음','None','該当なし')}</small>`
    $(id).onclick=()=>pick(after(cases))
   }
   tile('darkCase',tr('사람이 있는데 꺼짐','Off with people inside','人がいるのに消灯'),now.occupiedDark,lamp.dark)
