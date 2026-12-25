@@ -103,7 +103,7 @@ html[data-theme=dark] body{background:#0d1c27;color:var(--ink)}
 [data-theme=dark] .floor i{background:linear-gradient(90deg,#4fc5b2 var(--w),#2e4757 var(--w))}
 [data-theme=dark] .floor.warn i{background:repeating-linear-gradient(125deg,#3d3222 0 4px,#d98d45 4px 6px)}
 [data-theme=dark] .floor.warn{color:#ffd096!important}
-[data-theme=dark] #story #stCanvas{background:#eef5f6}
+[data-theme=dark] #story #stCanvas{background:#10242f}
 @media(max-width:760px){
  #story .st-main{grid-template-columns:minmax(0,1fr);padding:10px}
  #story .st-guide{grid-row:1}
@@ -113,6 +113,7 @@ html[data-theme=dark] body{background:#0d1c27;color:var(--ink)}
  #story .st-nav button{padding-inline:6px;font-size:14px}
  header small{font-size:12px}
 }
+@media(max-width:360px){#rule .line{flex-wrap:nowrap}#rule #mode{flex:1;min-width:0}#story .st-nav{grid-template-columns:auto minmax(0,2fr) minmax(0,1fr)}#story .st-nav button{padding-inline:4px;font-size:13px;letter-spacing:-.02em}}
 @media(max-width:400px){
  #ruleResult>div{padding:8px 10px}
  #ruleResult b{font-size:22px}

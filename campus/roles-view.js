@@ -55,7 +55,7 @@ function why(x){
 }
 const value=x=>x.kind==='visited'?tr(`현장 ${x.visit}명`,`On site ${x.visit}`,`現地${x.visit}人`):x.count===null?unknown:people(x.count)
 const signed=n=>(n>0?'+':n<0?'−':'')+people(Math.abs(n))
-const readings=row=>Object.entries(names).map(([k,name])=>{
+const readings=row=>Object.entries({...names,gate:tr('출입문','Door','入退室')}).map(([k,name])=>{
  const v=row[k]
  const text=v===null?tr('끊김','Offline','途切れ'):k==='motion'?v?tr('있음','Seen','あり'):tr('없음','None','なし'):k==='ppm'?v+' ppm':people(v)
  return `<div class="${v===null?'lost':''}"><dt>${name}</dt><dd>${text}</dd></div>`

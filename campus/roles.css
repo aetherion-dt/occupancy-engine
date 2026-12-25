@@ -32,8 +32,8 @@ main{display:block}
 #levels button[aria-pressed=true]:not(.due){box-shadow:inset 3px 0 #60ded1}
 #levels b{text-align:left}
 #levels span{white-space:nowrap}
-#levels i{display:grid;grid-template-columns:repeat(20,1fr);gap:4px 3px;height:24px;align-items:center;justify-items:center}
-#levels em{width:8px;height:8px;border-radius:50%;background:#ffffff24}
+#levels i{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px 3px;height:24px;align-items:center;justify-items:center}
+#levels em{width:min(var(--dot,8px),100%);aspect-ratio:1;border-radius:50%;background:#ffffff24}
 #levels .lit{background:#66e4cf}
 #levels .busy .lit{background:#ffca82}
 #levels .visited .lit{background:#9fd0ff}
@@ -62,7 +62,8 @@ main{display:block}
 .readings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
 .readings div{padding:7px 9px;border-radius:8px;background:var(--soft);min-width:0}
 .readings dt{font-size:12px;color:var(--sub)}
-.readings dd{margin:0;font-weight:700;font-size:15px}
+.readings dd{margin:0;font-weight:700;font-size:15px;white-space:nowrap}
+@media(max-width:1000px){.readings dt{letter-spacing:-.02em}.readings dd{font-size:14px;letter-spacing:-.02em}}
 .readings .lost{background:var(--gapSoft);color:var(--gap)}
 .chartTitle{margin:10px 0 0;font-size:13px;color:var(--sub)}
 .dayChart{display:block;width:100%;font:12px system-ui;fill:currentColor}
@@ -108,6 +109,7 @@ thead th{padding-block:8px;background:var(--soft);font-weight:650}
 .wide{text-align:left!important;color:var(--sub)}
 tbody button{min-height:40px;min-width:48px;font-weight:700}
 tbody tr.chosen{background:var(--soft)}
+@media(min-width:760px){#summary table:has(.wide){table-layout:fixed}#summary table:has(.wide) th:nth-child(1){width:68px}#summary table:has(.wide) th:nth-child(2){width:112px}#summary table:has(.wide) th:nth-child(3){width:138px}#summary table:has(.wide) th:nth-child(4){width:112px}}
 td:is(.unknown,.zero){color:var(--gap);font-weight:700}
 td.busy{color:var(--busy);font-weight:700}
 td.visited{color:var(--seen);font-weight:700}
@@ -150,7 +152,7 @@ body.guest #favorite{display:none}
  #levels{gap:4px;margin:8px 0}
  #panel>p:not(.chartTitle){min-height:4.65em}
  #levels button{min-height:42px;padding:4px 8px;grid-template-columns:26px minmax(0,1fr) 70px;gap:8px}
- #levels em{width:6px;height:6px}
+ #levels{--dot:6px}
  #levels i{height:18px;gap:3px 2px}
  .readings{gap:4px}
  .readings div{padding:6px 4px}
@@ -164,7 +166,7 @@ body.guest #favorite{display:none}
  .readings{grid-template-columns:repeat(2,minmax(0,1fr))}
  #entryLinks a{padding-inline:0;font-size:12px}
  #levels button{font-size:13px;gap:6px}
- #levels em{width:5px;height:5px}
+ #levels{--dot:5px}
  #summary table{font-size:13px}
  tbody button{min-width:42px}
 }
@@ -189,3 +191,5 @@ html[data-theme=dark] :is(#_ #_ #_,#levels button){background-color:#ffffff0a!im
 html[data-theme=dark] :is(#_ #_ #_ #_,#levels button[aria-pressed=true]){background-color:#125363!important;border-color:#60ded1!important}
 html[data-theme=dark] :is(#_ #_ #_,#levels .due span){color:#ffd9a6!important}
 html[data-theme=dark] :is(#_ #_ #_,#levels .visited span){color:#bfe0ff!important}
+#summary td:nth-child(2){white-space:nowrap}
+@media(max-width:350px){.answer:lang(en){min-height:79px;align-content:start}#summary tbody tr{height:50px}}

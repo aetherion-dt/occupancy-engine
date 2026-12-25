@@ -34,6 +34,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 32p
 #detail p.warn{border-color:#bc6916;background:#fff3df}
 #detail h2:lang(en){min-height:3.2em}
 /* All three sentences share one cell, so the longest one sets the height and nothing below moves. */
+#detail dd{white-space:nowrap}
 #detail .oneOf{display:grid}
 #detail .oneOf>*{grid-area:1/1;display:flex;align-items:center}
 #detail .oneOf>:not(.on){visibility:hidden}

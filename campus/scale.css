@@ -91,3 +91,5 @@ html[data-theme=dark] :is(#_ #_,#list b){color:var(--ink)}
 html[data-theme=dark] :is(#_ #_,#series){background-color:transparent}
 @media(max-width:380px){#detail>p:not(.tally,.links){min-height:4.65em}}
 @media(max-width:360px){#filters{gap:6px}#filters button{padding-inline:8px}#filters input{padding-inline:7px 0}}
+/* Rows kept for texts whose length changes with the floor. */
+@media(max-width:350px){#lede{min-height:90px}#rank{min-height:43.5px}#detail>p.tally:lang(en),#detail>p.tally:lang(ja){min-height:70px}:is(#prev,#next):lang(ja){white-space:nowrap;padding-inline:4px}}
