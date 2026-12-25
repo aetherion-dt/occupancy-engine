@@ -193,3 +193,6 @@ html[data-theme=dark] :is(#_ #_ #_,#levels .due span){color:#ffd9a6!important}
 html[data-theme=dark] :is(#_ #_ #_,#levels .visited span){color:#bfe0ff!important}
 #summary td:nth-child(2){white-space:nowrap}
 @media(max-width:350px){.answer:lang(en){min-height:79px;align-content:start}#summary tbody tr{height:50px}}
+/* Notes change while the day plays. Every row keeps room for two lines, so nothing below it moves. */
+@media(min-width:760px){#summary tbody tr:has(.wide){height:53px}}
+@media(min-width:760px) and (max-width:880px){#summary table:has(.wide) th:nth-child(1){width:64px}#summary table:has(.wide) th:nth-child(2){width:88px}#summary table:has(.wide) th:nth-child(3){width:120px}#summary table:has(.wide) th:nth-child(4){width:96px}}
