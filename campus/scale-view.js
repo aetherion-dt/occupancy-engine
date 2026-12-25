@@ -115,13 +115,18 @@ function drawList(){
 function drawFloor(f){
  const saved=entries(f),cause=campus.diagnose(f),blind=f.zones.filter(z=>z.value===null)
  const waiting=rows.find(x=>x!==f&&x.unknown&&!settled(x))
- const advice=cause.scope==='floor'?tr('18구역 모두 출입 계수기와 카메라가 끊겼습니다. 구역을 하나씩 보기 전에 층 통신 장비부터 확인하세요.','Both counters are offline in all 18 zones. Check the floor network before going zone by zone.','18区画すべてで入退室カウンターとカメラが途切れています。区画ごとに見る前に階の通信機器を確認してください。'):
+ const advice=cause.scope==='floor'?tr('18구역 모두 계수기와 카메라가 끊겼습니다. 층 통신 장비부터 확인하세요.','Counters and cameras are offline in all 18 zones. Check the floor network first.','18区画すべてで計数器とカメラが途切れています。先に階の通信機器を確認してください。'):
   cause.scope==='zones'?tr('원인: ','Causes: ','原因：')+cause.causes.map(c=>issue(c.reason)+' '+c.count).join(' · ')+tr('. 현장 인원을 넣으면 범위가 좁아집니다.','. Enter on-site counts to narrow the range.','。現地の人数を入れると幅が狭まります。'):
   f.partial?tr(`일부 신호가 끊긴 구역이 ${f.partial}곳 있지만 나머지 신호로 추정했습니다.`,`${f.partial} ${f.partial===1?'zone lost':'zones lost'} a signal, but the rest gave an estimate.`,`一部の信号が途切れた区画が${f.partial}か所ありますが、残りの信号で推定しました。`):
   tr('모든 구역의 신호가 들어옵니다. 좌석은 현장에서 확인하세요.','Every zone is reporting. Check seats on arrival.','すべての区画の信号が届いています。座席は現地で確認してください。')
  el('detail').innerHTML=`<div class="answer ${f.unknown?'unknown':''}"><b>${place(f)}</b><strong></strong></div>
  <p>${advice}</p><div class="range"><i></i><b></b></div><p class="tally" role="status"></p>
- ${owner?'':`<div class="acts">${blind.length?(settled(f)?(waiting?`<button type="button" class="act" data-onward>${tr(`다음 미상 층 · ${place(waiting)} →`,`Next unknown floor · ${place(waiting)} →`,`次の不明な階 · ${place(waiting)} →`)}</button>`:''):`<button type="button" class="act" data-fill>${tr('현장 인원 넣기 (합성)','Enter on-site counts (simulated)','現地の人数を入れる（合成）')}</button>`)+`<button type="button" data-clear>${tr('입력 지우기','Clear entries','入力を消す')}</button>`:''}${f.unknown||f.partial?`<button type="button" id="mark"></button>`:''}</div>`}
+ ${owner?'':`<div class="acts">${
+  !blind.length?`<button type="button" class="act" disabled>${tr('인원을 넣을 구역 없음','No zone needs a count','入力が必要な区画なし')}</button>`:
+  !settled(f)?`<button type="button" class="act" data-fill>${tr('현장 인원 넣기 (합성)','Enter on-site counts (simulated)','現地の人数を入れる（合成）')}</button>`:
+  waiting?`<button type="button" class="act" data-onward>${tr(`다음 미상 층 · ${place(waiting)} →`,`Next unknown floor · ${place(waiting)} →`,`次の不明な階 · ${place(waiting)} →`)}</button>`:
+  `<button type="button" class="act" disabled>${tr('모든 층 입력 완료','Every floor is entered','すべての階を入力済み')}</button>`
+ }<button type="button" data-clear>${tr('입력 지우기','Clear entries','入力を消す')}</button><button type="button" id="mark"></button></div>`}
  <div id="zones" class="${cause.scope==='floor'?'same':''}">${f.zones.map(z=>{
   const why=z.issues.length?z.value===null?issue(z.issues[z.issues.length-1]):z.issues.map(issue).join(' · '):''
   return `<label class="${z.value===null?'bad':why?'some':''}"><span>${zoneName(z.label)}</span>${z.value===null&&!owner?`<input inputmode="numeric" pattern="[0-9]*" maxlength="2" data-zone="${z.id}" data-max="${z.capacity}" placeholder="?" value="${saved.get(z.id)??''}" aria-label="${zoneName(z.label)} ${tr('현장 인원, 최대 '+z.capacity,'people on site, up to '+z.capacity,'現地の人数、最大'+z.capacity)}">`:`<b>${z.value===null?tr('미상','Unknown','不明'):z.value}</b>`}<small>${why||tr('정상','OK','正常')}</small></label>`
@@ -131,11 +136,13 @@ function drawFloor(f){
   const {low,high,left}=campus.reconcile(f,saved)
   el('detail').querySelector('strong').textContent=low===high?people(low):unknownText(left)
   el('detail').querySelector('.answer').className='answer '+(left?'unknown':f.unknown?'visited':'')
+  if(wipe)wipe.disabled=!saved.size
   el('detail').querySelector('.range i').style.width=100*low/168+'%'
   el('detail').querySelector('.range b').style.width=100*(high-low)/168+'%'
   el('detail').querySelector('.tally').textContent=(low===high?tr(`이 층은 ${low}명입니다.`,`${people(low)} on this floor.`,`この階は${low}人です。`):tr(`이 층은 ${low}~${high}명입니다.`,`${low} to ${high} people on this floor.`,`この階は${low}～${high}人です。`))+
    (f.unknown&&left<f.unknown?tr(` 현장 입력 ${f.unknown-left}곳을 더했고 센서 기록은 그대로 둡니다.`,` ${f.unknown-left} on-site entries added. Sensor records are unchanged.`,` 現地入力${f.unknown-left}か所を加えました。センサー記録は変えません。`):'')
  }
+ const wipe=el('detail').querySelector('[data-clear]')
  tally()
  const fields=[...el('detail').querySelectorAll('[data-zone]')]
  fields.forEach((input,i)=>{
@@ -153,18 +160,19 @@ function drawFloor(f){
    e.preventDefault()
    if(fields[i+1])return fields[i+1].focus()
    if(settled(f))render()
-   el('detail').querySelector('.act').focus()
+   el('detail').querySelector('.act:enabled,[data-clear]').focus()
   }
  })
  const press=(selector,action)=>{const b=el('detail').querySelector(selector);if(b)b.onclick=action}
  press('[data-fill]',()=>{
   for(const z of campus.zones)if(blind.some(b=>b.id===z.id)&&!saved.has(z.id))saved.set(z.id,campus.present(z,t))
-  render();el('detail').querySelector('.act,[data-clear]').focus({preventScroll:true})
+  render();el('detail').querySelector('.act:enabled,[data-clear]').focus({preventScroll:true})
  })
  press('[data-clear]',()=>{saved.clear();render();el('detail').querySelector('[data-fill]').focus({preventScroll:true})})
  press('[data-onward]',()=>choose(waiting.key))
  const mark=el('mark')
  if(mark){
+  mark.disabled=!f.unknown&&!f.partial
   const name=()=>{
    const on=marks.has(slotKey(f))
    mark.textContent=on?tr('✓ 점검함','✓ Checked','✓ 点検済み'):tr('점검 표시','Mark as checked','点検済みにする')
