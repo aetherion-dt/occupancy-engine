@@ -1,6 +1,10 @@
 'use strict'
 ;(()=>{
  const {t,num,pct,stat,bar,sites,source,mount}=fieldPanel()
+ const requested=new URLSearchParams(location.search).get('study')
+ const sg=t('싱가포르','Singapore','シンガポール')
+ const spaces=[t('강의실','Lecture room','講義室'),t('사무실','Office','オフィス'),t('도서관','Library','図書館')]
+ Object.keys(singaporeChecks).forEach((k,i)=>sites.push([k,sg+' · '+spaces[Math.floor(i/2)]+' '+(i+1)]))
  const names={
   midpoint:t('조도 기준','Light baseline','照度基準'),
   active:t('움직임 감지 상태','Motion status','人感センサー'),
@@ -8,10 +12,11 @@
   fusion:t('조도·CO₂','Light and CO₂','照度・CO₂'),
   transfer:t('벨기에 모델 그대로','Belgian model, unchanged','ベルギーのモデルを適用')
  }
- mount(t('다른 사무실에서도 빈방을 구분할까요?','Does the model recognize an empty room elsewhere?','別のオフィスでも空室を判別できる？'),
- t('올보르 F실은 학습에 쓰지 않았습니다. 장소를 바꿔 사람을 놓쳤거나 빈방을 사용 중으로 잘못 판단한 횟수를 비교하세요.','Room F was excluded from training. Change rooms to compare misses and false alarms.','F室は学習対象外です。部屋を変えて見逃しと誤検出を比較します。'),
- [[t('평가 장소','Evaluation site','評価場所'),sites], [t('비교 항목','Measure','指標'),[['balanced',t('균형 정확도','Balanced accuracy','均衡精度')],['recall',t('재실 감지율','Presence recall','在室検出率')],['specificity',t('빈방 감지율','Vacancy recall','空室検出率')],['precision',t('재실 판정 정밀도','Presence precision','在室適合率')]]]],
+ mount(t('다른 건물에서도 빈방을 구분할까요?','Does the model recognize an empty room elsewhere?','別の建物でも空室を判別できる？'),
+ t('공간을 바꿔 재실을 놓친 횟수와 빈방을 사용 중으로 잘못 판단한 횟수를 비교하세요.','Change rooms to compare missed occupants and false alarms.','部屋を変えて在室の見逃しと空室の誤検出を比較します。'),
+ [[t('평가 장소','Evaluation site','評価場所'),sites,requested], [t('비교 항목','Measure','指標'),[['balanced',t('균형 정확도','Balanced accuracy','均衡精度')],['recall',t('재실 감지율','Presence recall','在室検出率')],['specificity',t('빈방 감지율','Vacancy recall','空室検出率')],['precision',t('재실 판정 정밀도','Presence precision','在室適合率')]]]],
  (site,key)=>{
+  if(Object.hasOwn(singaporeChecks,site))return singaporeView(site,key,{t,pct,stat,num,bar})
   const {reports:r}=occupancyChecks.summary[site],be=site==='Belgium'
   const model=be?'fusion':'building',m=r[model]
   const n=m.tp+m.tn+m.fp+m.fn

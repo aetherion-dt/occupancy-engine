@@ -1,5 +1,19 @@
 # Aetherion Occupancy Engine · 재실 관측실
 
+[Compare presence detection across five rooms in Singapore](https://labs.atrn.ai/demo/occupancy-engine/room.html?lang=en&study=SG1#fieldStudy). Choose a lecture room, office or library to compare missed occupants and false alarms after room-level calibration.
+
+![Comparing a transferred rule with locally calibrated light and carbon dioxide rules](docs/singapore-rooms.png)
+
+### Test on later dates at NUS SDE4
+
+Across 6,698 matched five-minute samples, mean balanced accuracy with equal room weights was 53.9% for the Belgian light and CO₂ model and 77.3% for a locally selected rule. Individual results ranged from 63.6% to 93.4%. This is an exploratory replay using presence labels. It cannot validate automatic booking release or unattended lighting control.
+
+Split each room's recorded weekdays chronologically. Fit the light threshold and light plus CO₂ classifier on the first 50% of dates. Select on the next 20% by mean recall of both classes, favoring the simpler rule in a tie. Refit using the first 70% and score the remaining dates, 08:00–18:00 Singapore time. Cut points round down. Missing input or a time gap resets the 15-minute feature history.
+
+The indoor sensors have a nighttime light peak. Compare a hypothetical +8 h shift to the published clock following [Lura et al.](https://doi.org/10.5281/zenodo.24363981). Shift only light and CO₂ using exact timestamps. Presence stays fixed. The original-clock classifier is trained on the original series. Test only intervals with complete inputs on both clocks.
+
+Run `node singapore-check.js /path/to/SupplementaryData.zip /directory/with/uci-files > singapore-data.js`. Inputs are [Z. D. Tekler et al., ROBOD v7](https://doi.org/10.6084/m9.figshare.19234530.v7) and [L. Candanedo, UCI Occupancy Detection](https://doi.org/10.24432/C5X01N) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Only aggregate scores and counts are exported.
+
 [Compare office calibration](https://labs.atrn.ai/demo/occupancy-engine/room.html?lang=en#fieldStudy) in six Aalborg offices and one Belgian office. Switch sites to see when a simpler rule wins. [Data and evaluation](FIELD.md)
 
 ![Office-level model selection and count error on measured records](docs/calibration.png)
