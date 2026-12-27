@@ -1,6 +1,10 @@
 # Aetherion Occupancy Engine · 재실 관측실
 
-[Check other offices](room.html?lang=en#fieldStudy) against recorded occupancy in Denmark and Belgium. Compare missed presence with false alarms, including a room excluded from training. [Methods and limitations](FIELD.md)
+[Compare office calibration](https://labs.atrn.ai/demo/occupancy-engine/room.html?lang=en#fieldStudy) in six Aalborg offices and one Belgian office. Switch sites to see when a simpler rule wins. [Data and evaluation](FIELD.md)
+
+![Office-level model selection and count error on measured records](docs/calibration.png)
+
+[Check other offices](room.html?lang=en#fieldStudy) offline from the local checkout.
 
 [Live demo](https://labs.atrn.ai/demo/occupancy-engine/) · [English guide](https://labs.atrn.ai/occupancy-engine/) · [한국어](https://labs.atrn.ai/ko/occupancy-engine/) · [日本語](https://labs.atrn.ai/ja/occupancy-engine/)
 

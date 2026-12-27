@@ -34,3 +34,20 @@ The class-balanced tree uses light and CO₂ levels, their 15-minute changes and
 Balanced accuracy averages recall for occupied and vacant intervals. Danish totals pool timestamps across rooms. Of 46,800 intervals, 25,397 lack a reference and 389 more lack inputs. This uneven coverage matters, especially in B. Intervals from the same day are correlated. These numbers describe the observed windows only.
 
 The Danish tree with controls misses 317 occupied samples and falsely flags 2,818 empty samples. Activity alone misses only 99 but falsely flags 3,466. A lower overall error does not justify automatically turning off lights. Mean absolute count error moves from 0.538 to 0.473 people per sample overall, and from 1.006 to 0.694 on occupied intervals. Count error rises in B, E and F. In Belgium the two-sensor classifier loses to the light baseline. Keep the site-specific comparisons visible.
+
+## Selecting a model from prior observations
+
+Use the earlier fitting and selection partitions above. In Aalborg, compare the pooled tree against a local tree, local light midpoint, switch and activity. Retain the pooled classifier unless balanced accuracy gains at least 0.5 percentage points while presence recall loses at most two points on the selection sample. Count selection uses a separate comparison with local multi-channel and light-only count trees. Require a reduction greater than 0.02 people per sample. Selection requires 30 samples in each class over at least two dates. F is a cold start and retains the pooled models.
+
+Across the same 21,014 scored intervals, balanced accuracy stays at 86.7%. Mean absolute count error moves from 0.473 to 0.413 people per interval. B and E use local count models. The other rooms keep the pooled count estimate. In Belgium the choice between light and the environmental tree uses 5–6 February for initial fitting and 9–10 February for selection. Refit on all available training days. The selected light rule scores 96.4% against 87.0% for the tree, matching the earlier light baseline.
+
+This comparison revisits previously examined periods. Treat it as exploratory. The method needs labelled history and does not establish performance in a new building. The replay and its reference labels never control equipment.
+
+```sh
+node --test calibration.test.js
+node calibration.js "$DATA" > "$WORK/calibration-data.js"
+cmp calibration-data.js "$WORK/calibration-data.js"
+node control-inputs.js "$DATA" "$WORK/lighting-input.json"
+```
+
+The separate lighting export passes only motion status and a CO₂ change into the decision, with the switch state and reference occupancy held apart for evaluation.

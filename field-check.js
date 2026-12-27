@@ -122,3 +122,6 @@ if(require.main===module){
   console.log(p.name,key,[r.balanced,r.recall,r.specificity,r.precision].map(a=>a==null?'–':(100*a).toFixed(1)).join(' '),r.tp+r.fn,r.fp,r.fn,r.unlabelled,r.abstain)
 }
 module.exports={run,working,train,evaluate}
+module.exports.aalborg=aalborg
+module.exports.belgium=belgium
+module.exports.complete=complete

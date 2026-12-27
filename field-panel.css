@@ -46,3 +46,6 @@
 #fieldStudy .decisionNote{padding:10px 13px;background:var(--subtle);border-radius:9px;color:var(--fg);margin:12px 0}
 #fieldStudy .sample i.at{box-shadow:inset 3px 0 var(--error),inset 4px 0 var(--sheet)}
 @container(max-width:405px){#fieldStudy .filters{display:grid;grid-template-columns:minmax(0,1fr)}}
+
+#fieldStudy .stats .datum:first-child strong{color:var(--fg)}
+#fieldStudy .stats .datum:nth-child(2) strong{color:var(--accent)}
