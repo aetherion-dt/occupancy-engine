@@ -2,6 +2,10 @@
 
 [Live demo](https://labs.atrn.ai/demo/occupancy-engine/) · [English guide](https://labs.atrn.ai/occupancy-engine/) · [한국어](https://labs.atrn.ai/ko/occupancy-engine/) · [日本語](https://labs.atrn.ai/ja/occupancy-engine/)
 
+[Follow an occupancy estimate into a booking decision](https://labs.atrn.ai/demo/room-intelligence/?lang=en#evenings). The light model is fixed before the three evening windows. Compare its output with recorded headcounts from the [UCI room data](https://doi.org/10.24432/C5P605). The booking schedule is simulated. A gap in the record cannot count as recovered time.
+
+[저녁 3일간 재실 추정과 예약 해제 비교](https://labs.atrn.ai/demo/room-intelligence/?lang=ko#evenings) · [夕方3日分の在室推定と予約解除を比較](https://labs.atrn.ai/demo/room-intelligence/?lang=ja#evenings)
+
 Explore how missing signals change floor occupancy estimates. Play a synthetic working day at 15-minute intervals, inspect conflicting observations, and export a four-sample JSON window. The guided demo uses Korean controls. Select **자동 시연** for a three-step replay. Striped slots mean unknown. Red bars mark people whose floor was counted as zero. A zero estimate alone cannot establish vacancy.
 
 The first screen keeps the chart, the detection rule and the daily result together. Turn on **움직임 결측 시 0명 보류** to see false zeros fall from 7 to 5 while unknown slots rise from 60 to 64. Floors, gaps, the daily report, rule tests and files are in tabs below. Add `#gaps`, `#day`, `#rules` or `#files` to the address to open one directly.
