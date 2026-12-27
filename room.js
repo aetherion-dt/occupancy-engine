@@ -8,14 +8,18 @@ function roomReplay(rows){
       (i>0&&rows[i-1][0]>=r[0])||!Array.from(r.slice(1)).every(n=>Number.isSafeInteger(n)&&n>=0)||
       r[5]===0||r[6]>3)throw Error('기록 형식 오류')
  }
- const train=rows.filter(r=>r[0].startsWith('2017-12-22'))
+ return roomReplay.estimate(rows.slice(0,1462),rows.slice(1462))
+}
+// Fit once on the earlier recording. Only the four light readings enter the distances.
+roomReplay.estimate=function(train,check){
+ if(!train.length||!check.length||train.at(-1)[0]>=check[0][0])throw RangeError('Expected a later recording')
  const means=[0,1,2,3].map(n=>{
    const group=train.filter(r=>r[6]===n)
    if(!group.length)throw Error('기준 누락')
    return [1,2,3,4].map(j=>group.reduce((s,r)=>s+r[j],0)/group.length)
  })
  let sum=0
- return rows.filter(r=>r[0].startsWith('2017-12-23')).map(r=>{
+ return check.map(r=>{
    const predictWithout=skip=>{
      const distances=means.map(m=>m.reduce((s,v,j)=>j===skip?s:s+(v-r[j+1])**2,0))
      return distances.indexOf(Math.min(...distances))

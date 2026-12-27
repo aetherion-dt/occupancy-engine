@@ -94,6 +94,10 @@ The tabs hold the switch-off comparison, count errors, arrivals, a check plan an
 
 **Data attribution.** Singh, A. & Chaudhari, S. (2018). [Room Occupancy Estimation](https://doi.org/10.24432/C5P605). UCI Machine Learning Repository. The data in `room-data.js` remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected December 22–23, 2017, retained timestamps, four light channels, CO₂ and room counts, normalized dates and converted CSV to JavaScript. The MIT license covers the code.
 
+### 같은 시간대의 재실 기록 비교
+
+UCI 원본 CSV로 `node export-evenings.js Occupancy_Estimation.csv > measured-evenings.js`를 실행하면 2017년 12월 23일과 25일, 2018년 1월 10일의 16~21시 기록을 얻는다. 12월 22일 자료로 정한 조도 기준을 고정해 세 날짜에 적용한다. 관측 간격이 60초를 넘으면 그 구간의 추정값과 인원을 모두 미상으로 표시한다. 출력은 같은 방의 기록이며 예약이나 실제 건물 제어 결과를 포함하지 않는다.
+
 ## 빠른 실행
 
 1. 저장소 루트의 [index.html](index.html)을 로컬 브라우저에서 연다. 설치나 서버, 외부 요청이 필요 없다.
