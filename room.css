@@ -153,3 +153,7 @@ html[data-theme=dark] :is(#_ #_,#insight[data-risk=true],#followRead[data-risk=t
 html[data-theme=dark] :is(#_ #_,#lampRows tr[aria-current=true],#stateRows [aria-current=true]){background-color:var(--soft)}
 html[data-theme=dark] :is(#_ #_,#ruleBar span){color:var(--ink)}
 html[data-theme=dark] :is(#_ #_,#ruleBar input:checked+span){color:#0c2a2c}
+
+/* The single-day clock and lighting controls do not apply to other sites. */
+body:has(#fieldStudy:not([hidden]):not(:empty)) :is(#replay,#status,[data-follow]){display:none}
+#viewer:has(#fieldStudy:not([hidden]):not(:empty)){grid-template-columns:minmax(0,1fr);max-width:940px;margin:auto}

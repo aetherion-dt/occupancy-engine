@@ -451,6 +451,7 @@ try{
   $('followPlay').textContent='Ⅱ'
   $('followPlay').setAttribute('aria-label',tr('정지','Stop','停止'))
  }
+ $('fieldStudy').addEventListener('sectionshow',stop)
  $('play').onclick=$('followPlay').onclick=play
  $('step').onclick=()=>{stop();next()}
  $('diff').disabled=!errors.length

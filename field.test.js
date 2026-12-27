@@ -1,0 +1,56 @@
+'use strict'
+const test=require('node:test'),assert=require('node:assert/strict')
+const {samples,metrics,fit,midpoint,countModel}=require('./field-model')
+const {working,train,evaluate}=require('./field-check')
+const fs=require('node:fs'),vm=require('node:vm')
+const sequence=Array.from({length:9},(_,i)=>({stamp:i*5,light:i,ppm:400+i*2,lamp:0,active:Number(i>2),label:i%2,count:i%2}))
+
+test('features see only current and preceding instruments, including at exactly fifteen minutes',()=>{
+ const a=samples(sequence,5)
+ assert.deepEqual(a.slice(0,3),[null,null,null])
+ assert.deepEqual(a[3],[3,406,6,3,2,0,1,1])
+ const b=samples(sequence.map((r,i)=>({...r,label:1-r.label,count:99,ppm:i>4?900:r.ppm})),5)
+ assert.deepEqual(a.slice(0,5),b.slice(0,5))
+ const one=samples(Array.from({length:16},(_,i)=>({stamp:i,ppm:410+i,light:i})),1)
+ assert.deepEqual(one.at(-1).slice(0,5),[15,425,15,15,5])
+})
+test('break the lookback on missing, invalid and non-consecutive samples',()=>{
+ const gap=samples(sequence.filter(r=>r.stamp!==15),5)
+ assert.deepEqual(gap.slice(3,6),[null,null,null])
+ assert.equal(gap[6][0],7)
+ assert.equal(samples(sequence.map((r,i)=>i===5?{...r,ppm:null}:r),5).at(-1),null)
+ assert.throws(()=>samples([sequence[0],sequence[0]],5))
+})
+test('weekday local clock window includes 08:00, excludes 18:00 and weekends',()=>{
+ const f=time=>working(sequence.map(r=>({...r,time})),5).length
+ assert.equal(f('2023-10-02T08:00:00+02:00'),9)
+ assert.equal(f('2023-10-02T18:00:00+02:00'),0)
+ assert.equal(f('2023-10-01T08:00:00+02:00'),0)
+})
+test('a missing presence reference is never an empty room',()=>{
+ const m=metrics([0,1,null,0,1],[0,null,1,1,1])
+ assert.equal(m.abstain,1);assert.equal(m.unlabelled,1)
+ assert.equal(m.balanced,0.75)
+ assert.equal(metrics([1],[1]).balanced,null)
+ assert.throws(()=>metrics([0],[]))
+})
+test('class-balanced splits, common support and cumulative count estimates',()=>{
+ const rows=Array.from({length:200},(_,i)=>({label:Number(i>=100),count:i<100?0:2,x:[i,430,0,0,0,0,0,0]}))
+ assert.equal(fit(rows,[0])([90]),0)
+ assert.equal(midpoint(rows)([180]),1)
+ assert.equal(countModel(rows,[0])([120]),2)
+ const {models,n}=train([...rows,{...rows[0],label:null}],'DK')
+ assert.equal(n,200)
+ const p=evaluate('test','DK',{A:[{...rows[0],x:[0,430,0,0,0,0,null,0]}]},models)
+ for(const r of Object.values(p.reports))assert.equal(r.abstain,1)
+})
+test('compiled aggregates include failures and the independent room',()=>{
+ const s=vm.runInNewContext(fs.readFileSync(__dirname+'/field-data.js','utf8')+'\noccupancyChecks.summary')
+ const m=s.Aalborg.reports.building
+ assert.equal(m.tp+m.tn+m.fp+m.fn,21014)
+ assert.equal(m.unlabelled,25397);assert.equal(m.abstain,389)
+ assert.equal(m.balanced.toFixed(3),'0.867')
+ assert.equal(s.F.reports.building.balanced.toFixed(3),'0.813')
+ assert.ok(s.Belgium.reports.fusion.balanced<s.Belgium.reports.midpoint.balanced)
+ assert.ok(s.F.counts.multi.absolute>s.F.counts.light.absolute)
+})

@@ -1,5 +1,7 @@
 # Aetherion Occupancy Engine · 재실 관측실
 
+[Check other offices](room.html?lang=en#fieldStudy) against recorded occupancy in Denmark and Belgium. Compare missed presence with false alarms, including a room excluded from training. [Methods and limitations](FIELD.md)
+
 [Live demo](https://labs.atrn.ai/demo/occupancy-engine/) · [English guide](https://labs.atrn.ai/occupancy-engine/) · [한국어](https://labs.atrn.ai/ko/occupancy-engine/) · [日本語](https://labs.atrn.ai/ja/occupancy-engine/)
 
 [Follow an occupancy estimate into a booking decision](https://labs.atrn.ai/demo/room-intelligence/?lang=en#evenings). The light model is fixed before the three evening windows. Compare its output with recorded headcounts from the [UCI room data](https://doi.org/10.24432/C5P605). The booking schedule is simulated. A gap in the record cannot count as recovered time.
