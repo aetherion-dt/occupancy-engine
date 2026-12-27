@@ -49,3 +49,85 @@
 
 #fieldStudy .stats .datum:first-child strong{color:var(--fg)}
 #fieldStudy .stats .datum:nth-child(2) strong{color:var(--accent)}
+/* Shared type scale and controls for the measured views. */
+#fieldStudy{--action:#006b60;--pale:color-mix(in srgb,var(--accent) 8%,var(--sheet));--track:color-mix(in srgb,var(--sheet) 38%,var(--edge));font-variant-numeric:tabular-nums;box-shadow:0 3px 12px #103d5006}
+#fieldStudy>.eyebrow{font-size:12px;letter-spacing:.02em;display:flex;align-items:center;gap:6px}
+#fieldStudy>.eyebrow:before{content:'';display:inline-block;width:12px;height:10px;background:linear-gradient(0deg,var(--accent),var(--accent)) 0 100%/3px 45%, linear-gradient(0deg,var(--accent),var(--accent)) center bottom/3px 100%,linear-gradient(0deg,var(--accent),var(--accent)) right bottom/3px 72%;background-repeat:no-repeat}
+#fieldStudy>h2{font-size:clamp(18px,2.6cqw,24px);font-weight:730;line-height:1.3;letter-spacing:-.035em;margin:4px 0}
+#fieldStudy>p{color:var(--subtext);margin:3px 0 0;font-size:14px}
+#fieldStudy>.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 16px}
+#fieldStudy>.filters label{display:flex;align-items:center;gap:10px;font:550 13px/1.25 system-ui;color:var(--subtext);flex-wrap:nowrap}
+#fieldStudy>.filters select{flex:1 1 auto;min-width:30px;width:auto;font:620 14px/1.25 system-ui;background-color:var(--sheet);color:var(--fg);border-color:var(--edge);border-radius:10px;padding:6px 9px}
+#fieldStudy>.filters select:hover{border-color:var(--accent)}
+#fieldStudy .result button:focus-visible{outline:3px solid var(--alt);outline-offset:2px}
+#fieldStudy .result b,#fieldStudy .result strong{font-variant-numeric:tabular-nums}
+#fieldStudy>.result p{font-size:13px}
+#fieldStudy>details{margin:8px 0 0}
+#fieldStudy>details>summary{font-size:13px;font-weight:600;display:list-item}
+@container(max-width:820px){
+ #fieldStudy>.filters label{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;font-size:12px;align-content:end}
+ #fieldStudy>.filters select{width:100%;padding-inline:5px;font-size:13px}
+ #fieldStudy>.filters{margin:10px 0;gap:6px}
+ #fieldStudy>p{font-size:13px}
+}
+@container(max-width:375px){
+ #fieldStudy>.filters select{font-size:12px;padding-inline:3px}
+ #fieldStudy>.filters label{font-size:11px}
+}
+#fieldStudy .presencePlot{display:grid;grid-template-columns:minmax(285px,5fr) minmax(320px,7fr);gap:20px}
+#fieldStudy .presenceRead{padding:16px 18px;border-radius:14px;background:var(--subtle);display:flex;flex-direction:column;justify-content:center}
+#fieldStudy .presenceTitle,#fieldStudy .presenceKey,#fieldStudy .missLine>div:first-child{display:flex;align-items:center;gap:7px;color:var(--subtext);font-size:13px}
+#fieldStudy .presenceTitle b,#fieldStudy .presenceKey b{margin-right:auto;font-weight:700;font-size:15px;color:var(--fg)}
+#fieldStudy .presenceKey{padding:0 9px 8px}
+#fieldStudy .presenceKey span:before,#fieldStudy .duet span:before{content:'';display:inline-block;height:8px;width:8px;background:var(--alt);border-radius:2px;margin-right:5px}
+#fieldStudy .presenceKey span:last-child:before,#fieldStudy .duet div:nth-child(2) span:before{background:var(--accent)}
+#fieldStudy .duet{display:flex;align-items:end;margin:14px 0;gap:clamp(6px,2cqw,24px);border-bottom:1px solid var(--edge);padding-bottom:14px;color:var(--subtext);font-size:13px}
+#fieldStudy .duet strong{font-size:clamp(23px,3.2cqw,36px);font-weight:710;line-height:1.2;letter-spacing:-.04em;display:block}
+#fieldStudy .duet div:nth-child(2) strong{color:var(--accent)}
+#fieldStudy .gapValue{margin-left:auto;font-size:clamp(12px,1.75cqw,16px);color:var(--fg);padding-bottom:3px;white-space:nowrap}
+#fieldStudy .missHead{font-weight:650;font-size:13px;color:var(--fg)}
+#fieldStudy .missLine{margin-top:10px}
+#fieldStudy .missLine svg{display:block;width:18px;height:18px;flex:none;color:var(--subtext)}
+#fieldStudy .missLine b{margin-left:auto;color:var(--fg);white-space:nowrap}
+#fieldStudy .missScale{height:8px;background:var(--edge);margin-top:6px;border-radius:2px;overflow:hidden}
+#fieldStudy .missScale i,#fieldStudy .pairBars i{display:block;height:100%}
+#fieldStudy .errorMark svg,#fieldStudy .pairBars svg{width:100%;height:100%;display:block}
+#fieldStudy .missLine .errorMark svg{color:var(--error)}
+#fieldStudy .presenceFoot{margin-top:13px;color:var(--subtext);font-size:13px}
+#fieldStudy .presenceList{align-self:center}
+#fieldStudy .presenceList button{cursor:pointer;display:grid;width:100%;grid-template-columns:minmax(72px,19%) 1fr 4.5em;align-items:center;gap:8px;background:none;margin:0;color:var(--fg);font:600 14px/1.2 system-ui;border-radius:9px;text-align:left;border:1px solid transparent;padding:7px 10px;min-height:52px}
+#fieldStudy .presenceList button[aria-pressed=true]{background:var(--pale);border-color:var(--accent)}
+#fieldStudy .pairBars{display:grid;gap:5px}
+#fieldStudy .pairBars i{background:var(--track);height:8px;border-radius:2px;overflow:hidden}
+#fieldStudy .pairBars .baseMark{color:var(--alt)}
+#fieldStudy .pairBars .localMark,#fieldStudy .pairValues b{color:var(--accent)}
+#fieldStudy .pairValues{text-align:right;color:var(--subtext);font-size:13px;line-height:1.3}
+#fieldStudy .pairValues b{display:block;font-size:14px}
+#fieldStudy .moreScores{margin-top:12px}
+#fieldStudy .moreScores summary{font-weight:650;font-size:14px}
+@media(hover:hover){#fieldStudy .presenceList button:hover{border-color:var(--accent)}}
+@container(max-width:665px){
+ #fieldStudy .presencePlot{grid-template-columns:1fr;gap:12px}
+ #fieldStudy .presenceRead{padding:12px}
+ #fieldStudy .presenceList button{grid-template-columns:minmax(64px,22%) 1fr 4em;padding:5px 7px;font-size:13px}
+ #fieldStudy .presenceKey{font-size:12px;padding:2px 0 4px}
+ #fieldStudy .duet{margin:9px 0;padding-bottom:9px}
+ #fieldStudy .missLine{margin-top:6px}
+ #fieldStudy .presenceFoot{font-size:12px;margin-top:8px}
+ #fieldStudy .presenceKey b{font-size:13px}
+}
+@container(max-width:350px){
+ #fieldStudy .presenceKey,#fieldStudy .duet,#fieldStudy .missLine>div:first-child{font-size:12px}
+ #fieldStudy .presenceList button{grid-template-columns:65px 1fr 49px}
+ #fieldStudy .presenceKey{flex-wrap:wrap}
+ #fieldStudy .duet strong{font-size:21px}
+ #fieldStudy .presenceRead{padding:10px}
+}
+#fieldStudy .presenceList button{grid-template-columns:minmax(66px,19%) minmax(0,1fr) 62px}
+#fieldStudy .pairValues,#fieldStudy .pairValues b{white-space:nowrap}
+#fieldStudy .presenceList button>span:first-child{overflow-wrap:normal}
+@container(max-width:400px){
+ #fieldStudy .presenceList button{padding-inline:5px;gap:5px;grid-template-columns:62px minmax(0,1fr) 57px}
+ #fieldStudy .pairValues b{font-size:13px}
+ #fieldStudy .presenceKey span{font-size:11px}
+}

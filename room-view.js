@@ -166,7 +166,7 @@ try{
   }).join('')
   const x=placed(i,w)
   day.setAttribute('viewBox',`0 0 ${w} ${h}`)
-  day.innerHTML=`<path class="record" d="${line('observed')}V${top}H${inset}Z"/><path class="guess" d="${line('predicted')}"/>${bar.join('')}${urgent.map(k=>bar[k]).join('')}${hours}<path class="cursor" d="M${x} 2V${top+18}"/>`
+  day.innerHTML=`<path class="record" d="${line('observed')}V${top}H${inset}Z"/><path class="guess" d="${line('predicted')}"/>${bar.join('')}${urgent.map(k=>bar[k]).join('')}${hours}<path class="cursor" d="M${x} 2V${top+18}"/><circle class="daySpot" cx="${x}" cy="${y(data[i].predicted)}" r="4"/>`
   day.setAttribute('aria-label',tr(`하루 전체. ${data[i].time} 선택`,`Whole day. ${data[i].time} selected`,`1日全体。${data[i].time}を選択中`))
  }
  const dayAt=e=>{
@@ -232,11 +232,16 @@ try{
   const r=data[i],d=r.predicted-r.observed,kind=lampKind(i),gap=gaps[i]>60
   seek.value=i
   seek.setAttribute('aria-valuetext',r.time)
+  $('clockName').textContent=tr('기록 시각','Record time','記録時刻')
   $('stamp').textContent=r.time
+  $('clockState').textContent=tr('기록 재생','Replay','記録再生')
   $('actual').textContent=people(r.observed)
   $('estimate').textContent=people(r.predicted)
   const state={on:tr('켜짐','On','点灯'),waste:tr('켜짐','On','点灯'),off:tr('꺼짐','Off','消灯'),dark:tr('꺼짐','Off','消灯'),none:tr('판정 보류','On hold','判定保留')}[kind]
+  const changed=$('lamp').textContent!==state
   $('lamp').textContent=state
+  if(changed&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+   $('lamp').animate?.([{opacity:.4,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:200})
   $('lamp').parentElement.dataset.kind=kind
   const info=$('insight')
   info.dataset.risk=['dark','waste'].includes(kind)
@@ -435,6 +440,7 @@ try{
  $('speed').setAttribute('aria-label',tr('초당 재생 건수','Readings per second','1秒あたりの再生件数'))
  for(const option of $('speed').options)option.text=tr(option.value+'건/초',option.value+'/s',option.value+'件/秒')
  function stop(){
+  $('roomClock').classList.remove('running')
   clearInterval(timer);timer=null
   $('play').textContent=tr('▶ 재생','▶ Play','▶ 再生')
   $('followPlay').textContent='▶'
@@ -446,6 +452,7 @@ try{
   if(timer)return stop()
   if(i===data.length-1)i=0
   $('followRead').setAttribute('aria-live','off')
+  $('roomClock').classList.add('running')
   timer=setInterval(next,1000/Number($('speed').value))
   $('play').textContent=tr('Ⅱ 정지','Ⅱ Stop','Ⅱ 停止')
   $('followPlay').textContent='Ⅱ'

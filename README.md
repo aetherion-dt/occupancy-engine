@@ -4,6 +4,8 @@
 
 ![Comparing a transferred rule with locally calibrated light and carbon dioxide rules](docs/singapore-rooms.png)
 
+Select a pair of bars to inspect that room. Switch the measure to compare the same quantity across rooms. In the [single-room replay](https://labs.atrn.ai/demo/occupancy-engine/room.html?lang=en) the moving cursor follows the recorded clock and the lamp shows the simulated control decision. Sound is off by default.
+
 ### Test on later dates at NUS SDE4
 
 Across 6,698 matched five-minute samples, mean balanced accuracy with equal room weights was 53.9% for the Belgian light and CO₂ model and 77.3% for a locally selected rule. Individual results ranged from 63.6% to 93.4%. This is an exploratory replay using presence labels. It cannot validate automatic booking release or unattended lighting control.
