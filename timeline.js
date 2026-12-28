@@ -19,7 +19,7 @@
  const panel=document.createElement('div')
  panel.id='timeline'
  panel.lang=root.lang
- const estimate=tr('추정','Estimate','推定'),truth=tr('실제 인원(합성)','Present (simulated)','在室人数（合成）'),unknown=tr('미상','Unknown','不明')
+ const estimate=tr('추정','Estimate','推定'),truth=tr('모의 인원','Simulated count','模擬人数'),unknown=tr('미상','Unknown','不明')
  const wrong=tr('놓친 사람','People missed','見逃した人')
  panel.innerHTML=`
  <div class="now"><time id="moment"></time><b id="reading"></b><span id="actual"></span></div>
@@ -173,9 +173,42 @@
  el('earlier').onclick=()=>move(+slider.value-1)
  el('later').onclick=()=>move(+slider.value+1)
  const curve=el('curve')
- curve.onclick=e=>{
+ // Scrub against the SVG coordinate system, including any letterboxing.
+ function atPoint(e){
    const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(curve.getScreenCTM().inverse())
-   move(Math.round((p.x-27)/6.4))
+   const index=Math.min(47,Math.max(0,Math.round((p.x-27)/6.4)))
+   if(index!==+slider.value)move(index)
+ }
+ let pointer=null
+ curve.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0)return
+   pointer=e.pointerId
+   curve.setPointerCapture(pointer)
+   if(timer)el('play').onclick()
+   atPoint(e)
+ }
+ curve.onpointermove=e=>{if(pointer===e.pointerId)atPoint(e)}
+ curve.onlostpointercapture=()=>{pointer=null}
+ const context=document.createElement('div')
+ context.id='countWindow';context.translate=false
+ el('transport').after(context)
+ const samples=[-1,0,1].map(step=>{
+   const b=document.createElement(step?'button':'div')
+   b.innerHTML='<span></span><b></b><small></small>'
+   if(step)b.onclick=()=>move(+slider.value+step)
+   context.append(b)
+   return b
+ })
+ function compareCounts(series,t){
+   samples.forEach((b,i)=>{
+     const k=t+i-1,point=series[k]
+     if(i!==1)b.disabled=!point
+     const [at,value,expected]=b.children
+     at.textContent=point?(i===0?'‹ ':'')+report.time(k)+(i===2?' ›':''):'—'
+     value.textContent=point?(point.value===null?unknown:estimate+' '+point.value):''
+     expected.textContent=point?tr('모의 인원','Simulated','模擬人数')+' '+point.truth:''
+     b.dataset.status=!point?'none':point.value===null?'gap':report.missed(point)?'miss':'known'
+   })
  }
 
  // A list below the fold changes the moment. Point at the bar that shows it.
@@ -212,6 +245,7 @@
    slider.setAttribute('aria-valuetext',time)
    el('tick').setAttribute('aria-valuetext',time)
    curve.setAttribute('aria-label',[time,el('reading').textContent,el('actual').textContent].join(', '))
+   compareCounts(series,t)
    const active=showRuns(t)
    showMap(t)
    const focus=active?`<rect x="${x(active.start)-3.2}" y="4" width="${6.4*(active.end-active.start)}" height="77" stroke="var(--gap)" stroke-width="1.5" fill="none"/>`:''

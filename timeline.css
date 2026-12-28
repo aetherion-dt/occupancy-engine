@@ -125,3 +125,16 @@ html[data-theme=dark] body{background:#0d1c27;color:var(--ink)}
  #story #transport :is(#stPeak,#stLost){flex:1 1 40%}
 }
 @media(prefers-reduced-motion:reduce){#timeline .trace::after{transition:none}.followBar.changed{animation:none}}
+
+#story #curve{touch-action:pan-y;user-select:none}
+#countWindow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:7px;font-variant-numeric:tabular-nums}
+#story #countWindow>*{text-align:center;padding:4px 1px;background:var(--pane);border:1px solid #8a9aaa66;border-radius:9px;line-height:1.32;color:var(--ink);font-size:13px;font-weight:500;min-width:0}
+#story #countWindow>div{background:var(--soft);border-color:var(--trace)}
+#countWindow b,#countWindow small{display:block;white-space:nowrap}
+#countWindow small{font-size:12px}
+#countWindow b{color:var(--trace);font-size:14px}
+#countWindow [data-status=gap] b{color:var(--gap)}
+#countWindow [data-status=miss] b{color:var(--wrong)}
+@media(max-width:430px){#countWindow:lang(en) small{font-size:11px;letter-spacing:-.4px}}
+@media(max-width:360px){#countWindow:lang(en) small{white-space:normal;line-height:1.15}#countWindow b{font-size:12px}}
+@media(prefers-reduced-motion:no-preference){#story #countWindow>*{transition:background .16s,border-color .16s}}

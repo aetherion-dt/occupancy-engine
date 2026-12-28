@@ -30,6 +30,10 @@ Run `node singapore-check.js /path/to/SupplementaryData.zip /directory/with/uci-
 
 Explore how missing signals change floor occupancy estimates. Play a synthetic working day at 15-minute intervals, inspect conflicting observations, and export a four-sample JSON window. The guided demo uses Korean controls. Select **자동 시연** for a three-step replay. Striped slots mean unknown. Red bars mark people whose floor was counted as zero. A zero estimate alone cannot establish vacancy.
 
+[Replay three adjacent readings](https://labs.atrn.ai/demo/occupancy-engine/?lang=en). At 12:15 on floor 3 the estimate is unknown. At 12:00 and 12:30 it is zero even though the simulation places 10 and 17 people on the floor. Drag across the chart or select a neighboring time to inspect the evidence. The reference counts are synthetic.
+
+![Two false zeros surrounding a missing estimate](docs/adjacent-counts.png)
+
 The first screen keeps the chart, the detection rule and the daily result together. Turn on **움직임 결측 시 0명 보류** to see false zeros fall from 7 to 5 while unknown slots rise from 60 to 64. Floors, gaps, the daily report, rule tests and files are in tabs below. Add `#gaps`, `#day`, `#rules` or `#files` to the address to open one directly.
 
 Open the **미상 구간** tab to compare five floors across 48 quarter-hour slots. At 14:45 the synthetic example has unknown counts on 3F, 4F and 5F. Select a floor to inspect the estimates around the gap. A missing count stays unknown even when another floor has a reading of zero.
