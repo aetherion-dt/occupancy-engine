@@ -49,7 +49,67 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
  list.className='planChoices'
  evidence.id='planEvidence'
  evidence.setAttribute('role','status')
- comparison.append(title,list,evidence)
+ const clock=document.createElement('div')
+ clock.className='planClock'
+ clock.innerHTML='<button type="button" id="planBefore"></button><b></b><button type="button" id="planAfter"></button>'
+ const [before,,after]=clock.children
+ const context=document.createElement('div')
+ context.className='planContext'
+ comparison.append(title,context,clock,list,evidence)
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ let changedAt=0
+ const changeText=m=>({
+   start:'—',unknown:text('미상','Unknown','不明'),lost:text('미상 시작','Lost','不明開始'),
+   resume:text('추정 재개','Resumed','推定再開'),paired:m.delta===0?'±0':(m.delta>0?'+':'')+m.delta
+ })[m.kind]
+ function stepTime(t){
+   const input=document.getElementById('stTick')
+   input.value=t
+   input.dispatchEvent(new Event('input',{bubbles:true}))
+ }
+ const captions=[text('이전','Previous','前'),text('현재','Now','現在'),text('다음','Next','次')]
+ const unknown=text('미상','Unknown','不明')
+ function updateClock(state,row){
+   const samples=report.planSamples(row,state.t)
+   samples.forEach(({time,status,value},j)=>{
+     const cell=clock.children[j]
+     const count=status==='outside'?text('기록 밖','Outside day','記録外'):
+       status==='unknown'?unknown:value+text('명','', '人')
+     const label=(j===0?'‹ ':'')+captions[j]+(j===2?' ›':'')
+     cell.dataset.sample=status
+     cell.innerHTML=`<span>${label}</span><time>${time??'—'}</time><strong>${count}</strong>`
+     if(j!==1){
+       cell.disabled=!time
+       cell.setAttribute('aria-label',[captions[j],time,count].join(' '))
+       cell.onclick=()=>{
+         stepTime(state.t+j-1)
+         if(cell.disabled)(j===0?after:before).focus({preventScroll:true})
+       }
+     }
+   })
+ }
+ // Keep the toolbar, drawing and selected samples together below a host header.
+ function arrange(){
+   const strip=document.getElementById('boundaryClock')
+   if(strip){
+     if(comparison.hidden)canvas.before(strip)
+     else comparison.after(strip)
+   }
+ }
+ function reveal(){
+   if(comparison.hidden)return
+   const host=document.getElementById('labsPath')
+   const header=host?.shadowRoot?.querySelector('section')||host
+   const edge=header?.getBoundingClientRect().bottom||0
+   const inset=Math.max(parseFloat(getComputedStyle(toolbar).scrollMarginTop)||0,
+     edge>0&&edge<innerHeight/3?edge+8:0)
+   const bar=document.querySelector('.followBar')
+   const bottom=innerHeight-(bar?.offsetHeight||0)-8
+   const top=toolbar.getBoundingClientRect().top
+   if(top<inset||list.getBoundingClientRect().bottom>bottom)
+     window.scrollBy({top:top-inset,behavior:'instant'})
+ }
+
  const reasons={
   '직접 관측 없음':['No direct counts','直接の計数なし'],
   '인원수 충돌':['Counts disagree','人数が不一致'],
@@ -72,6 +132,7 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
  function setVisible(on){
    toggle.hidden=!on
    comparison.hidden=!on||!comparing
+   arrange()
  }
  function chooseFloor(i){
    document.querySelectorAll('#stRanks button')[i].click()
@@ -79,6 +140,7 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
  function leave(){
    comparing=false
    comparison.hidden=true
+   arrange()
    toggle.setAttribute('aria-pressed','false')
  }
  toggle.onclick=()=>{
@@ -91,6 +153,8 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
      comparing=true;idx=2;close=false;overhead=false
      lastRows=null
      comparison.hidden=false
+     arrange()
+     requestAnimationFrame(reveal)
      toggle.setAttribute('aria-pressed','true')
      resetView();refresh()
    }
@@ -98,8 +162,10 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
  function updatePlan(state){
    if(state.rows===lastRows&&state.activeFloor===lastFloor)return
    lastRows=state.rows;lastFloor=state.activeFloor
-   mapped=report.planComparison(state.rows)
+   mapped=report.planWindow(state.day,state.t)
+   changedAt=performance.now()
    const row=mapped[lastFloor]
+   updateClock(state,row)
    selected=floors[2].rooms.find(r=>r.id===row.id)
    sync()
    for(const item of mapped){
@@ -107,10 +173,25 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
      b.dataset.room=item.id
      b.dataset.status=item.status
      b.setAttribute('aria-pressed',String(item.f===lastFloor))
-     const n=item.value??text('미상','Unknown','不明')
-     b.innerHTML=`<span>F${item.f+1}</span><b>${n}</b><span>R${item.id}</span>`
-     b.setAttribute('aria-label',text('모의 층','Simulated floor','模擬階')+' '+(item.f+1)+' · R'+item.id+' · '+text('추정','Estimate','推定')+' '+n)
+     const samples=[item.previous,item.value,item.next]
+     const change=changeText(item)
+     b.dataset.change=item.kind
+     if(!b.children.length)b.innerHTML='<span></span><strong></strong><span class="planBars"><i></i><i></i><i></i></span><span></span>'
+     const [name,count,bars,diff]=b.children
+     name.textContent='F'+(item.f+1)+' R'+item.id
+     count.textContent=item.value===null?unknown:String(item.value)
+     diff.textContent=item.kind==='unknown'?'—':change
+     samples.forEach((v,j)=>{
+       const bar=bars.children[j]
+       bar.dataset.sample=v===undefined?'outside':v===null?'missing':'known'
+       bar.style.height=(v===undefined?0:v===null?100:v===0?7:Math.max(14,100*v/40))+'%'
+     })
+     b.setAttribute('aria-label',text('모의 층','Simulated floor','模擬階')+' '+(item.f+1)+' · R'+item.id+' · '+
+       samples.map((v,j)=>v===undefined?'':report.time(state.t+j-1)+' '+(v===null?text('미상','Unknown','不明'):v)).filter(Boolean).join(', ')+' · '+change)
    }
+   const missing=mapped.filter(m=>m.value===null).length
+   const summary=text('5개 층 중 '+missing+'개 미상',missing+' of 5 floors unknown','5フロア中'+missing+'件不明')
+   context.innerHTML=`<b>F${lastFloor+1} · R${row.id} · ${text('추정 인원','Estimates','推定人数')}</b><span>${summary}</span>`
    const why=reasons[row.reason]||[row.reason,row.reason]
    const motion=row.motion==null?'—':row.motion?text('감지','yes','あり'):text('없음','no','なし')
    evidence.textContent=report.time(state.t)+' · F'+(lastFloor+1)+' → R'+row.id+' · '+text(row.reason,...why)+' · '+
@@ -253,12 +334,26 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
   if(comparing){
    c.save()
    c.textAlign='center';c.font='bold 14px system-ui'
+   const progress=reduced.matches?1:Math.min(1,(performance.now()-changedAt)/300)
+   const lift=1-(1-progress)**3
    for(const {f,xy:[u,v]} of pins){
     const item=mapped[f]
     c.fillStyle=item.status==='unknown'?'#904019':item.status==='zero'?'#415970':'#00635c'
     c.strokeStyle='#fff';c.lineWidth=f===lastFloor?3:1
     c.beginPath();c.arc(u,v,13,0,Math.PI*2);c.fill();c.stroke()
     c.fillStyle='#fff';c.fillText('F'+(f+1),u,v+5)
+    const mark=item.kind==='lost'?'?':item.kind==='resume'?'↻':item.delta?changeText(item):''
+    if(mark){
+     const top=v<75?v+28:v-28
+     c.save()
+     c.globalAlpha=.45+.55*lift
+     c.translate(u,top+(v-top)*.35*(1-lift))
+     c.shadowColor='#102a4266';c.shadowBlur=5;c.shadowOffsetY=3
+     c.fillStyle=item.kind==='lost'?'#934215':item.delta<0?'#374986':'#00635c'
+     c.beginPath();c.roundRect(-17,-10,34,20,6);c.fill()
+     c.shadowBlur=0;c.shadowOffsetY=0;c.strokeStyle='#fff';c.lineWidth=1;c.stroke()
+     c.fillStyle='#fff';c.fillText(mark,0,5);c.restore()
+    }
    }
    c.restore()
   }else{
@@ -277,7 +372,7 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
   c.fillStyle=!night?color:val==null?'#c3d0d8':'#6fdcc9';c.textAlign='right';c.fillText(label+'   '+info,505,22,300);c.textAlign='left'
   if(comparing){
    c.fillStyle=ink;c.font='600 16px system-ui'
-   c.fillText(text('모의 층 선택 · 사선은 미상 · 연한 파랑은 0명 추정','Select a simulated floor · Hatched: unknown · Pale blue: zero','模擬階を選択 · 斜線は不明 · 水色は推定0人'),12,295,496)
+   c.fillText(text('직전 대비 · ? 미상 시작 · ↻ 추정 재개 · 층간 이동 아님','vs prior · ? Lost · ↻ Resumed · No movement tracking','前回比 · ? 不明開始 · ↻ 推定再開 · 階間移動は未計測'),12,295,496)
   }else if(!air){
    // Written at the size of the page text, whatever the width of the drawing.
    const size=Math.min(20,13*520/(canvas.clientWidth||520))
@@ -305,6 +400,12 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
   if(comparing){
    const pin=pins.slice().reverse().find(({xy:[u,v]})=>Math.hypot(x*520/b.width-u,y*306/b.height-v)<=13)
    if(pin)return chooseFloor(pin.f)
+   const badge=pins.find(({f,xy:[u,v]})=>{
+    const item=mapped[f]
+    return (item.delta||item.kind==='lost'||item.kind==='resume')&&
+      Math.abs(x*520/b.width-u)<=17&&Math.abs(y*306/b.height-(v<75?v+28:v-28))<=10
+   })
+   if(badge)return chooseFloor(badge.f)
   }
   const hit=hits.find(v=>g.isPointInPath(v.path,x*1040/b.width,y*612/b.height))
   if(hit)pick(hit.r)

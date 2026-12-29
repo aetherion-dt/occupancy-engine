@@ -437,3 +437,36 @@ assert.doesNotMatch(csv,/changes|delta/)
    }
  }
 }
+
+{
+ const day=simulate('stress')
+ const current=report.planWindow(day,17)
+ assert.deepEqual(current.map(r=>[r.previous,r.value,r.next,r.kind,r.delta]),[
+   [20,20,19,'paired',0],[22,null,20,'lost',null],[0,null,0,'lost',null],
+   [9,9,9,'paired',0],[null,11,11,'resume',null]
+ ])
+ const next=report.planWindow(day,18)
+ assert.deepEqual(next.map(r=>r.delta),[-1,null,null,0,0])
+ assert.equal(next[2].kind,'resume')
+ assert.equal(next[2].value,0)
+ assert.ok(report.planWindow(day,0).every(r=>r.previous===undefined&&r.delta===null))
+ assert.ok(report.planWindow(day,47).every(r=>r.next===undefined))
+ const outage=simulate('loss')
+ assert.ok(report.planWindow(outage,13).every(r=>r.kind==='unknown'&&r.delta===null))
+}
+
+{
+ const day=simulate('stress')
+ const strip=(t,f)=>report.planSamples(report.planWindow(day,t)[f],t)
+ assert.deepEqual(strip(17,1),[
+   {time:'12:00',value:22,status:'estimated'},
+   {time:'12:15',value:null,status:'unknown'},
+   {time:'12:30',value:20,status:'estimated'}
+ ])
+ assert.deepEqual(strip(17,2).map(s=>s.value),[0,null,0])
+ assert.equal(strip(17,2)[0].status,'estimated')
+ assert.equal(strip(0,0)[0].status,'outside')
+ assert.equal(strip(47,0)[2].time,null)
+ for(let t=0;t<47;t++)for(let f=0;f<5;f++)
+   assert.deepEqual(strip(t,f).slice(1),strip(t+1,f).slice(0,2))
+}

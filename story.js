@@ -234,7 +234,7 @@ function create(){
   Array.from(get('stRanks').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===floor)))
  }
  function paint(f){
-  if(showingBim)return bim.render(c,{t,rows:data[t],activeFloor:floor,series:data.map(row=>row[floor].value),first:report.time(0),last:report.time(data.length-1),count:data[t][floor].value,label:report.time(t)+' · 가상 '+(floor+1)+'층'},f)
+  if(showingBim)return bim.render(c,{t,day:data,rows:data[t],activeFloor:floor,series:data.map(row=>row[floor].value),first:report.time(0),last:report.time(data.length-1),count:data[t][floor].value,label:report.time(t)+' · 가상 '+(floor+1)+'층'},f)
   if(spatial)return renderSpace({rows:data[t],t},f)
   text('층별 추정',15,27,18);text('08시',131,27,16,gray);text('12시',242,27,16,gray);text('16시',355,27,16,gray);text('20시',470,27,16,gray,500,'right')
   for(let i=0;i<5;i++){

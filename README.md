@@ -52,11 +52,21 @@ Above the 3D view, hatching marks unknown periods and dots mark the first availa
 
 ### BIM · 같은 시각의 모의 층 비교
 
+![5개 층의 인원 추정과 신호가 다시 잡힌 시각](docs/level-timeline.png)
+
 **5개 층 비교**를 누르면 도면 2층의 R90, R85, R81, R78, R76에 모의 F1–F5를 순서대로 배치한다. 도면의 층 번호와 모의 층 번호는 독립적이다. 방별 실측 자료는 없다. 사선은 미상, 연한 파랑은 추정 0명이다. 기본 12:15에 F2는 두 계수값이 없고 F3는 두 계수값이 모두 0인데 움직임이 감지된다. 표시나 방 버튼을 선택해 같은 시각의 근거를 대조한다. 시간축을 움직이면 대응 관계는 유지된다.
 
-**Compare 5 floors** places one simulated floor in each of five example rooms on plan 2F. Select a floor marker or room button to inspect its inputs. Hatching means unknown, pale blue means an estimated zero. These are simulated floor counts, not room measurements.
+F2를 선택하면 **이전 12:00 22명**, **현재 12:15 미상**, **다음 12:30 20명**을 나란히 볼 수 있다. 이전·다음 칸을 누르면 도면과 다섯 층의 기준 시각이 함께 바뀐다. 미상 층 수는 현재 시각 기준이다. 기록 밖은 선택할 수 없다.
 
-**5フロア比較**では、図面2階の5室に模擬フロアを1つずつ割り当てます。図面の印か部屋ボタンを選ぶと判定根拠を確認できます。斜線は不明、水色は推定0人です。各室の実測値ではありません。
+Select F2 at 12:15. The three cells show 22 at 12:00, unknown at 12:15 and 20 at 12:30. Choose either adjacent time to update all five floors. The unknown floor count refers to the current time only.
+
+12:15にF2を選ぶと、12:00の22人、12:15の不明、12:30の20人が並びます。前後の時刻を選ぶと5フロアが同時に切り替わります。不明フロア数は現在時刻の集計です。
+
+각 방 버튼의 막대 3개는 15분 전·현재·15분 후의 모의 층 추정값이다. 사선과 물음표는 미상, 짧은 바닥선은 추정 0명, 빈 칸은 기록 밖이다. 도면의 증감은 직전과 현재 모두 추정할 수 있을 때만 표시한다. ? 표지는 미상 시작, ↻는 추정 재개다. 12:15에 F2를 선택하고 12:30을 누르면 22명 → 미상 → 20명 중 마지막 시점으로 이동한다. 미상에서 20명으로 돌아온 것은 20명 유입을 뜻하지 않는다. 층간 이동은 측정하지 않으며 미상 층을 0명으로 합산하지 않는다.
+
+**Compare 5 floors** places one simulated floor in each of five example rooms on plan 2F. Select a floor marker or room button to inspect its inputs. Hatching means unknown, pale blue means an estimated zero. These are simulated floor counts, not room measurements. Bars show the previous, current and next estimates at 15-minute intervals. A short baseline means zero, hatching means unknown and a blank lies outside the day. Map badges compare the current estimate with the previous one. A question mark marks a new gap and ↻ a resumed estimate. Neither tracks movement between floors.
+
+**5フロア比較**では、図面2階の5室に模擬フロアを1つずつ割り当てます。図面の印か部屋ボタンを選ぶと判定根拠を確認できます。斜線は不明、水色は推定0人です。各室の実測値ではありません。棒は左から15分前・現在・15分後の推定です。下端の短い線は0人、斜線は不明、空欄は記録外です。図面には直前との増減、不明開始（?）、推定再開（↻）を表示します。階をまたぐ移動は測定していません。
 
 ![Selected interval with estimates before and after the gap](docs/unknown-runs.png)
 

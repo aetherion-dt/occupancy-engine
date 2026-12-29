@@ -50,6 +50,23 @@ const report=(()=>{
         status:value===null?'unknown':value===0?'zero':'occupied'}
     })
   }
+  function planWindow(day,t){
+    return planComparison(day[t]).map(item=>{
+      const previous=day[t-1]?.[item.f].value
+      const next=day[t+1]?.[item.f].value
+      const now=item.value
+      const kind=previous===undefined?'start':previous===null?
+        (now===null?'unknown':'resume'):now===null?'lost':'paired'
+      const delta=kind==='paired'?now-previous:null
+      return {...item,previous,next,kind,delta}
+    })
+  }
+  function planSamples(row,t){
+    return [row.previous,row.value,row.next].map((value,j)=>({
+      time:value===undefined?null:time(t+j-1),
+      value,status:value===undefined?'outside':value===null?'unknown':'estimated'
+    }))
+  }
   function transitions(series){
     const edges=[]
     for(let t=1;t<series.length;t++){
@@ -120,6 +137,6 @@ const report=(()=>{
     })
     return `${bars}<path d="${path}" stroke="var(--trace)" stroke-width="2" fill="none"/>${points}`
   }
-  return {time,validate,windowAt,summarize,planComparison,transitions,unknownRuns,overlaps,review,csv,missed,curve,x,y}
+  return {time,validate,windowAt,summarize,planComparison,planWindow,planSamples,transitions,unknownRuns,overlaps,review,csv,missed,curve,x,y}
 })()
 if(typeof module!=='undefined') module.exports=report
