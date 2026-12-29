@@ -42,6 +42,14 @@ const report=(()=>{
     return {changes,zone:'F'+(f+1),used,maxUsed:used+unknown/4,hours,maxHours:hours+unknown*10,
       peak,peakAt,unknown,complete:((1-unknown/data.length)*100).toFixed(1),gaps}
   }
+  function transitions(series){
+    const edges=[]
+    for(let t=1;t<series.length;t++){
+      const missing=series[t].value===null
+      if(missing!==(series[t-1].value===null))edges.push({t,missing})
+    }
+    return edges
+  }
   // A reason change does not restore an estimate. Merge adjacent report
   // segments before reading the two boundaries of each half-open interval.
   function unknownRuns(data,daily){
@@ -104,6 +112,6 @@ const report=(()=>{
     })
     return `${bars}<path d="${path}" stroke="var(--trace)" stroke-width="2" fill="none"/>${points}`
   }
-  return {time,validate,windowAt,summarize,unknownRuns,overlaps,review,csv,missed,curve,x,y}
+  return {time,validate,windowAt,summarize,transitions,unknownRuns,overlaps,review,csv,missed,curve,x,y}
 })()
 if(typeof module!=='undefined') module.exports=report

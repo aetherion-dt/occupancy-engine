@@ -408,3 +408,14 @@ assert.doesNotMatch(csv,/changes|delta/)
  assert(plan.includes("text('예시 도면','Sample plan','見本の図面')")&&!plan.includes("'BIM  ·  '"))
  assert(plan.includes('o.text=planFloor(o.value)')&&plan.includes("text('인원 미상','Unknown','人数不明')"))
 }
+
+{
+ const edges=values=>report.transitions(values.map(value=>({value})))
+ assert.deepEqual(edges([null,null,0,2,null]),[{t:2,missing:false},{t:4,missing:true}])
+ assert.deepEqual(edges([0,0,3,0]),[])
+ assert.deepEqual(edges([null,null]),[])
+ const series=simulate('stress').map(row=>row[2])
+ assert.deepEqual(report.transitions(series).filter(e=>e.t>=27&&e.t<=32),
+   [{t:27,missing:true},{t:32,missing:false}])
+ assert.equal(series[32].value,17)
+}

@@ -44,6 +44,12 @@ Choose a floor and tap the timeline to inspect the estimate beside the simulated
 
 In **Simulation · Unknown runs**, select the longest interval. In the default scenario, floor 3 has no estimate for 75 minutes from 14:45 to 16:00. The last estimate before the gap is zero at 14:30. The next estimate is 17 at 16:00. Neither value describes the intervening period. Adjacent missing estimates stay together even if the reason changes.
 
+3D 도면 위의 시간 막대에서 사선은 미상, 점은 추정 재개입니다. 좌우 버튼으로 현재 모의 층의 앞뒤 전환 시각을 고릅니다. 기본 3층을 14:45로 맞추고 **16:00 추정 재개**를 누르면 선택한 도면과 방을 유지한 채 17명 추정으로 이동합니다. 재개는 추정값을 다시 계산할 수 있다는 뜻입니다. 그 시각의 입실이나 장비 수리를 뜻하지 않습니다. 키보드로 시간 막대에 초점을 맞추고 방향키를 누르면 15분씩 이동합니다.
+
+Above the 3D view, hatching marks unknown periods and dots mark the first available estimates after them. Jump between transitions without changing the selected room. A resumed estimate does not establish an arrival or a sensor repair.
+
+3D図面の上の時間軸では、斜線が不明、点が推定再開です。部屋を変えずに前後の切り替わりへ移動できます。推定再開は入室や機器の復旧を示すものではありません。
+
 ![Selected interval with estimates before and after the gap](docs/unknown-runs.png)
 
 모의 실험에서 **연속 미상**의 첫 구간을 선택하면 3층의 추정이 끊긴 75분이 강조됩니다. 직전 추정값 0명과 직후 추정값 17명만으로 이 시간대의 인원을 알 수 없습니다. BIM 보기는 선택한 가상 층의 인원을 실제 도면의 한 공간에 배치해 보는 실험입니다.

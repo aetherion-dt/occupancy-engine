@@ -172,6 +172,52 @@
  }
  el('earlier').onclick=()=>move(+slider.value-1)
  el('later').onclick=()=>move(+slider.value+1)
+ // Keep the simulated floor clock next to the drawing, independent of room selection.
+ const strip=document.createElement('div')
+ strip.id='boundaryClock'
+ strip.translate=false
+ strip.lang=['ko','en','ja'][lang]||'ko'
+ const lostLabel=tr('미상 시작','Unknown starts','不明開始')
+ const restored=tr('추정 재개','Estimate resumes','推定再開')
+ const floorLabel=tr('모의 층','Simulated floor','模擬階')
+ const clockLabel=tr('모의 층 시각 · 사선은 미상, 점은 추정 재개','Simulated floor time · Hatching marks unknowns, dots mark resumed estimates','模擬階の時刻 · 斜線は不明、点は推定再開')
+ strip.innerHTML=`<div id="edgeRead"></div>
+ <div class="edgeTrack"><svg aria-hidden="true" viewBox="0 0 480 40" preserveAspectRatio="none"></svg>
+ <input type="range" min="0" max="47" step="1" aria-label="${clockLabel}"></div>
+ <div class="edgeLegend"><span>08:00</span><span>▧ ${unknown}　● ${restored}</span><span>19:45</span></div>
+ <div class="edgeNav"><button type="button"></button><button type="button"></button></div>`
+ el('stCanvas').before(strip)
+ const scrub=strip.querySelector('input')
+ scrub.oninput=()=>move(+scrub.value)
+ const edgeButtons=strip.querySelectorAll('button')
+ const directions=[tr('이전','Previous','前へ'),tr('다음','Next','次へ')]
+ function showBoundaries(series,t){
+   const edges=report.transitions(series)
+   const edge=edges.find(e=>e.t===t)
+   const label=e=>e.missing?lostLabel:restored
+   const value=series[t].value
+   const stamp=report.time(t)+' · '+(value===null?unknown:estimate+' '+value)
+   const readout=floorLabel+' '+(floor+1)+'F · '+stamp
+   el('edgeRead').textContent=readout
+   scrub.value=t
+   scrub.setAttribute('aria-valuetext',readout+(edge?' · '+label(edge):''))
+   el('edgeRead').dataset.boundary=edge?(edge.missing?'lost':'resumed'):'none'
+   const targets=[edges.filter(e=>e.t<t).at(-1),edges.find(e=>e.t>t)]
+   edgeButtons.forEach((b,j)=>{
+     const target=targets[j]
+     const text=target?report.time(target.t)+' '+label(target):directions[j]+' —'
+     b.textContent=j?text+' ›':'‹ '+text
+     b.setAttribute('aria-label',directions[j]+(target?' · '+text:''))
+     b.disabled=!target
+     b.onclick=target?()=>{move(target.t);if(b.disabled)scrub.focus({preventScroll:true})}:null
+   })
+   const bars=series.map(({value:n},i)=>{
+     const h=n===null?31:2+n*29/40
+     return `<rect x="${10*i+1}" y="${38-h}" width="8" height="${h}" fill="${n===null?'url(#edgeHatch)':'var(--trace)'}"/>`
+   }).join('')
+   const dots=edges.filter(e=>!e.missing).map(e=>`<circle cx="${10*e.t+5}" cy="4" r="3" fill="var(--trace)"/>`).join('')
+   strip.querySelector('svg').innerHTML=`<defs><pattern id="edgeHatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke="var(--gap)" stroke-width="2"/></pattern></defs>${bars}${dots}<rect x="${10*t+1}" y="1" width="8" height="38" stroke="var(--ink)" stroke-width="2" fill="none"/>`
+ }
  const curve=el('curve')
  // Scrub against the SVG coordinate system, including any letterboxing.
  function atPoint(e){
@@ -246,6 +292,7 @@
    el('tick').setAttribute('aria-valuetext',time)
    curve.setAttribute('aria-label',[time,el('reading').textContent,el('actual').textContent].join(', '))
    compareCounts(series,t)
+   showBoundaries(series,t)
    const active=showRuns(t)
    showMap(t)
    const focus=active?`<rect x="${x(active.start)-3.2}" y="4" width="${6.4*(active.end-active.start)}" height="77" stroke="var(--gap)" stroke-width="1.5" fill="none"/>`:''
