@@ -50,6 +50,14 @@ Above the 3D view, hatching marks unknown periods and dots mark the first availa
 
 3D図面の上の時間軸では、斜線が不明、点が推定再開です。部屋を変えずに前後の切り替わりへ移動できます。推定再開は入室や機器の復旧を示すものではありません。
 
+### BIM · 같은 시각의 모의 층 비교
+
+**5개 층 비교**를 누르면 도면 2층의 R90, R85, R81, R78, R76에 모의 F1–F5를 순서대로 배치한다. 도면의 층 번호와 모의 층 번호는 독립적이다. 방별 실측 자료는 없다. 사선은 미상, 연한 파랑은 추정 0명이다. 기본 12:15에 F2는 두 계수값이 없고 F3는 두 계수값이 모두 0인데 움직임이 감지된다. 표시나 방 버튼을 선택해 같은 시각의 근거를 대조한다. 시간축을 움직이면 대응 관계는 유지된다.
+
+**Compare 5 floors** places one simulated floor in each of five example rooms on plan 2F. Select a floor marker or room button to inspect its inputs. Hatching means unknown, pale blue means an estimated zero. These are simulated floor counts, not room measurements.
+
+**5フロア比較**では、図面2階の5室に模擬フロアを1つずつ割り当てます。図面の印か部屋ボタンを選ぶと判定根拠を確認できます。斜線は不明、水色は推定0人です。各室の実測値ではありません。
+
 ![Selected interval with estimates before and after the gap](docs/unknown-runs.png)
 
 모의 실험에서 **연속 미상**의 첫 구간을 선택하면 3층의 추정이 끊긴 75분이 강조됩니다. 직전 추정값 0명과 직후 추정값 17명만으로 이 시간대의 인원을 알 수 없습니다. BIM 보기는 선택한 가상 층의 인원을 실제 도면의 한 공간에 배치해 보는 실험입니다.

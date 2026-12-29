@@ -33,23 +33,114 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
   room.value=selected.id
   zoom.textContent=close?'층 전체':'공간 확대'
  }
- function pick(r){selected=r;idx=floors.findIndex(l=>l.rooms.includes(r));sync();refresh()}
- level.onchange=()=>{resetView();idx=+level.value;close=false;if(idx>=0)selected=floors[idx].rooms.slice().sort((a,b)=>b.area-a.area)[1];sync();refresh()}
+ const toggle=document.createElement('button')
+ toggle.id='comparePlan'
+ toggle.translate=false
+ toggle.textContent=text('5개 층 비교','Compare 5 floors','5フロア比較')
+ toggle.setAttribute('aria-pressed','false')
+ toolbar.append(toggle)
+ const comparison=document.createElement('div')
+ comparison.id='planSnapshot'
+ comparison.translate=false
+ comparison.hidden=true
+ canvas.after(comparison)
+ const title=document.createElement('div'),list=document.createElement('div'),evidence=document.createElement('div')
+ title.textContent=text('도면 2층에 모의 5개 층을 배치한 예시 · 방별 실측 아님','Five simulated floors on plan 2F · No room measurements','図面2階に模擬5フロアを配置 · 各室の実測値ではありません')
+ list.className='planChoices'
+ evidence.id='planEvidence'
+ evidence.setAttribute('role','status')
+ comparison.append(title,list,evidence)
+ const reasons={
+  '직접 관측 없음':['No direct counts','直接の計数なし'],
+  '인원수 충돌':['Counts disagree','人数が不一致'],
+  'CO₂ 불일치':['CO₂ mismatch','CO₂不一致'],
+  '교차 확인 부족':['Insufficient corroboration','裏付け不足'],
+  '움직임과 0명 충돌':['Motion contradicts zero','動きと0人が矛盾'],
+  '두 계수기':['Two counters','両カウンター'],
+  '단일 계수기 + CO₂':['One counter + CO₂','単一カウンター＋CO₂'],
+  '최근 움직임 보류':['Recent motion','直近の動きで保留'],
+  '움직임 결측 보류':['Motion data missing','動きの欠測で保留']
+ }
+ let comparing=false,lastRows,lastFloor,mapped=[],prior,pins=[]
+ const buttons=Array.from({length:5},(_,i)=>{
+   const b=document.createElement('button')
+   b.type='button'
+   b.onclick=()=>chooseFloor(i)
+   list.append(b)
+   return b
+ })
+ function setVisible(on){
+   toggle.hidden=!on
+   comparison.hidden=!on||!comparing
+ }
+ function chooseFloor(i){
+   document.querySelectorAll('#stRanks button')[i].click()
+ }
+ function leave(){
+   comparing=false
+   comparison.hidden=true
+   toggle.setAttribute('aria-pressed','false')
+ }
+ toggle.onclick=()=>{
+   if(comparing){
+     leave()
+     idx=prior.idx;selected=prior.selected;close=prior.close;overhead=prior.overhead
+     resetView();sync();refresh()
+   }else{
+     prior={idx,selected,close,overhead}
+     comparing=true;idx=2;close=false;overhead=false
+     lastRows=null
+     comparison.hidden=false
+     toggle.setAttribute('aria-pressed','true')
+     resetView();refresh()
+   }
+ }
+ function updatePlan(state){
+   if(state.rows===lastRows&&state.activeFloor===lastFloor)return
+   lastRows=state.rows;lastFloor=state.activeFloor
+   mapped=report.planComparison(state.rows)
+   const row=mapped[lastFloor]
+   selected=floors[2].rooms.find(r=>r.id===row.id)
+   sync()
+   for(const item of mapped){
+     const b=buttons[item.f]
+     b.dataset.room=item.id
+     b.dataset.status=item.status
+     b.setAttribute('aria-pressed',String(item.f===lastFloor))
+     const n=item.value??text('미상','Unknown','不明')
+     b.innerHTML=`<span>F${item.f+1}</span><b>${n}</b><span>R${item.id}</span>`
+     b.setAttribute('aria-label',text('모의 층','Simulated floor','模擬階')+' '+(item.f+1)+' · R'+item.id+' · '+text('추정','Estimate','推定')+' '+n)
+   }
+   const why=reasons[row.reason]||[row.reason,row.reason]
+   const motion=row.motion==null?'—':row.motion?text('감지','yes','あり'):text('없음','no','なし')
+   evidence.textContent=report.time(state.t)+' · F'+(lastFloor+1)+' → R'+row.id+' · '+text(row.reason,...why)+' · '+
+    text('출입 ','Gate ','入退室 ')+(row.gate??'—')+' / CCTV '+(row.camera??'—')+' / CO₂ '+(row.ppm??'—')+' ppm / '+text('움직임 ','Motion ','動き ')+motion+
+    (row.reason==='최근 움직임 보류'?' ('+row.age+text('분 전',' min ago','分前')+')':'')
+ }
+ function pick(r){
+  if(comparing){
+   const item=mapped.find(m=>m.id===r.id)
+   if(item)return chooseFloor(item.f)
+   leave()
+  }
+  selected=r;idx=floors.findIndex(l=>l.rooms.includes(r));sync();refresh()}
+ level.onchange=()=>{leave();resetView();idx=+level.value;close=false;if(idx>=0)selected=floors[idx].rooms.slice().sort((a,b)=>b.area-a.area)[1];sync();refresh()}
  room.onchange=()=>pick(floors.flatMap(l=>l.rooms).find(r=>r.id===+room.value))
- zoom.onclick=()=>{resetView();close=!close;pick(selected)}
+ zoom.onclick=()=>{leave();resetView();close=!close;pick(selected)}
  function home(){overhead=false;close=false;sync();refresh()}
  read.setAttribute("translate","no")
  read.setAttribute("role","status")
  sync()
  let fit
  function render(c,state,f){
+  if(comparing)updatePlan(state)
   const air=state.pm!=null,val=air?state.pm:state.count
-  const color=val==null?'#6a7788':air?'hsl('+Math.max(8,43-Math.floor(val/8))+' 76% 38%)':'#087a72'
+  const color=comparing&&val==null?'#98501d':val==null?'#6a7788':air?'hsl('+Math.max(8,43-Math.floor(val/8))+' 76% 38%)':'#087a72'
   const v=view(),angle=1.31+v.azimuth
   const night=document.documentElement.dataset.theme==='dark',ink=night?'#e4eff3':'#173c50'
-  const key=[idx,selected.id,angle,close,overhead,color,night,v.scale,v.dx,v.dy,v.elevation].join('/')
+  const key=[comparing?mapped.map(m=>m.status).join():null,idx,selected.id,angle,close,overhead,color,night,v.scale,v.dx,v.dy,v.elevation].join('/')
   if(key!==cache){
-   cache=key;hits=[]
+   cache=key;hits=[];pins=[]
    const ls=idx<0?[0,1,2,3]:[idx]
    const baseTilt=overhead?1:idx<0?.33:.65
    const tilt=overhead?1:Math.sin(Math.max(.06,Math.min(1.5,Math.asin(baseTilt)+v.elevation)))
@@ -104,7 +195,16 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
     l.base.forEach(p=>solid(p,h-.65,.65,'#d4dfe5','#90a5b6','#627e91'))
     for(const r of l.rooms){
      const active=selected===r
-     const path=shape(r.p.map(v=>map(v,h)),active?color:'#f9fcfd',active?color:'#abbfc9')
+     const item=comparing&&mapped.find(m=>m.id===r.id)
+     const fill=item?{occupied:'#087a72',unknown:'#98501d',zero:'#d6ebee'}[item.status]:active?color:'#f9fcfd'
+     const path=shape(r.p.map(v=>map(v,h)),fill,active?color:'#abbfc9')
+     if(item)pins.push({f:item.f,xy:map(r.mid,h)})
+     if(item?.status==='unknown'){
+       g.save();g.clip(path);g.strokeStyle='#fff9';g.lineWidth=1.4
+       g.beginPath()
+       for(let x=-306;x<520;x+=7){g.moveTo(x,306);g.lineTo(x+306,0)}
+       g.stroke();g.restore()
+     }
      hits.unshift({path,r})
      if(active){
       point=map(r.mid,h+1.5);region=path
@@ -150,11 +250,24 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
   c.fillStyle=color;c.strokeStyle='#fff';c.lineWidth=2
   c.beginPath();c.arc(x,y,6+Math.sin(f*3),0,7);c.fill();c.stroke()
   const roomFloor=names[floors.findIndex(l=>l.rooms.includes(selected))]
-  const side=x>260?-1:1,tx=x+side*44,ty=Math.max(50,Math.min(286,y-34))
-  c.save();c.strokeStyle=color;c.lineWidth=1.5
-  c.beginPath();c.moveTo(x,y);c.lineTo(tx,ty);c.stroke()
-  c.fillStyle='#16374c';c.beginPath();c.roundRect(tx-25,ty-11,50,23,6);c.fill();if(night){c.lineWidth=1;c.strokeStyle='#8fb3c4';c.stroke()}
-  c.font='bold 14px system-ui';c.textAlign='center';c.fillStyle='#fff';c.fillText('R'+selected.id,tx,ty+5);c.restore()
+  if(comparing){
+   c.save()
+   c.textAlign='center';c.font='bold 14px system-ui'
+   for(const {f,xy:[u,v]} of pins){
+    const item=mapped[f]
+    c.fillStyle=item.status==='unknown'?'#904019':item.status==='zero'?'#415970':'#00635c'
+    c.strokeStyle='#fff';c.lineWidth=f===lastFloor?3:1
+    c.beginPath();c.arc(u,v,13,0,Math.PI*2);c.fill();c.stroke()
+    c.fillStyle='#fff';c.fillText('F'+(f+1),u,v+5)
+   }
+   c.restore()
+  }else{
+   const side=x>260?-1:1,tx=x+side*44,ty=Math.max(50,Math.min(286,y-34))
+   c.save();c.strokeStyle=color;c.lineWidth=1.5
+   c.beginPath();c.moveTo(x,y);c.lineTo(tx,ty);c.stroke()
+   c.fillStyle='#16374c';c.beginPath();c.roundRect(tx-25,ty-11,50,23,6);c.fill();if(night){c.lineWidth=1;c.strokeStyle='#8fb3c4';c.stroke()}
+   c.font='bold 14px system-ui';c.textAlign='center';c.fillStyle='#fff';c.fillText('R'+selected.id,tx,ty+5);c.restore()
+  }
   const info=air?val.toFixed(1)+' µg/m³':val==null?text('미상','Unknown','不明'):text(val+'명 추정','Est. '+val+(val===1?' person':' people'),'推定'+val+'人')
   const floor=air?'':state.label.split(' · ').pop().replace(/[^0-9]/g,'')
   const scenario=text('모의 '+floor+'층','Sim. '+floor+'F','仮想'+floor+'階')
@@ -162,12 +275,15 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
   c.fillStyle=night?'#16303df5':'#f5f9faf5';c.fillRect(0,0,520,33)
   c.font='bold 16px system-ui';c.fillStyle=ink;c.fillText(air?'TalTech  /  '+roomFloor+'  R'+selected.id:text('예시 도면','Sample plan','見本の図面')+'  ·  R'+selected.id,12,22,178)
   c.fillStyle=!night?color:val==null?'#c3d0d8':'#6fdcc9';c.textAlign='right';c.fillText(label+'   '+info,505,22,300);c.textAlign='left'
-  if(!air){
+  if(comparing){
+   c.fillStyle=ink;c.font='600 16px system-ui'
+   c.fillText(text('모의 층 선택 · 사선은 미상 · 연한 파랑은 0명 추정','Select a simulated floor · Hatched: unknown · Pale blue: zero','模擬階を選択 · 斜線は不明 · 水色は推定0人'),12,295,496)
+  }else if(!air){
    // Written at the size of the page text, whatever the width of the drawing.
    const size=Math.min(20,13*520/(canvas.clientWidth||520))
    c.font='600 '+size+'px system-ui'
    let at=12
-   for(const [paint,name] of [['#087a72',text('인원 추정 (점 1개 = 1명)','Estimated (1 dot = 1 person)','推定あり（点1つ＝1人）')],['#6a7788',text('인원 미상','Unknown','人数不明')]]){
+   for(const [paint,name] of [['#087a72',text('인원 추정 (점 1개 = 1명)','Estimated (1 dot = 1 person)','推定あり（点1つ＝1人）')],[comparing?'#98501d':'#6a7788',text('인원 미상','Unknown','人数不明')]]){
     c.fillStyle=paint;c.fillRect(at,295-size*.8,size*.8,size*.8)
     c.fillStyle=ink;c.fillText(name,at+size*1.1,295)
     at+=size*2.4+c.measureText(name).width
@@ -186,8 +302,12 @@ window.taltechView=function(canvas,toolbar,refresh,view,resetView){
  function pickAt(x,y){
   const b=canvas.getBoundingClientRect()
   if(!b.width||!b.height||y*306/b.height<33)return
+  if(comparing){
+   const pin=pins.slice().reverse().find(({xy:[u,v]})=>Math.hypot(x*520/b.width-u,y*306/b.height-v)<=13)
+   if(pin)return chooseFloor(pin.f)
+  }
   const hit=hits.find(v=>g.isPointInPath(v.path,x*1040/b.width,y*612/b.height))
   if(hit)pick(hit.r)
  }
- return {panel,render,home,pickAt}
+ return {panel,render,home,pickAt,setVisible}
 }

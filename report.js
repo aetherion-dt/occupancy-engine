@@ -42,6 +42,14 @@ const report=(()=>{
     return {changes,zone:'F'+(f+1),used,maxUsed:used+unknown/4,hours,maxHours:hours+unknown*10,
       peak,peakAt,unknown,complete:((1-unknown/data.length)*100).toFixed(1),gaps}
   }
+  // Illustrative allocation on one drawing level, independent of the floor numbers.
+  function planComparison(rows){
+    return [90,85,81,78,76].map((id,f)=>{
+      const {value,reason,gate,camera,motion,ppm,age}=rows[f]
+      return {id,f,value,reason,gate,camera,motion,ppm,age,
+        status:value===null?'unknown':value===0?'zero':'occupied'}
+    })
+  }
   function transitions(series){
     const edges=[]
     for(let t=1;t<series.length;t++){
@@ -112,6 +120,6 @@ const report=(()=>{
     })
     return `${bars}<path d="${path}" stroke="var(--trace)" stroke-width="2" fill="none"/>${points}`
   }
-  return {time,validate,windowAt,summarize,transitions,unknownRuns,overlaps,review,csv,missed,curve,x,y}
+  return {time,validate,windowAt,summarize,planComparison,transitions,unknownRuns,overlaps,review,csv,missed,curve,x,y}
 })()
 if(typeof module!=='undefined') module.exports=report

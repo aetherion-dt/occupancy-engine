@@ -154,3 +154,11 @@ html[data-theme=dark] body{background:#0d1c27;color:var(--ink)}
 #boundaryClock input{appearance:none;background:transparent;border:0;padding:0}
 #boundaryClock input::-webkit-slider-thumb{appearance:none;width:2.08333%;height:44px}
 #boundaryClock input::-moz-range-thumb{width:2.08333%;height:44px;border:0}
+#planSnapshot{font-size:13px;line-height:1.45;margin:6px 0;color:var(--ink)}
+#planSnapshot .planChoices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:5px 0}
+#story #planSnapshot button{display:grid;padding:4px 0;font-size:12px;line-height:1.35;border-top:4px solid var(--trace)}
+#story #planSnapshot button[data-status=unknown]{border-top:4px dashed var(--gap)!important}
+#story #planSnapshot button[data-status=zero]{border-top:4px double var(--reference)!important}
+#story #planSnapshot button[aria-pressed=true]{outline:2px solid var(--trace);outline-offset:1px}
+#story #planSnapshot button:focus-visible{outline:3px solid var(--gap);outline-offset:2px}
+#planEvidence{min-height:3em}

@@ -419,3 +419,21 @@ assert.doesNotMatch(csv,/changes|delta/)
    [{t:27,missing:true},{t:32,missing:false}])
  assert.equal(series[32].value,17)
 }
+
+{
+ const sample=report.planComparison(simulate('stress')[17])
+ assert.deepEqual(sample.map(m=>[m.id,m.value]),[[90,20],[85,null],[81,null],[78,9],[76,11]])
+ assert.equal(sample[1].gate,null)
+ assert.equal(sample[1].camera,null)
+ assert.deepEqual([sample[2].gate,sample[2].camera,sample[2].motion,sample[2].ppm],[0,0,true,744])
+ for(const mode of ['clean','mixed','bias','stress','loss']){
+   for(const rows of simulate(mode)){
+     report.planComparison(rows).forEach(m=>{
+       assert.equal(m.value,rows[m.f].value)
+       assert.equal(m.status,m.value===null?'unknown':m.value===0?'zero':'occupied')
+       assert.equal(m.reason,rows[m.f].reason)
+       assert.ok(!('truth' in m))
+     })
+   }
+ }
+}
