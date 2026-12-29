@@ -67,6 +67,28 @@ const report=(()=>{
       value,status:value===undefined?'outside':value===null?'unknown':'estimated'
     }))
   }
+  // Direct count loss differs from an estimate withheld due to conflicting readings.
+  function countOutages(series){
+    const gaps=[]
+    series.forEach(({gate,camera},t)=>{
+      if(gate!==null||camera!==null)return
+      if(gaps.at(-1)?.end===t)gaps.at(-1).end++
+      else gaps.push({start:t,end:t+1})
+    })
+    const available=(t,step,limit)=>{
+      for(;t!==limit;t+=step){
+        const value=series[t].value
+        if(Number.isInteger(value))return {t,value}
+      }
+      return null
+    }
+    return gaps.map(({start,end},i)=>{
+      const before=available(start-1,-1,(gaps[i-1]?.end??0)-1)
+      const after=available(end,1,gaps[i+1]?.start??series.length)
+      return {start,end,returnAt:end<series.length?end:null,before,after,
+        delta:before&&after?after.value-before.value:null}
+    })
+  }
   function transitions(series){
     const edges=[]
     for(let t=1;t<series.length;t++){
@@ -137,6 +159,6 @@ const report=(()=>{
     })
     return `${bars}<path d="${path}" stroke="var(--trace)" stroke-width="2" fill="none"/>${points}`
   }
-  return {time,validate,windowAt,summarize,planComparison,planWindow,planSamples,transitions,unknownRuns,overlaps,review,csv,missed,curve,x,y}
+  return {time,validate,windowAt,summarize,planComparison,planWindow,planSamples,countOutages,transitions,unknownRuns,overlaps,review,csv,missed,curve,x,y}
 })()
 if(typeof module!=='undefined') module.exports=report

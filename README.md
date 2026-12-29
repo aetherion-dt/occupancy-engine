@@ -44,6 +44,16 @@ Choose a floor and tap the timeline to inspect the estimate beside the simulated
 
 In **Simulation · Unknown runs**, select the longest interval. In the default scenario, floor 3 has no estimate for 75 minutes from 14:45 to 16:00. The last estimate before the gap is zero at 14:30. The next estimate is 17 at 16:00. Neither value describes the intervening period. Adjacent missing estimates stay together even if the reason changes.
 
+### 두 계수기 동시 누락
+
+시간 그래프 아래에서 출입과 CCTV 인원수가 모두 빠진 연속 구간을 선택한다. 기본 모의 3층의 16:30 누락은 16:15 마지막 추정 15명과 16:45 복귀 시 추정 8명을 비교한다. 주황 선은 누락 구간, 빈 원은 비교한 두 추정값이다. −7명은 두 추정의 차이이며 누락 중 이동 인원은 알 수 없다. 12:15처럼 두 값이 0이고 움직임과 충돌하는 경우는 미상이지만 동시 누락이 아니다.
+
+계수값이 하나 이상 돌아온 시각에 추정이 불가능하면 신호 복귀와 첫 유효 추정을 따로 표시한다. 다른 누락 구간을 넘어 값을 찾지 않는다. 양쪽 값이 없거나 한쪽이 없으면 차이는 비교 불가다. 0명 추정은 유효한 비교값이다.
+
+**Both counters missing** lists simulated intervals without either entry or camera counts. Select a period to jump to its start. The orange line marks the gap. Open circles mark available estimates. If a returning signal still cannot support an estimate, the first usable estimate has its own button. The difference does not measure movement.
+
+**両カウンター欠測**では、入退室とカメラの両方が欠測した模擬区間を選べます。オレンジの線は欠測、白抜きの丸は比較する推定値です。信号が戻っても推定できない場合は、最初の有効な推定を別に表示します。差は移動人数を示しません。
+
 3D 도면 위의 시간 막대에서 사선은 미상, 점은 추정 재개입니다. 좌우 버튼으로 현재 모의 층의 앞뒤 전환 시각을 고릅니다. 기본 3층을 14:45로 맞추고 **16:00 추정 재개**를 누르면 선택한 도면과 방을 유지한 채 17명 추정으로 이동합니다. 재개는 추정값을 다시 계산할 수 있다는 뜻입니다. 그 시각의 입실이나 장비 수리를 뜻하지 않습니다. 키보드로 시간 막대에 초점을 맞추고 방향키를 누르면 15분씩 이동합니다.
 
 Above the 3D view, hatching marks unknown periods and dots mark the first available estimates after them. Jump between transitions without changing the selected room. A resumed estimate does not establish an arrival or a sensor repair.

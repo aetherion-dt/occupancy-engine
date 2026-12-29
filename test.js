@@ -470,3 +470,17 @@ assert.doesNotMatch(csv,/changes|delta/)
  for(let t=0;t<47;t++)for(let f=0;f<5;f++)
    assert.deepEqual(strip(t,f).slice(1),strip(t+1,f).slice(0,2))
 }
+
+{
+ const gaps=report.countOutages(simulate('stress').map(rows=>rows[2]))
+ assert.deepEqual(gaps.map(g=>g.start),[10,34])
+ assert.deepEqual(gaps[1],{start:34,end:35,returnAt:35,before:{t:33,value:15},after:{t:35,value:8},delta:-7})
+ const missing={gate:null,camera:null,value:null}
+ const zero={gate:0,camera:0,value:0}
+ const partial={gate:null,camera:0,value:null}
+ const [gap]=report.countOutages([zero,missing,missing,partial,{...zero,value:4}])
+ assert.deepEqual([gap.start,gap.returnAt,gap.after.t,gap.before.value,gap.delta],[1,3,4,0,4])
+ assert.deepEqual(report.countOutages([missing,partial,missing,zero,missing]).map(g=>g.delta),[null,null,null])
+ assert.deepEqual(report.countOutages([partial,zero]),[])
+ assert.equal(report.countOutages([missing])[0].returnAt,null)
+}

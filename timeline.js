@@ -172,6 +172,62 @@
  }
  el('earlier').onclick=()=>move(+slider.value-1)
  el('later').onclick=()=>move(+slider.value+1)
+ const loss=document.createElement('div')
+ loss.id='countLoss'
+ loss.translate=false
+ loss.lang=review.lang
+ const missingTitle=tr('두 계수기 동시 누락','Both counters missing','両カウンター欠測')
+ const noData=tr('해당 없음','None','該当なし')
+ const lossLabels=[tr('마지막 추정','Last estimate','直前の推定'),tr('누락 시작','Loss starts','欠測開始'),tr('신호 복귀','Signal back','信号再開'),tr('복귀 후 추정','First estimate','再開後の推定')]
+ loss.innerHTML=`<label for="lossChoice">${missingTitle}</label><select id="lossChoice"></select>
+ <div class="lossSteps"></div><div id="lossDelta" role="status"></div>`
+ el('transport').after(loss)
+ const lossChoice=el('lossChoice')
+ let outages=[],sourceDay,sourceFloor,selectedLoss
+ const steps=lossLabels.map(label=>{
+   const b=document.createElement('button')
+   b.type='button'
+   b.innerHTML=`<span>${label}</span><b></b><span></span>`
+   loss.querySelector('.lossSteps').append(b)
+   return b
+ })
+ lossChoice.onpointerdown=()=>{if(timer)el('play').onclick()}
+ lossChoice.onchange=()=>move(outages[+lossChoice.value].start)
+ function showLoss(series,t){
+   if(data!==sourceDay||floor!==sourceFloor){
+     sourceDay=data;sourceFloor=floor;selectedLoss=null
+     outages=report.countOutages(series)
+     lossChoice.replaceChildren(...outages.map((g,j)=>new Option(report.time(g.start)+' – '+report.time(g.end),j)))
+     if(!outages.length)lossChoice.add(new Option(noData,''))
+     lossChoice.disabled=!outages.length
+   }
+   const i=outages.findIndex(g=>t<=(g.after?.t??g.end))
+   // Two runs can share the same boundary sample. Keep the chosen comparison.
+   if(selectedLoss&&t!==selectedLoss.before?.t&&t!==selectedLoss.after?.t)selectedLoss=null
+   const g=selectedLoss||outages[i<0?outages.length-1:i]
+   loss.querySelector('.lossSteps').hidden=!g
+   const note=el('lossDelta')
+   if(!g){note.textContent='';return ''}
+   lossChoice.value=String(outages.indexOf(g))
+   const points=[g.before?.t,g.start,g.returnAt,g.after?.t]
+   const together=g.after?.t===g.returnAt
+   steps[3].hidden=together
+   steps[2].firstChild.textContent=together?tr('복귀 시 추정','At return','再開時の推定'):lossLabels[2]
+   steps.forEach((b,j)=>{
+     const k=points[j],r=series[k]
+     b.disabled=!r
+     b.setAttribute('aria-pressed',String(k===t))
+     b.children[1].textContent=r?report.time(k):'—'
+     b.lastChild.textContent=!r?'—':j===1?(g.end-g.start)*15+tr('분',' min','分'):
+       j===2&&!together?[r.gate,r.camera].filter(n=>n!==null).length+'/2':r.value+tr('명','','人')
+     b.onclick=r?()=>{selectedLoss=g;move(k)}:null
+   })
+   const diff=g.delta===null?tr('비교 불가','Unavailable','比較不可'):(g.delta>0?'+':'')+g.delta+tr('명','','人')
+   note.textContent=tr('복귀 전후 추정 차이 ','Estimate change ','推定差 ')+diff+
+     tr(' · 누락 중 인원은 미상',' · Count unknown during gap',' · 欠測中の人数は不明')
+   const marks=[g.before,g.after].filter(Boolean).map(s=>`<circle cx="${x(s.t)}" cy="${y(s.value)}" r="4" fill="var(--pane)" stroke="var(--trace)" stroke-width="2"/>`).join('')
+   return `<path d="M${x(g.start)-3.2} 4h${6.4*(g.end-g.start)}" stroke="var(--gap)" stroke-width="4"/>${marks}`
+ }
  // Keep the simulated floor clock next to the drawing, independent of room selection.
  const strip=document.createElement('div')
  strip.id='boundaryClock'
@@ -291,6 +347,7 @@
    slider.setAttribute('aria-valuetext',time)
    el('tick').setAttribute('aria-valuetext',time)
    curve.setAttribute('aria-label',[time,el('reading').textContent,el('actual').textContent].join(', '))
+   const lossMarks=showLoss(series,t)
    compareCounts(series,t)
    showBoundaries(series,t)
    const active=showRuns(t)
@@ -298,7 +355,7 @@
    const focus=active?`<rect x="${x(active.start)-3.2}" y="4" width="${6.4*(active.end-active.start)}" height="77" stroke="var(--gap)" stroke-width="1.5" fill="none"/>`:''
    const grid=[0,20,40].map(n=>`<path d="M23 ${y(n)}H332" stroke="currentColor" opacity=".2"/><text x="1" y="${y(n)+4}">${n}</text>`).join('')
    const labels=[0,16,32,47].map(i=>`<text x="${i===47?332:x(i)}" y="100" text-anchor="${i===47?'end':'middle'}">${report.time(i)}</text>`).join('')
-   curve.innerHTML=`<defs><pattern id="missingBand" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke="var(--gap)" stroke-width="2"/></pattern></defs>${grid}${labels}${report.curve(series,t)}${focus}`
+   curve.innerHTML=`<defs><pattern id="missingBand" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke="var(--gap)" stroke-width="2"/></pattern></defs>${grid}${labels}${report.curve(series,t)}${focus}${lossMarks}`
    el('timeline').style.setProperty('--cursor',(x(t)/336*100)+'%')
  }
  // An address can carry the floor, time and rule from the role views.

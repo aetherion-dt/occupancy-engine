@@ -192,3 +192,12 @@ body:has(#labsPath) #story #comparePlan{scroll-margin-top:calc(max(64px,var(--la
 #story #planSnapshot .planClock [data-sample=unknown] strong{color:var(--gap)!important;font-size:15px}
 #story #planSnapshot .planChoices [data-status=unknown] strong{font-size:11px}
 #story #planSnapshot .planChoices [data-status=unknown]:not([aria-pressed=true]) strong{color:var(--gap)!important}
+#countLoss{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px;margin:8px 0;padding:8px;border-radius:10px;background:var(--soft);font-size:12px}
+#countLoss label{font-weight:650;color:var(--ink);font-size:13px}
+#story #lossChoice{min-height:44px;font-size:13px;padding:4px}
+#countLoss .lossSteps{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+#story #countLoss button{display:grid;align-items:center;justify-items:center;grid-template-rows:28px 20px 17px;border:1px solid #8599a588;font-size:12px;line-height:1.15;padding:2px;min-width:0}
+#countLoss button b{font-size:14px}
+#countLoss button:nth-child(2){border-top:3px dashed var(--gap)!important}
+#countLoss button:nth-child(3){border-top:3px solid var(--trace)!important}
+#lossDelta{grid-column:1/-1;font-weight:600}
