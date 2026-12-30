@@ -168,17 +168,20 @@ roomReplay.matchesSnapshot=async function(rows,subtle){
 roomReplay.sensitivity=function(data,hour=null){
  return [0,1,2,3].map(j=>{
    const corrected=[],introduced=[],overToUnder=[],underToOver=[]
+   const falseZeros=[]
    let count=0,errors=0
    data.forEach((r,index)=>{
      if(hour!==null && Number(r.time.slice(0,2))!==hour)return
+     if(![r.observed,r.predicted,r.without?.[j]].every(Number.isFinite))return
      count++
+     if(r.observed>0 && r.predicted>0 && r.without[j]===0)falseZeros.push(index)
      const before=r.predicted===r.observed,after=r.without[j]===r.observed
      if(r.predicted>r.observed && r.without[j]<r.observed)overToUnder.push(index)
      if(r.predicted<r.observed && r.without[j]>r.observed)underToOver.push(index)
      if(!before)errors++
      if(before!==after)(after?corrected:introduced).push(index)
    })
-   return {corrected,introduced,overToUnder,underToOver,count,errors,afterErrors:errors-corrected.length+introduced.length}
+   return {falseZeros,corrected,introduced,overToUnder,underToOver,count,errors,afterErrors:errors-corrected.length+introduced.length}
  })
 }
 

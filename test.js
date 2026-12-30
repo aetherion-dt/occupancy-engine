@@ -507,3 +507,13 @@ assert.doesNotMatch(csv,/changes|delta/)
   }
   assert.equal(JSON.stringify(day),snapshot)
 }
+
+{
+  const {probeCases}=require('./engine')
+  const series=simulate('stress').map(row=>row[2])
+  assert.deepEqual(probeCases(series,0,false),{
+    zero:{t:20,key:'ppm',count:21},unknown:{t:21,key:'gate',count:21}
+  })
+  assert.deepEqual(probeCases([{...series[20],truth:null}]),{zero:null,unknown:null})
+  assert.equal(probeCases([series[20],series[20]]).zero.t,0)
+}

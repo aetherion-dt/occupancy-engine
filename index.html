@@ -99,11 +99,11 @@ summary{cursor:pointer;padding:8px 0;color:#174e87;font-weight:650}
 <h1 class="pageTitle">0명이라면 불을 꺼도 될까요?</h1><p class="pageTitle">센서가 사람을 놓친 순간을 찾아보고, 빈 층으로 잘못 판단하는 일을 줄여 보세요.</p>
 <div lang="ko" id="story" data-topic="people"></div>
 <section id="rule"><div class="line"><h2>판정 규칙</h2><select aria-label="관측 시나리오" id="mode"><option value="stress">복합 장애</option><option value="mixed">누락과 충돌</option><option value="clean">기본 잡음</option><option value="loss">전체 계수 중단</option><option value="bias">3층 동시 오계수</option></select></div>
-<div class="line"><label><input type="checkbox" id="hold"> 움직임 결측 시 0명 보류</label><label>감지 유효시간 <select id="ttl"><option value="0">현재만</option><option value="15">15분</option><option value="30">30분</option></select></label></div>
+<div class="line"><label><input type="checkbox" id="hold"> 움직임 기록이 없으면 0명으로 단정하지 않기</label><label>감지 기록을 반영할 기간 <select id="ttl"><option value="0">현재만</option><option value="15">15분</option><option value="30">30분</option></select></label></div>
 <div id="ruleResult" role="status" translate="no"></div></section>
 <div data-tabs="analysis" data-ko="하루 분석" data-en="Day analysis" data-ja="1日の分析">
 <div id="byfloor" data-ko="층 비교" data-en="Floors" data-ja="階の比較">
-<main><section><h2>층별 추정 · 최대 40명</h2><div id="floors"></div><small>사선은 미상입니다. 미상과 0명 추정 모두 공실을 확정할 수 없습니다.</small></section>
+<main><section><h2>층별 추정 · 최대 40명</h2><div id="floors"></div><small>빗금은 인원을 추정할 수 없는 구간입니다. 화면에 0명으로 표시돼도 실제로는 사람이 있을 수 있습니다.</small></section>
 <aside><article id="detail"></article><article id="queue"></article></aside></main>
 <a class="roleLink" id="roleLink" href="campus/index.html" translate="no"></a></div>
 <div id="gaps" data-ko="미상 구간" data-en="Gaps" data-ja="不明区間">
@@ -113,8 +113,8 @@ summary{cursor:pointer;padding:8px 0;color:#174e87;font-weight:650}
 <section><h2 id="gapTitle"></h2><div id="gapList" class="picks"></div></section></div>
 <div id="day" data-ko="하루 보고서" data-en="Day report" data-ja="1日の集計">
 <section><div class="line"><h2>층별 운영 보고서 · 08–20시</h2><button id="exportCSV">운영 보고서 CSV</button></div>
-<table id="daily"><thead><tr><th>층</th><th>이용 시간</th><th>사람·시간</th><th>피크 / 최초 시각</th><th>완전성 / 미상</th></tr></thead><tbody id="dailyRows"></tbody></table>
-<small>각 층의 하루 48구간 중 추정 가능한 비율을 완전성으로 표시합니다. 미상은 0~40명으로 가정해 이용 시간과 사람·시간의 범위를 구합니다. 피크는 추정 가능 구간 기준입니다.</small></section>
+<table id="daily"><thead><tr><th>층</th><th>이용 시간</th><th>사람·시간</th><th>최다 인원 / 첫 시각</th><th>추정 가능 비율 / 미상</th></tr></thead><tbody id="dailyRows"></tbody></table>
+<small>하루 48개 구간 중 인원을 추정할 수 있는 비율을 표시합니다. 미상 구간은 0~40명으로 두고 이용 시간과 누적 이용량의 범위를 계산합니다. 한 사람이 한 시간 머물면 1인시입니다. 최다 인원은 추정값이 있는 구간에서만 찾습니다.</small></section>
 <section><h2>층별 재실 변화 · 인접 시각 47쌍</h2>
 <p>두 시각의 추정값이 모두 있을 때만 방향을 표시합니다. 한쪽이라도 미상이면 판정을 보류합니다. 수치를 누르면 비교한 시각과 인원을 볼 수 있습니다.</p>
 <table id="trends"><thead><tr><th>층</th><th>증가</th><th>감소</th><th>동일</th><th>판정 보류</th></tr></thead><tbody id="changeRows"></tbody></table>

@@ -68,7 +68,7 @@
  review.id='runReview'
  review.translate=false
  review.lang=['ko','en','ja'][lang]||'ko'
- const heading=tr('합성 · 연속 미상','Simulation · Unknown runs','合成 · 連続不明')
+ const heading=tr('모의 기록 · 인원을 알 수 없는 구간','Simulation · Unknown runs','合成 · 連続不明')
  const order=tr('긴 순','Longest first','長い順')
  review.innerHTML=`<label for="runChoice">${heading} <span>${order}</span></label>
  <select id="runChoice"></select><div id="runEdges" role="status"></div>
@@ -118,7 +118,7 @@
  matrix.translate=false
  matrix.lang=review.lang
  const title=tr('두 층 이상 미상','Unknown on 2+ floors','2フロア以上が不明')
- const prompt=tr('동시 미상 시각 선택','Choose an overlap','同時不明の時刻を選択')
+ const prompt=tr('여러 층의 인원을 모르는 시각 선택','Choose an overlap','同時不明の時刻を選択')
  matrix.innerHTML=`<h2></h2>
  <div class="mapKey">${tr('합성 · 15분 간격','Simulation · 15 min','合成 · 15分間隔')}
  <span class="gap">${unknown}</span><span class="positive">${estimate} &gt; 0</span><span class="zero">0</span></div>
@@ -247,7 +247,7 @@
  const lostLabel=tr('미상 시작','Unknown starts','不明開始')
  const restored=tr('추정 재개','Estimate resumes','推定再開')
  const floorLabel=tr('모의 층','Simulated floor','模擬階')
- const clockLabel=tr('모의 층 시각 · 사선은 미상, 점은 추정 재개','Simulated floor time · Hatching marks unknowns, dots mark resumed estimates','模擬階の時刻 · 斜線は不明、点は推定再開')
+ const clockLabel=tr('층별 모의 기록 · 빗금은 인원 미상, 점은 추정이 다시 시작된 시각','Simulated floor time · Hatching marks unknowns, dots mark resumed estimates','模擬階の時刻 · 斜線は不明、点は推定再開')
  strip.innerHTML=`<div id="edgeRead"></div>
  <div class="edgeTrack"><svg aria-hidden="true" viewBox="0 0 480 40" preserveAspectRatio="none"></svg>
  <input type="range" min="0" max="47" step="1" aria-label="${clockLabel}"></div>
@@ -308,6 +308,14 @@
  const probe=document.createElement('details')
  probe.id='signalProbe';probe.translate=false
  probe.innerHTML='<summary></summary><div></div><output></output>'
+ const jumps=document.createElement('nav')
+ jumps.setAttribute('aria-label',tr('신호를 뺐을 때 모의 인원이 가장 많은 사례','Most simulated occupants affected by omission','信号を除外したときに模擬人数が最多の例'))
+ probe.append(jumps)
+ for(const type of ['zero','unknown']){
+   const b=document.createElement('button')
+   b.type='button';b.dataset.case=type
+   jumps.append(b)
+ }
  context.after(probe)
  const channels={gate:tr('출입','Gate','入退室'),camera:tr('영상','Camera','カメラ'),ppm:'CO₂',motion:tr('움직임','Motion','動き')}
  const absent=tr('누락','Missing','欠測')
@@ -332,27 +340,39 @@
      '움직임과 0명 충돌':tr('0명 ↔ 움직임','Zero vs motion','0人と動き')
    }[r.reason]
    const check=conflict?tr('충돌','Conflict','矛盾')+' · '+conflict:
-     r.value===0&&r.truth>0?tr('0명 오판 · 계수기 점검','False zero · check counters','0人の誤判定 · 計数器を確認'):
-     r.value===0?tr('모의 공실 일치','Simulated vacancy confirmed','模擬空室と一致'):
+     r.value===0&&r.truth>0?tr('0명으로 잘못 판단했어요','False zero · check counters','0人の誤判定 · 計数器を確認'):
+     r.value===0?tr('모의 기록도 0명','Simulated vacancy confirmed','模擬空室と一致'):
      r.value===null?say(r.reason):tr('신호 비교','Compare signals','信号を比較')
    probe.firstChild.textContent=check+(missing.length?' · '+absent+' '+missing.join(', '):'')+' · '+tr('제외 실험','Test omission','除外テスト')
-   for(const b of probe.querySelectorAll('button')){
+   for(const b of probe.querySelectorAll('[data-signal]')){
      const k=b.dataset.signal,v=r[k]
      b.disabled=v===null
      b.setAttribute('aria-pressed',String(k===omitted))
      const reading=v===null?absent:k==='motion'?v?tr('감지','Yes','検知'):tr('없음','No','なし'):v
      b.textContent=channels[k]+'\n'+reading
    }
-   const out=probe.lastChild
+   const out=probe.querySelector('output')
+   const cases=probeCases(series,+el('ttl').value,el('hold').checked)
+   for(const b of jumps.children){
+     const hit=cases[b.dataset.case]
+     b.disabled=!hit
+     b.textContent=(b.dataset.case==='zero'?tr('0명으로 오판','False zero','0人と誤判定'):tr('판단 보류','Now unknown','判定保留'))+' · '+(hit?report.time(hit.t):tr('사례 없음','No case','該当なし'))
+     b.onclick=hit?()=>{
+       if(timer)el('play').onclick()
+       move(hit.t)
+       omitted=hit.key
+       window.renderTimeline()
+     }:null
+   }
    if(!omitted){
-     out.textContent=tr('신호 하나를 눌러 이 시각만 제외합니다.','Tap a signal to omit it at this time only.','信号を選ぶと、この時刻だけ除外します。')
+     out.textContent=tr('신호 하나를 빼 보세요. 아래 버튼으로 이 층에서 가장 많은 사람이 영향을 받는 시각을 찾을 수 있어요.','Omit one signal or jump to the case with the most simulated occupants.','信号を1つ除外するか、模擬人数が最も多い例に移動できます。')
      return
    }
    const [n,reason]=probeSignal(series,t,omitted,+el('ttl').value,el('hold').checked)
    const label=v=>v===null?unknown:v+tr('명','','人')
-   out.textContent=channels[omitted]+tr(' 제외',' omitted','を除外')+' · '+label(r.value)+' → '+label(n)+' · '+
+   out.textContent=report.time(t)+' · '+truth+' '+label(r.truth)+' · '+channels[omitted]+tr(' 제외',' omitted','を除外')+' · '+label(r.value)+' → '+label(n)+' · '+
      (n===0&&r.truth>0?tr('0명 오판','False zero','0人の誤判定'):say(reason))+
-     tr(' · 다시 눌러 복원',' · Tap again to restore',' · もう一度押して復元')
+     tr(' · 같은 신호를 누르면 복원돼요',' · Tap again to restore',' · もう一度押して復元')
  }
  const samples=[-1,0,1].map(step=>{
    const b=document.createElement(step?'button':'div')

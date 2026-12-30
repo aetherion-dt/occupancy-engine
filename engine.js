@@ -29,6 +29,21 @@ function probeSignal(series,t,key,ttl=0,hold=false){
   }
   return applyPolicy({gate,camera,ppm,motion,[key]:null},recent,ttl,hold)
 }
+// Rank only changed decisions. Simulation labels are used for review, never inference.
+function probeCases(series,ttl,hold){
+  const best={zero:null,unknown:null}
+  series.forEach((r,t)=>{
+    if(!Number.isFinite(r.truth)||r.truth<=0)return
+    for(const key of ['gate','camera','ppm','motion']){
+      if(r[key]==null)continue
+      const [next]=probeSignal(series,t,key,ttl,hold)
+      if(next===r.value || (next!==0 && next!==null))continue
+      const type=next===0?'zero':'unknown'
+      if(!best[type]||r.truth>best[type].count)best[type]={t,key,count:r.truth}
+    }
+  })
+  return best
+}
 function simulate(mode, useMotion=true, ttl=0, holdMissing=false) {
   const last=Array(5).fill(null)
   return Array.from({length:48},(_,t)=>Array.from({length:5},(_,i)=>{
@@ -97,4 +112,4 @@ function schedule(rows){
   const order=ids.slice().sort((a,b)=>rows[a].value-rows[b].value)
   return {order,before:cost(ids),after:cost(order)}
 }
-if(typeof module!=='undefined') module.exports={probeSignal,compareLowCounts,applyPolicy,estimate,simulate,metrics,schedule}
+if(typeof module!=='undefined') module.exports={probeCases,probeSignal,compareLowCounts,applyPolicy,estimate,simulate,metrics,schedule}

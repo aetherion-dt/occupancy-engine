@@ -305,3 +305,11 @@ assert.ok(view.indexOf('r.predicted===0?')>0&&view.indexOf('r.predicted===0?')<v
 const css=require('node:fs').readFileSync(require('node:path').join(__dirname,'room.css'),'utf8')
 for(const width of ['max-width:699px','min-width:1080px'])assert(css.includes(`@media(${width}){:is(:lang(en),:lang(ja))>* #insight{min-height:3.1em}}`),width)
 assert(css.includes('@media(max-width:419px){#insight,#signals{min-height:3.1em}}'))
+
+assert.deepEqual(sensitivity.map(s=>s.falseZeros.length),[66,0,0,0])
+assert.equal(days[sensitivity[0].falseZeros[0]].time,'16:04:03')
+assert.deepEqual(hourly.flatMap(h=>h[0].falseZeros),sensitivity[0].falseZeros)
+for(const key of ['observed','predicted','without']){
+ const row={observed:1,predicted:1,without:[0,0,0,0],[key]:null}
+ assert.equal(replay.sensitivity([row])[0].count,0)
+}

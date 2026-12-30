@@ -303,17 +303,29 @@ try{
  }
  function probeResult(){
   const r=data[i]
-  const after=r.without[+$('channel').value],out=$('probeResult')
+  const after=r.without?.[+$('channel').value],out=$('probeResult')
   out.translate=false
+  if(![r.observed,r.predicted,after].every(Number.isFinite)){
+    out.textContent=r.time+tr(' · 값이 빠져 비교할 수 없어요',' · Missing data, comparison unavailable',' · 欠測のため比較できません')
+    return
+  }
   out.textContent=r.time+' · '+tr('기록 ','Recorded ','記録 ')+r.observed+
-    ' · '+tr('기존 → 제외 후 ','Baseline → omitted ','元の推定 → 除外後 ')+r.predicted+' → '+after+
-    ' · '+tr('절대 오차(명) ','Absolute error (people) ','絶対誤差（人） ')+Math.abs(r.predicted-r.observed)+' → '+Math.abs(after-r.observed)
+    ' · '+tr('추정 인원(제외 전 → 후) ','Baseline → omitted ','元の推定 → 除外後 ')+r.predicted+' → '+after+
+    ' · '+tr('기록과의 차이(명) ','Absolute error (people) ','絶対誤差（人） ')+Math.abs(r.predicted-r.observed)+' → '+Math.abs(after-r.observed)
  }
  function probe(){
   const h=hourPicker.value===''?null:Number(hourPicker.value)
   const s=roomReplay.sensitivity(data,h)[+$('channel').value]
   probeResult()
-  $('impact').textContent=`${h===null?'하루':h+'시대'} ${s.count}건 · 인원 오판 ${s.errors}건 → 제외 후 ${s.afterErrors}건 · 개선 ${s.corrected.length}건 · 악화 ${s.introduced.length}건`
+  const jump=$('falseZero'),cases=s.falseZeros
+  const peak=cases.reduce((a,k)=>a===null||data[k].observed>data[a].observed?k:a,null)
+  if(!s.count)jump.setAttribute('aria-disabled','true')
+  else jump.removeAttribute('aria-disabled')
+  jump.disabled=peak===null
+  jump.textContent=!s.count?tr('비교할 기록이 없어요','No comparable records','比較できる記録なし'):peak===null?tr('새로 0명으로 잘못 판단한 사례 없음','No new false zeros','新たな0人の誤判定なし'):
+    tr('제외 후 0명 오판 · 최대 ','New false zero · most missed: ','除外後に0人と誤判定 · 最大')+data[peak].observed+tr('명 놓침',data[peak].observed===1?' person':' people','人を見逃し')+' · '+data[peak].time
+  jump.onclick=()=>pick(peak)
+  $('impact').textContent=`${h===null?'하루':h+'시부터 한 시간'} ${s.count}건 · 인원 오판 ${s.errors}건 → 제외 후 ${s.afterErrors}건 · 개선 ${s.corrected.length}건 · 악화 ${s.introduced.length}건`
   $('toUnder').textContent='과대 → 과소 '+s.overToUnder.length+'건'
   $('toOver').textContent='과소 → 과대 '+s.underToOver.length+'건'
   for(const [id,cases] of [['fixedCase',s.corrected],['newCase',s.introduced],['toUnder',s.overToUnder],['toOver',s.underToOver]]){
@@ -321,6 +333,7 @@ try{
    $(id).onclick=()=>pick(after(cases))
   }
  }
+ probe()
  $('probe').ontoggle=()=>{if($('probe').open){stop();probe()}}
  hourPicker.onchange=()=>{
   if(hourPicker.value!==''){
