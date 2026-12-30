@@ -2,7 +2,18 @@
  const root=document.documentElement
  const lang=['ko','en','ja'].indexOf(new URLSearchParams(location.search).get('lang')||root.lang)
  const tr=(ko,en,ja)=>[ko,en,ja][lang]??ko
- const say=text=>window.labLocale?.text(text)??text
+ const reasons={
+   '직접 관측 없음':['Both counts missing','両方の計数値が欠測'],
+   '인원수 충돌':['Counts disagree','計数値が不一致'],
+   'CO₂ 불일치':['CO₂ disagrees with count','CO₂と人数が不一致'],
+   '교차 확인 부족':['Insufficient corroboration','照合に必要な情報が不足'],
+   '움직임과 0명 충돌':['Motion despite zero count','0人でも動きを検知'],
+   '최근 움직임 보류':['Recent motion','直近の動きにより保留'],
+   '움직임 결측 보류':['Motion reading missing','動きの欠測により保留'],
+   '두 계수기':['Both counters','両方の計数器'],
+   '단일 계수기 + CO₂':['One counter + CO₂','計数器1台とCO₂']
+ }
+ const say=text=>reasons[text]?.[lang-1]??window.labLocale?.text(text)??text
  const theme=document.createElement('button')
  theme.translate=false
  theme.id='themeSwitch'
@@ -294,6 +305,55 @@
  const context=document.createElement('div')
  context.id='countWindow';context.translate=false
  el('transport').after(context)
+ const probe=document.createElement('details')
+ probe.id='signalProbe';probe.translate=false
+ probe.innerHTML='<summary></summary><div></div><output></output>'
+ context.after(probe)
+ const channels={gate:tr('출입','Gate','入退室'),camera:tr('영상','Camera','カメラ'),ppm:'CO₂',motion:tr('움직임','Motion','動き')}
+ const absent=tr('누락','Missing','欠測')
+ let omitted=null,origin
+ for(const key of Object.keys(channels)){
+   const button=document.createElement('button')
+   button.type='button';button.dataset.signal=key
+   button.onclick=()=>{
+     if(timer)el('play').onclick()
+     omitted=omitted===key?null:key
+     window.renderTimeline()
+   }
+   probe.querySelector('div').append(button)
+ }
+ function showProbe(series,t){
+   const r=series[t]
+   if(origin!==r){origin=r;omitted=null}
+   const missing=Object.keys(channels).filter(k=>r[k]===null).map(k=>channels[k])
+   const conflict={
+     '인원수 충돌':tr('출입 ↔ 영상','Gate vs camera','入退室とカメラ'),
+     'CO₂ 불일치':tr('인원 ↔ CO₂','Count vs CO₂','人数とCO₂'),
+     '움직임과 0명 충돌':tr('0명 ↔ 움직임','Zero vs motion','0人と動き')
+   }[r.reason]
+   const check=conflict?tr('충돌','Conflict','矛盾')+' · '+conflict:
+     r.value===0&&r.truth>0?tr('0명 오판 · 계수기 점검','False zero · check counters','0人の誤判定 · 計数器を確認'):
+     r.value===0?tr('모의 공실 일치','Simulated vacancy confirmed','模擬空室と一致'):
+     r.value===null?say(r.reason):tr('신호 비교','Compare signals','信号を比較')
+   probe.firstChild.textContent=check+(missing.length?' · '+absent+' '+missing.join(', '):'')+' · '+tr('제외 실험','Test omission','除外テスト')
+   for(const b of probe.querySelectorAll('button')){
+     const k=b.dataset.signal,v=r[k]
+     b.disabled=v===null
+     b.setAttribute('aria-pressed',String(k===omitted))
+     const reading=v===null?absent:k==='motion'?v?tr('감지','Yes','検知'):tr('없음','No','なし'):v
+     b.textContent=channels[k]+'\n'+reading
+   }
+   const out=probe.lastChild
+   if(!omitted){
+     out.textContent=tr('신호 하나를 눌러 이 시각만 제외합니다.','Tap a signal to omit it at this time only.','信号を選ぶと、この時刻だけ除外します。')
+     return
+   }
+   const [n,reason]=probeSignal(series,t,omitted,+el('ttl').value,el('hold').checked)
+   const label=v=>v===null?unknown:v+tr('명','','人')
+   out.textContent=channels[omitted]+tr(' 제외',' omitted','を除外')+' · '+label(r.value)+' → '+label(n)+' · '+
+     (n===0&&r.truth>0?tr('0명 오판','False zero','0人の誤判定'):say(reason))+
+     tr(' · 다시 눌러 복원',' · Tap again to restore',' · もう一度押して復元')
+ }
  const samples=[-1,0,1].map(step=>{
    const b=document.createElement(step?'button':'div')
    b.innerHTML='<span></span><b></b><small></small>'
@@ -326,6 +386,7 @@
  const {x,y}=report
  window.renderTimeline=()=>{
    const t=+el('tick').value,series=data.map(row=>row[floor]),r=series[t]
+   showProbe(series,t)
    const query=new URLSearchParams(location.search)
    el('roleLink').href='campus/index.html'+moment.write({t,floor,mode:el('mode').value,ttl:+el('ttl').value,hold:el('hold').checked},query.has('lang')?{lang:query.get('lang')}:{})
    const time=report.time(t)

@@ -303,7 +303,11 @@ try{
  }
  function probeResult(){
   const r=data[i]
-  $('probeResult').textContent=`${r.time} · 기록 ${r.observed}명 · 기존 ${r.predicted}명 → 제외 후 ${r.without[+$('channel').value]}명`
+  const after=r.without[+$('channel').value],out=$('probeResult')
+  out.translate=false
+  out.textContent=r.time+' · '+tr('기록 ','Recorded ','記録 ')+r.observed+
+    ' · '+tr('기존 → 제외 후 ','Baseline → omitted ','元の推定 → 除外後 ')+r.predicted+' → '+after+
+    ' · '+tr('절대 오차(명) ','Absolute error (people) ','絶対誤差（人） ')+Math.abs(r.predicted-r.observed)+' → '+Math.abs(after-r.observed)
  }
  function probe(){
   const h=hourPicker.value===''?null:Number(hourPicker.value)

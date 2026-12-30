@@ -201,3 +201,10 @@ body:has(#labsPath) #story #comparePlan{scroll-margin-top:calc(max(64px,var(--la
 #countLoss button:nth-child(2){border-top:3px dashed var(--gap)!important}
 #countLoss button:nth-child(3){border-top:3px solid var(--trace)!important}
 #lossDelta{grid-column:1/-1;font-weight:600}
+#signalProbe{margin-top:5px;color:var(--ink);font-size:13px}
+#signalProbe summary{cursor:pointer;padding:10px 3px;line-height:1.5;font-weight:650;color:var(--trace)}
+#signalProbe>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#story #signalProbe button{white-space:pre-line;padding:4px 0;min-height:46px;font-size:12px;line-height:1.45;background:var(--soft);color:var(--ink)}
+#story #signalProbe button:disabled{opacity:1;color:var(--gap);border-style:dashed}
+#story #signalProbe button[aria-pressed=true]{border:2px solid var(--gap);text-decoration:line-through}
+#signalProbe output{display:block;padding:6px 0;line-height:1.5}

@@ -484,3 +484,26 @@ assert.doesNotMatch(csv,/changes|delta/)
  assert.deepEqual(report.countOutages([partial,zero]),[])
  assert.equal(report.countOutages([missing])[0].returnAt,null)
 }
+
+// Omit only the current signal, preserving history and the baseline.
+{
+  const {probeSignal}=require('./engine')
+  const day=simulate('stress'),third=day.map(row=>row[2])
+  const snapshot=JSON.stringify(day)
+  assert.deepEqual([1,12,17].map(t=>[third[t].truth,third[t].value]),[[0,0],[9,0],[13,null]])
+  assert.equal(probeSignal(third,17,'motion')[0],0)
+  assert.equal(probeSignal(third,17,'motion',0,true)[0],null)
+  assert.equal(probeSignal(third,17,'gate')[0],null)
+  assert.equal(probeSignal(day.map(row=>row[1]),17,'ppm')[0],null)
+  const pair=[third[17],third[17]]
+  assert.equal(probeSignal(pair,1,'motion',15)[0],null)
+  assert.equal(probeSignal(pair,1,'motion',14)[0],0)
+  for(const series of day[0].map((_,f)=>day.map(row=>row[f]))){
+    series.forEach((r,t)=>{
+      for(const key of ['gate','camera','motion','ppm']){
+        assert.deepEqual(probeSignal(series,t,key),estimate({...r,[key]:null}))
+      }
+    })
+  }
+  assert.equal(JSON.stringify(day),snapshot)
+}

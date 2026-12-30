@@ -18,6 +18,17 @@ function applyPolicy(row,age,ttl,holdMissing){
   if(holdMissing && row.motion===null) return [null,'움직임 결측 보류']
   return result
 }
+// Drop just this sample. Earlier motion evidence still belongs to the same floor.
+function probeSignal(series,t,key,ttl=0,hold=false){
+  if(!['gate','camera','ppm','motion'].includes(key)) throw new RangeError('Unknown channel')
+  const {gate,camera,ppm,motion,age}=series[t]
+  let recent=age
+  if(key==='motion'){
+    recent=null
+    for(let i=t-1;i>=0;i--) if(series[i].motion===true){recent=(t-i)*15;break}
+  }
+  return applyPolicy({gate,camera,ppm,motion,[key]:null},recent,ttl,hold)
+}
 function simulate(mode, useMotion=true, ttl=0, holdMissing=false) {
   const last=Array(5).fill(null)
   return Array.from({length:48},(_,t)=>Array.from({length:5},(_,i)=>{
@@ -86,4 +97,4 @@ function schedule(rows){
   const order=ids.slice().sort((a,b)=>rows[a].value-rows[b].value)
   return {order,before:cost(ids),after:cost(order)}
 }
-if(typeof module!=='undefined') module.exports={compareLowCounts,applyPolicy,estimate,simulate,metrics,schedule}
+if(typeof module!=='undefined') module.exports={probeSignal,compareLowCounts,applyPolicy,estimate,simulate,metrics,schedule}
