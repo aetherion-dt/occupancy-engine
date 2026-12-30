@@ -348,7 +348,7 @@ try{
  const total=k=>hours.reduce((s,h)=>s+h[k],0)
  $('totals').textContent=`평가일 ${data.length}건 중 오류 ${total('errors')}건 · 과대 ${total('over')}건 · 과소 ${total('under')}건`
  const counts=roomReplay.byCount(data)
- $('split').textContent=`빈 방 ${counts[0].count}건 중 오류 ${counts[0].errors}건 · 재실 ${data.length-counts[0].count}건 중 오류 ${total('errors')-counts[0].errors}건. 인원 오차는 입퇴실 감지 오류와 다릅니다.`
+ $('split').textContent=`기록이 0명인 ${counts[0].count}건 중 오류 ${counts[0].errors}건 · 1명 이상인 ${data.length-counts[0].count}건 중 오류 ${total('errors')-counts[0].errors}건. 인원 오차는 입퇴실 감지 오류와 다릅니다.`
  const jump=g=>pick(g.error??g.first)
  for(const g of counts){
   const b=button($('byCount'),'',()=>jump(g))
@@ -356,7 +356,7 @@ try{
   b.disabled=!g.count
   b.innerHTML=`<span>${g.n}명</span><span class="track"><i></i></span><span>${g.count?(100*g.errors/g.count).toFixed(1)+'%':'—'}</span><span>${g.count}</span><span class="amber">${g.errors}</span><span>${g.mae?.toFixed(3)??'—'}</span>`
   b.querySelector('i').style.width=100*g.errors/(g.count||1)+'%'
-  b.setAttribute('aria-label',`기록 ${g.n}명, 표본 ${g.count}건 중 오류 ${g.errors}건, 평균 절대오차 ${g.mae?.toFixed(3)??'없음'}`)
+  b.setAttribute('aria-label',`기록 인원 ${g.n}명, 표본 ${g.count}건 중 추정 오류 ${g.errors}건, 평균 절대오차 ${g.mae==null?'계산할 수 없음':g.mae.toFixed(3)+'명'}`)
  }
  function buckets(id,groups){
   const root=$(id)
@@ -380,12 +380,12 @@ try{
   const plans=[60,90].map(gap=>roomReplay.plan(data,sign,+$('delayLimit').value,+$('budget').value,gap))
   const {runs:filtered,hits,waiting,skipped,accepted,deferred,covered,overflow}=plans[0]
   const samples=filtered.reduce((n,g)=>n+g.last-g.first+1,0)
-  $('gapPlan').innerHTML=`<table><thead><tr><th>연결 한계</th><th>오류 구간</th><th>배정</th><th>한도 초과</th></tr></thead><tbody>${plans.map((p,k)=>`<tr><th>${k?'90초':'60초'}</th><td>${p.runs.length}개</td><td>${p.accepted.map(h=>data[h.index].time).join('<br>')||'없음'}</td><td>${p.deferred.length}구간<br>${p.overflow}표본</td></tr>`).join('')}</tbody></table>`
+  $('gapPlan').innerHTML=`<table><thead><tr><th>최대 간격</th><th>오류 구간</th><th>점검 시각</th><th>한도 초과</th></tr></thead><tbody>${plans.map((p,k)=>`<tr><th>${k?'90초':'60초'}</th><td>${p.runs.length}개</td><td>${p.accepted.map(h=>data[h.index].time).join('<br>')||'없음'}</td><td>${p.deferred.length}구간<br>${p.overflow}표본</td></tr>`).join('')}</tbody></table>`
   const cases=$('gapCases')
   cases.replaceChildren()
   const starts=new Set(plans[1].runs.map(g=>g.first))
   for(const g of filtered.filter(g=>!starts.has(g.first)).sort((a,b)=>a.first-b.first))button(cases,data[g.first].time+' · '+gaps[g.first]+'초 공백',()=>pick(g.first))
-  if(!cases.childElementCount)cases.textContent='두 기준에서 구간 경계가 같습니다.'
+  if(!cases.childElementCount)cases.textContent='60초와 90초 기준에서 오류 구간이 똑같이 나뉩니다.'
   $('delaySummary').textContent=`전체 ${filtered.length}구간 중 기준 도달 ${hits.length}개 · 배정 ${accepted.length}개 · 한도 초과 ${deferred.length}개. 오류 ${samples}건 중 대기 ${waiting}건 · 기준 미달 ${skipped}건 · 배정 ${covered}건 · 한도 초과 ${overflow}건`
   const links=$('delayLinks')
   links.replaceChildren()
