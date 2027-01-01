@@ -4,6 +4,8 @@
 
 ![Comparing a transferred rule with locally calibrated light and carbon dioxide rules](docs/singapore-rooms.png)
 
+**Watch in 30 seconds:** [Zero people or no signal? Watch the third floor](https://www.youtube.com/shorts/_3nbOofFBsk) · [한국어](https://www.youtube.com/shorts/7gk-elPMuKQ) · [日本語](https://www.youtube.com/shorts/R4gBGwPqI7c)
+
 Select a pair of bars to inspect that room. Switch the measure to compare the same quantity across rooms. In the [single-room replay](https://labs.atrn.ai/demo/occupancy-engine/room.html?lang=en) the moving cursor follows the recorded clock and the lamp shows the simulated control decision. Sound is off by default.
 
 ### Test on later dates at NUS SDE4
