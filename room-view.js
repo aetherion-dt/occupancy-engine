@@ -228,11 +228,42 @@ try{
   }
  }
 
+ const longest=breaks.reduce((best,k)=>best===null||gaps[k]>gaps[best]?k:best,null)
+ let shownGap
+ if(longest!==null){
+  $('recordGap').hidden=false
+  $('gapLegend').textContent=tr('가까운 공백 · 기록 / 추정','Nearest gap · recorded / estimated','最寄りの空白 · 記録 / 推定')
+  $('recordGap').setAttribute('aria-label',$('gapLegend').textContent)
+  $('longestGap').textContent=tr('최장 ','Longest ','最長 ')+gaps[longest]+tr('초',' s','秒')
+  const zero=breaks.find(k=>data[k-1].observed===0&&data[k].observed===0)
+  $('zeroGap').hidden=zero===undefined
+  $('zeroGap').textContent=tr('양쪽 0명','Both zero','前後0人')
+  $('zeroGap').onclick=()=>pick(zero)
+  $('longestGap').onclick=()=>pick(longest)
+ }
+ function drawGap(){
+  const pair=roomReplay.gapPair(at,breaks,i)
+  if(!pair)return
+  const {left,right,elapsed}=pair
+  if(shownGap!==right){
+   shownGap=right
+   $('unobserved').textContent=elapsed+tr('초',' s','秒')+'\n'+tr('인원 미상','Unknown','人数不明')
+   for(const [id,k,title] of [['lastRecord',left,tr('마지막 기록','Last reading','中断前')],['resumedRecord',right,tr('기록 재개','Resumed','再開後')]]){
+    const b=$(id),r=data[k]
+    b.textContent=title+'\n'+r.time+'\n'+people(r.observed)+' / '+people(r.predicted)
+    b.setAttribute('aria-label',title+' '+r.time+tr(', 기록 ', ', recorded ', '、記録 ')+people(r.observed)+tr(', 추정 ', ', estimated ', '、推定 ')+people(r.predicted))
+    b.onclick=()=>pick(k)
+   }
+  }
+  $('lastRecord').setAttribute('aria-current',String(i===left))
+  $('resumedRecord').setAttribute('aria-current',String(i===right))
+ }
  function draw(){
   const r=data[i],d=r.predicted-r.observed,kind=lampKind(i),gap=gaps[i]>60
   seek.value=i
   seek.setAttribute('aria-valuetext',r.time)
   $('clockName').textContent=tr('기록 시각','Record time','記録時刻')
+  drawGap()
   $('stamp').textContent=r.time
   $('clockState').textContent=tr('기록 재생','Replay','記録再生')
   $('actual').textContent=people(r.observed)

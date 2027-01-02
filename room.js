@@ -32,6 +32,14 @@ roomReplay.estimate=function(train,check){
 }
 if(typeof module!=='undefined')module.exports=roomReplay
 
+// Compare recorded endpoints only. Ties stay with the earlier gap.
+roomReplay.gapPair=function(seconds,breaks,index){
+ if(!breaks.length)return null
+ const distance=k=>Math.max(0,seconds[k-1]-seconds[index],seconds[index]-seconds[k])
+ const right=breaks.reduce((best,k)=>distance(k)<distance(best)?k:best)
+ return {left:right-1,right,elapsed:seconds[right]-seconds[right-1]}
+}
+
 // Group by the recording clock rather than assuming regular sample spacing.
 roomReplay.profile=function(data){
  function bins(size){

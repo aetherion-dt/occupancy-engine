@@ -170,3 +170,12 @@ body:has(#fieldStudy:not([hidden]):not(:empty)) :is(#replay,#status,[data-follow
  #roomClock.running #clockState:before{animation:read-cycle 1.4s ease-in-out infinite}
  @keyframes read-cycle{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--trace) 17%,transparent)}}
 }
+#recordGap{margin:4px 0 8px;font-size:13px;font-variant-numeric:tabular-nums}
+#recordGap>div{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#recordGap button,#unobserved{white-space:pre-line;line-height:1.3;text-align:center;font-size:13px;padding:4px;min-height:44px}
+#recordGap button{background:var(--soft);color:var(--ink);border:1px solid var(--edge)}
+#recordGap button[aria-current=true]{box-shadow:inset 0 0 0 2px var(--trace);color:var(--trace)}
+#recordGap #zeroGap,#recordGap #longestGap{flex:none;color:var(--trace);border:none;background:none}
+#gapLegend{margin-right:auto}
+#recordGap>div+div>*{flex:1;min-width:0}
+#unobserved{color:var(--gap);background:repeating-linear-gradient(125deg,var(--gapSoft) 0 3px,var(--pane) 3px 8px);border-inline:1px dashed var(--gap)}

@@ -313,3 +313,19 @@ for(const key of ['observed','predicted','without']){
  const row={observed:1,predicted:1,without:[0,0,0,0],[key]:null}
  assert.equal(replay.sensitivity([row])[0].count,0)
 }
+
+// An elapsed interval is not an observed vacancy, even between two recorded zeros.
+{
+ const times=days.map(r=>replay.seconds(r.time))
+ const breaks=times.flatMap((v,k)=>v-times[k-1]>60?[k]:[])
+ assert.equal(breaks.length,38)
+ assert.equal(replay.gapPair([0,60],[],0),null)
+ assert.equal(replay.gapPair([0,61,91,121,182],[1,4],2).right,1)
+ assert.deepEqual(replay.gapPair(times,breaks,0),{left:45,right:46,elapsed:61})
+ assert.deepEqual(days.slice(45,47).map(r=>r.observed),[0,0])
+ const longest=breaks.reduce((a,k)=>times[k]-times[k-1]>times[a]-times[a-1]?k:a)
+ for(const index of [longest-1,longest]){
+  assert.deepEqual(replay.gapPair(times,breaks,index),{left:1927,right:1928,elapsed:154})
+ }
+ assert.deepEqual(days.slice(1927,1929).map(r=>[r.time,r.observed,r.predicted]),[['16:37:44',1,1],['16:40:18',2,2]])
+}
